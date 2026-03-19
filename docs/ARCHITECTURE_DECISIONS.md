@@ -136,6 +136,8 @@
 - **Balanced → LowPower:** 60 seconds without any peer discovery
 - **Any → UltraLow:** Battery below 15% or user battery saver enabled
 - **Any → High:** Data sent/received or pending outbound with connected peers
+- **Any → Balanced:** Pending outbound messages (even without connected peers) — ensures the device remains discoverable while it has messages to deliver
+- **Cold start:** `lastPeerSeenMs` initialized to current time at mesh start, keeping scanner at Balanced for the first 60 seconds to allow initial peer discovery
 - **Battery cap:** High tier disabled below 30% battery (capped at Balanced)
 
 **Burst mode:** LowPower scans 5s/30s (~17% active), UltraLow scans 3s/60s (~5% active).

@@ -51,7 +51,7 @@ adb install app/build/outputs/apk/debug/app-debug.apk
 ## Project Structure
 ```
 Flare/
-├── flare-core/              # Rust shared library (191 tests)
+├── flare-core/              # Rust shared library (193 tests)
 │   ├── src/
 │   │   ├── crypto/          # Ed25519, X25519, AES-256-GCM, HKDF, Sender Keys
 │   │   ├── routing/         # Spray-and-Wait router, Bloom filter dedup, neighborhood, priority store, route guard
@@ -100,7 +100,7 @@ Flare/
 ```bash
 cd flare-core
 cargo build
-cargo test      # 191 tests
+cargo test      # 193 tests
 ```
 
 ### Cross-Compile for Android

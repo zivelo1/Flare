@@ -246,6 +246,7 @@
 - **Unreliable notification path for media:** GattServer NOTIFY path is fire-and-forget (no per-chunk ACK), causing silent data loss for multi-chunk messages. Fixed: prefer GattClient WRITE path (reliable Write Request/Response), de-duplicate sends
 - **Parse error vs signature error conflation:** Rust `route_incoming` returned `DropInvalidSignature` for bincode parse failures, masking the real error. Fixed: added `DropParseError` variant to `FfiRouteDecision`
 - **Delivery ACK decryption failure:** ContentType 5 (Acknowledgment) payloads are unencrypted message ID hashes, but `processIncomingMessage` attempted decryption. Fixed: skip decryption for ACK messages
+- **Power management cold-start starvation:** `lastPeerSeenMs` initialized to 0, causing `secsSincePeer` to appear as millions of seconds. Both phones dropped from BALANCED to LOW_POWER burst mode (5s scan / 25s sleep) within 5 seconds of startup — before they could discover each other. Fixed: initialize `lastPeerSeenMs` and `lastDataActivityMs` to `System.currentTimeMillis()` in `startMesh()`, keeping scanner at BALANCED for the first 60 seconds. Also added: stay at BALANCED when outbound messages are pending even without connected peers, ensuring the phone remains discoverable while it has messages to deliver
 
 ### Phase 7 — Security Hardening (Complete)
 - [x] **Full security code audit** — read all security-critical Rust files, identified 5 vulnerabilities
@@ -341,6 +342,7 @@
 - **CI x86_64 cross-compilation failure:** OpenSSL build failed with `x86_64-linux-android-ranlib: not found`. **Fixed:** Added `RANLIB_*` environment variable pointing to NDK's `llvm-ranlib` in GitHub Actions workflow.
 - **APK sharing screens were stubs:** Share/receive screens had no backend integration (BLE advertising code was placeholder). **Fixed:** Replaced with functional Android system share intent (Nearby Share, Bluetooth, messaging apps) using FileProvider.
 - **Voice/image messages exceed BLE chunk limit:** Encoded media payloads exceeded the 255-chunk BLE limit (~130KB). Voice at 128kbps/44.1kHz produced ~480KB for 30s; images at 800px/q60 could reach ~160KB. **Fixed:** Reduced image max dimension (800→400px) and JPEG quality (60→35%), lowered voice encoding bitrate (128→24kbps) and sample rate (44.1→16kHz), added 90KB size guard in FlareRepository, and fixed sender-side storage to persist full media content (Base64-encoded) instead of display text.
+- **Power management cold-start starvation:** `lastPeerSeenMs` started at 0, so both phones dropped to LOW_POWER burst mode within 5 seconds of startup — before discovering each other. **Fixed:** Initialize timestamps to `System.currentTimeMillis()` at mesh start; stay BALANCED when outbound messages are pending.
 
 ## Phase Overview
 | Phase | Scope | Status |

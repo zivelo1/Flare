@@ -159,6 +159,13 @@ class MeshService : LifecycleService() {
         meshStarted = true
         Timber.i("Starting mesh network")
 
+        // Initialize peer-seen timestamp to now so the power manager stays at BALANCED
+        // for the first POWER_BALANCED_NO_PEERS_THRESHOLD_SECS (60s), giving BLE time
+        // to discover nearby peers before dropping to LOW_POWER burst mode.
+        val now = System.currentTimeMillis()
+        lastPeerSeenMs = now
+        lastDataActivityMs = now
+
         // Start GATT server (advertise + accept connections)
         gattServer.start()
 
@@ -410,6 +417,8 @@ class MeshService : LifecycleService() {
                 PowerTierResult.HIGH
             secsSinceData < Constants.POWER_HIGH_INACTIVITY_THRESHOLD_SECS && highDurationOk ->
                 PowerTierResult.HIGH
+            hasPendingOutbound ->
+                PowerTierResult.BALANCED  // Stay discoverable when messages need delivery
             connectedCount > 0 || secsSincePeer < Constants.POWER_BALANCED_NO_PEERS_THRESHOLD_SECS ->
                 PowerTierResult.BALANCED
             else ->
