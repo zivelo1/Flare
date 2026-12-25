@@ -1,202 +1,83 @@
-import SwiftUI
-import CryptoKit
+import Combine
 import LocalAuthentication
+import SwiftUI
 
 struct LockScreenView: View {
-    let unlockCodeHash: String
-    let destructionCodeHash: String
-    let onUnlocked: () -> Void
-    let onDestruction: () -> Void
-
-    @State private var enteredCode = ""
-    @State private var errorMessage: String?
-    @State private var shakeOffset: CGFloat = 0
-    @State private var isProcessing = false
+    @EnvironmentObject private var model: AppModel
+    @State private var code = ""
+    @State private var message = ""
+    @State private var checking = false
+    @State private var wait: TimeInterval = 0
+    @FocusState private var typing: Bool
+    private let clock = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
     var body: some View {
-        VStack(spacing: 32) {
+        VStack(spacing: 20) {
             Spacer()
-
-            lockIcon
-
-            Text("Flare is Locked")
-                .font(.title2.weight(.bold))
-
-            Text("Enter your unlock code or use biometrics.")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 40)
-
-            codeEntry
-
-            if let errorMessage {
-                Text(errorMessage)
-                    .font(.caption)
-                    .foregroundStyle(.red)
-                    .transition(.opacity)
+            FlareMark(size: 170)
+            SecureField("Code", text: $code)
+                .accessibilityLabel("Code")
+                .textContentType(.oneTimeCode)
+                .multilineTextAlignment(.center).font(.title2)
+                .padding(16)
+                .background(.white.opacity(0.12), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .focused($typing)
+                .onSubmit(enter)
+            Text(waitText ?? message).font(.subheadline).foregroundStyle(Color.glow)
+                .frame(minHeight: 22)
+            Button(checking ? "Checking…" : "Open", action: enter)
+                .buttonStyle(MainButtonStyle())
+                .disabled(code.isEmpty || checking)
+            if model.lock?.biometrics == true {
+                Button("Use fingerprint or face", action: scan).padding(.top, 4)
             }
-
-            unlockButton
-
-            biometricButton
-
-            Spacer()
             Spacer()
         }
-        .padding(.horizontal, 32)
-        .background(Color(.systemBackground))
+        .foregroundStyle(.white)
+        .padding(28)
+        .background(LinearGradient(colors: [.night, .dusk], startPoint: .top, endPoint: .bottom).ignoresSafeArea())
+        .environment(\.colorScheme, .dark)
+        .onReceive(clock) { _ in wait = model.lock?.wait ?? 0 }
         .onAppear {
-            authenticateWithBiometric()
+            wait = model.lock?.wait ?? 0
+            if model.lock?.biometrics == true { scan() } else { typing = true }
         }
     }
 
-    // MARK: - Subviews
-
-    private var lockIcon: some View {
-        ZStack {
-            Circle()
-                .fill(Constants.flareOrange.opacity(0.12))
-                .frame(width: 100, height: 100)
-
-            Image(systemName: "lock.fill")
-                .font(.system(size: 40))
-                .foregroundStyle(Constants.flareOrange)
-        }
+    private var waitText: String? {
+        guard wait > 0 else { return nil }
+        return String(localized: "Too many wrong codes. Wait \(Int(wait) + 1) seconds.")
     }
 
-    private var codeEntry: some View {
-        SecureField("Enter code", text: $enteredCode)
-            .textContentType(.password)
-            .multilineTextAlignment(.center)
-            .padding()
-            .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 12))
-            .offset(x: shakeOffset)
-            .onSubmit {
-                verifyCode()
-            }
-    }
-
-    private var unlockButton: some View {
-        Button {
-            verifyCode()
-        } label: {
-            HStack {
-                if isProcessing {
-                    ProgressView()
-                        .controlSize(.small)
-                        .tint(.white)
-                }
-                Text("Unlock")
-                    .fontWeight(.semibold)
-            }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 14)
-        }
-        .buttonStyle(.borderedProminent)
-        .tint(Constants.flareOrange)
-        .disabled(enteredCode.isEmpty || isProcessing)
-    }
-
-    private var biometricButton: some View {
-        Button {
-            authenticateWithBiometric()
-        } label: {
-            Label(biometricLabel, systemImage: biometricIcon)
-                .font(.subheadline)
-                .foregroundStyle(Constants.flareOrange)
-        }
-    }
-
-    // MARK: - Biometric Helpers
-
-    private var biometricLabel: String {
-        let context = LAContext()
-        var error: NSError?
-        guard context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error) else {
-            return "Use Biometrics"
-        }
-        switch context.biometryType {
-        case .faceID:
-            return "Use Face ID"
-        case .touchID:
-            return "Use Touch ID"
-        case .opticID:
-            return "Use Optic ID"
-        @unknown default:
-            return "Use Biometrics"
-        }
-    }
-
-    private var biometricIcon: String {
-        let context = LAContext()
-        var error: NSError?
-        guard context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error) else {
-            return "faceid"
-        }
-        switch context.biometryType {
-        case .faceID:
-            return "faceid"
-        case .touchID:
-            return "touchid"
-        case .opticID:
-            return "opticid"
-        @unknown default:
-            return "faceid"
-        }
-    }
-
-    // MARK: - Authentication
-
-    private func authenticateWithBiometric() {
-        let context = LAContext()
-        var error: NSError?
-        guard context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &error) else {
-            return
-        }
-        context.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: "Unlock Flare") { success, _ in
-            DispatchQueue.main.async {
-                if success {
-                    onUnlocked()
-                }
+    private func enter() {
+        guard !code.isEmpty, !checking else { return }
+        checking = true
+        let entered = code
+        code = ""
+        Task {
+            let answer = await model.enter(entered)
+            checking = false
+            wait = model.lock?.wait ?? 0
+            // Ready for the next try without a tap on the field.
+            typing = true
+            switch answer {
+            case .wrong: message = String(localized: "Wrong code.")
+            case nil: message = String(localized: "That did not work. Try again.")
+            case .unlock, .erase: break
             }
         }
     }
 
-    private func verifyCode() {
-        guard !enteredCode.isEmpty else { return }
-
-        isProcessing = true
-        let hash = sha256Hash(enteredCode)
-
-        if hash == unlockCodeHash {
-            isProcessing = false
-            onUnlocked()
-        } else if hash == destructionCodeHash {
-            isProcessing = false
-            onDestruction()
-        } else {
-            errorMessage = "Wrong code. Try again."
-            enteredCode = ""
-            isProcessing = false
-            triggerShake()
+    private func scan() {
+        let context = LAContext()
+        // No fallback to the phone's own code: the lock has its own codes.
+        context.localizedFallbackTitle = ""
+        guard context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil) else { return }
+        Task {
+            let reason = String(localized: "Open Flare")
+            if (try? await context.evaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, localizedReason: reason)) == true {
+                model.unlock()
+            }
         }
-    }
-
-    private func triggerShake() {
-        withAnimation(Animation.linear(duration: 0.06).repeatCount(5, autoreverses: true)) {
-            shakeOffset = 10
-        }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-            shakeOffset = 0
-        }
-    }
-
-    // MARK: - Hashing
-
-    private func sha256Hash(_ input: String) -> String {
-        let data = Data(input.utf8)
-        let digest = SHA256.hash(data: data)
-        return digest.map { String(format: "%02x", $0) }.joined()
     }
 }

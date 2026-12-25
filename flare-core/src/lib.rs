@@ -1,21 +1,18 @@
-//! Flare Core — Encrypted mesh messaging library
+//! Flare Core: encrypted messages between phones without the internet.
 //!
-//! This is the shared core used by both Android and iOS clients.
-//! It provides: identity management, encryption, message protocol,
-//! routing, and local storage.
+//! Both apps use this library for everything that must be correct: identity,
+//! encryption, the message format, storage and the exchange between phones.
+//! See `docs/ARCHITECTURE.md` for the design.
 
+pub mod config;
 pub mod crypto;
+pub mod error;
 pub mod ffi;
+pub mod mesh;
+pub mod node;
 pub mod power;
 pub mod protocol;
-pub mod routing;
 pub mod storage;
 pub mod transport;
 
 uniffi::setup_scaffolding!();
-
-/// Flare protocol version. Increment on breaking wire-format changes.
-pub const PROTOCOL_VERSION: u8 = 1;
-
-/// Application identifier used in BLE service discovery.
-pub const SERVICE_IDENTIFIER: &str = "flare-mesh-v1";

@@ -1,226 +1,193 @@
 import Foundation
 import MultipeerConnectivity
-import Combine
 import os.log
 
-/// Manages Wi-Fi Direct transport via Apple's MultipeerConnectivity framework.
-/// Operates alongside BLEManager — BLE handles discovery and small messages,
-/// MultipeerConnectivity handles large payloads (voice, images, files).
+/// Direct Wi-Fi links between iPhones. Faster than Bluetooth, for photos.
 ///
-/// MultipeerConnectivity uses a mix of Wi-Fi Direct and infrastructure Wi-Fi
-/// to establish peer-to-peer connections with ~250m range and ~50 Mbps throughput.
-final class MultipeerManager: NSObject, ObservableObject {
-    static let shared = MultipeerManager()
-
-    /// Incoming data received from a Multipeer peer.
-    let incomingData = PassthroughSubject<(peerID: MCPeerID, data: Data), Never>()
-
-    /// Connection state changes.
-    let connectionEvents = PassthroughSubject<(peerID: MCPeerID, state: MCSessionState), Never>()
-
-    @Published var connectedPeers: [MCPeerID] = []
-    @Published var isActive = false
-
-    private let serviceType = Constants.multipeerServiceType
-    private let logger = Logger(subsystem: "com.flare.mesh", category: "MultipeerManager")
-
-    private var localPeerID: MCPeerID!
-    private var session: MCSession!
-    private var advertiser: MCNearbyServiceAdvertiser!
-    private var browser: MCNearbyServiceBrowser!
-
-    /// Maps MCPeerID display names to Flare device IDs (hex strings).
-    /// Set by the caller when a peer's Flare identity is known.
-    private var peerDeviceIdMap: [String: String] = [:]
-    private let mapLock = NSLock()
-
-    private override init() {
-        super.init()
+/// Each link has a session of its own. When a phone disappears without a word,
+/// Apple's session keeps some of its state, and later links in that session
+/// break again after a second.
+///
+/// The name on the network is random and changes at every start. The packets
+/// are already encrypted by the core; Apple's encryption is a second layer.
+final class MultipeerManager: NSObject, Radio {
+    private struct Link {
+        let peer: MCPeerID
+        let session: MCSession
+        var isOpen = false
     }
 
-    /// Starts MultipeerConnectivity advertising and browsing.
-    /// `localDeviceId`: This device's Flare device ID (hex string), used as the peer display name.
-    func start(localDeviceId: String) {
-        guard !isActive else { return }
-        logger.info("Starting MultipeerConnectivity transport")
+    private let queue: DispatchQueue
+    private weak var listener: RadioListener?
+    private let log = Logger(subsystem: "com.flare.mesh", category: "wifi")
 
-        localPeerID = MCPeerID(displayName: localDeviceId)
-        session = MCSession(
-            peer: localPeerID,
-            securityIdentity: nil,
-            encryptionPreference: .required
-        )
-        session.delegate = self
+    private var me = MCPeerID(displayName: UUID().uuidString)
+    private var advertiser: MCNearbyServiceAdvertiser?
+    private var browser: MCNearbyServiceBrowser?
+    private var links: [String: Link] = [:]
+    /// Phones that the search sees now.
+    private var nearby: Set<MCPeerID> = []
 
-        advertiser = MCNearbyServiceAdvertiser(
-            peer: localPeerID,
-            discoveryInfo: ["v": String(Constants.protocolVersion)],
-            serviceType: serviceType
-        )
+    init(queue: DispatchQueue, listener: RadioListener) {
+        self.queue = queue
+        self.listener = listener
+    }
+
+    private static func name(_ peer: MCPeerID) -> String { "wifi-\(peer.displayName)" }
+
+    func start() {
+        guard browser == nil else { return }
+        me = MCPeerID(displayName: UUID().uuidString)
+        let advertiser = MCNearbyServiceAdvertiser(
+            peer: me, discoveryInfo: nil, serviceType: Constants.wifiService)
         advertiser.delegate = self
         advertiser.startAdvertisingPeer()
-
-        browser = MCNearbyServiceBrowser(peer: localPeerID, serviceType: serviceType)
+        let browser = MCNearbyServiceBrowser(peer: me, serviceType: Constants.wifiService)
         browser.delegate = self
         browser.startBrowsingForPeers()
-
-        isActive = true
+        (self.advertiser, self.browser) = (advertiser, browser)
     }
 
     func stop() {
-        guard isActive else { return }
-        logger.info("Stopping MultipeerConnectivity transport")
-
         advertiser?.stopAdvertisingPeer()
         browser?.stopBrowsingForPeers()
-        session?.disconnect()
-
-        DispatchQueue.main.async {
-            self.connectedPeers = []
-            self.isActive = false
-        }
+        (advertiser, browser) = (nil, nil)
+        nearby.removeAll()
+        Array(links.keys).forEach(close)
     }
 
-    /// Sends data to a specific peer.
-    /// Returns true if the send was queued successfully.
-    func sendToPeer(_ peerID: MCPeerID, data: Data) -> Bool {
-        guard session.connectedPeers.contains(peerID) else { return false }
+    func room(on link: String) -> Int? {
+        links[link]?.isOpen == true ? Constants.wifiPieceBytes : nil
+    }
 
+    func send(_ piece: Data, on link: String) {
+        guard let open = links[link] else { return }
         do {
-            try session.send(data, toPeers: [peerID], with: .reliable)
-            return true
+            try open.session.send(piece, toPeers: [open.peer], with: .reliable)
         } catch {
-            logger.warning("Send to peer \(peerID.displayName) failed: \(error)")
-            return false
+            log.error("send failed: \(error.localizedDescription)")
+            listener?.failed(link)
         }
     }
 
-    /// Sends data to all connected peers.
-    func sendToAllPeers(_ data: Data) -> Int {
-        let peers = session.connectedPeers
-        guard !peers.isEmpty else { return 0 }
-
-        var sent = 0
-        for peer in peers {
-            if sendToPeer(peer, data: data) {
-                sent += 1
-            }
+    /// A new session for this phone. Nil if there are too many links.
+    private func newSession(for peer: MCPeerID) -> MCSession? {
+        let name = Self.name(peer)
+        // The other phone asks again only after it has lost the old link.
+        close(name)
+        guard browser != nil, links.count < Constants.maxWifiLinks else { return nil }
+        let session = MCSession(peer: me, securityIdentity: nil, encryptionPreference: .required)
+        session.delegate = self
+        links[name] = Link(peer: peer, session: session)
+        // The other phone can go away before the link is open.
+        queue.asyncAfter(deadline: .now() + Constants.wifiInviteTimeout) { [weak self] in
+            guard let self, let link = self.links[name], link.session === session, !link.isOpen else { return }
+            self.lost(name)
         }
-        return sent
+        return session
     }
 
-    /// Maps a MultipeerConnectivity peer to a Flare device ID.
-    func registerPeerDeviceId(_ peerID: MCPeerID, deviceId: String) {
-        mapLock.lock()
-        peerDeviceIdMap[peerID.displayName] = deviceId
-        mapLock.unlock()
+    private func close(_ name: String) {
+        guard let link = links.removeValue(forKey: name) else { return }
+        link.session.delegate = nil
+        link.session.disconnect()
+        if link.isOpen { listener?.closed(name) }
     }
 
-    /// Looks up the Flare device ID for a MultipeerConnectivity peer.
-    func deviceIdForPeer(_ peerID: MCPeerID) -> String? {
-        mapLock.lock()
-        defer { mapLock.unlock() }
-        return peerDeviceIdMap[peerID.displayName]
+    /// Closes the link and tries again later. The search reports a phone only once.
+    private func lost(_ name: String) {
+        close(name)
+        queue.asyncAfter(deadline: .now() + Constants.wifiRetryPause) { [weak self] in
+            guard let self else { return }
+            self.nearby.forEach(self.invite)
+        }
     }
 
-    /// Finds the MCPeerID for a given Flare device ID hex string.
-    func peerForDeviceId(_ deviceId: String) -> MCPeerID? {
-        // The display name IS the device ID hex string
-        session.connectedPeers.first { $0.displayName == deviceId }
+    /// Only the phone with the higher name invites, so there is one link.
+    private func invite(_ peer: MCPeerID) {
+        guard links[Self.name(peer)] == nil, me.displayName > peer.displayName,
+              let session = newSession(for: peer) else { return }
+        browser?.invitePeer(peer, to: session, withContext: nil, timeout: Constants.wifiInviteTimeout)
     }
 }
 
-// MARK: - MCSessionDelegate
+// Apple calls these on its own threads, so each one moves to our queue.
 
 extension MultipeerManager: MCSessionDelegate {
-    func session(_ session: MCSession, peer peerID: MCPeerID, didChange state: MCSessionState) {
-        logger.info("Peer \(peerID.displayName) state: \(state.rawValue)")
-
-        DispatchQueue.main.async {
-            self.connectedPeers = session.connectedPeers
+    func session(_ session: MCSession, peer: MCPeerID, didChange state: MCSessionState) {
+        queue.async { [self] in
+            let name = Self.name(peer)
+            guard links[name]?.session === session else { return }
+            switch state {
+            case .connected:
+                guard listener?.opened(name, kind: .wifi) == true else { return lost(name) }
+                links[name]?.isOpen = true
+                listener?.ready()
+            case .notConnected:
+                lost(name)
+            case .connecting:
+                break
+            @unknown default:
+                break
+            }
         }
-
-        connectionEvents.send((peerID: peerID, state: state))
     }
 
-    func session(_ session: MCSession, didReceive data: Data, fromPeer peerID: MCPeerID) {
-        logger.debug("Received \(data.count) bytes from \(peerID.displayName)")
-        incomingData.send((peerID: peerID, data: data))
+    func session(_ session: MCSession, didReceive data: Data, fromPeer peer: MCPeerID) {
+        queue.async { [self] in
+            let name = Self.name(peer)
+            if let link = links[name], link.session === session, link.isOpen { listener?.received(data, on: name) }
+        }
     }
 
-    func session(
-        _ session: MCSession,
-        didReceive stream: InputStream,
-        withName streamName: String,
-        fromPeer peerID: MCPeerID
-    ) {
-        // Stream-based transfer not used; large payloads use reliable send.
+    // Flare does not use streams or files.
+    func session(_: MCSession, didReceive stream: InputStream, withName _: String, fromPeer _: MCPeerID) {
         stream.close()
     }
 
     func session(
-        _ session: MCSession,
-        didStartReceivingResourceWithName resourceName: String,
-        fromPeer peerID: MCPeerID,
-        with progress: Progress
+        _: MCSession, didStartReceivingResourceWithName _: String, fromPeer _: MCPeerID, with progress: Progress
     ) {
-        // Resource transfer not used.
+        progress.cancel()
     }
 
     func session(
-        _ session: MCSession,
-        didFinishReceivingResourceWithName resourceName: String,
-        fromPeer peerID: MCPeerID,
-        at localURL: URL?,
-        withError error: Error?
-    ) {
-        // Resource transfer not used.
-    }
+        _: MCSession, didFinishReceivingResourceWithName _: String, fromPeer _: MCPeerID,
+        at _: URL?, withError _: Error?
+    ) {}
 }
 
-// MARK: - MCNearbyServiceAdvertiserDelegate
-
-extension MultipeerManager: MCNearbyServiceAdvertiserDelegate {
+extension MultipeerManager: MCNearbyServiceAdvertiserDelegate, MCNearbyServiceBrowserDelegate {
     func advertiser(
-        _ advertiser: MCNearbyServiceAdvertiser,
-        didReceiveInvitationFromPeer peerID: MCPeerID,
-        withContext context: Data?,
+        _: MCNearbyServiceAdvertiser, didReceiveInvitationFromPeer peer: MCPeerID, withContext _: Data?,
         invitationHandler: @escaping (Bool, MCSession?) -> Void
     ) {
-        // Auto-accept invitations from Flare peers.
-        // Deterministic tie-breaking: lower display name accepts.
-        // This prevents duplicate connections when both sides invite simultaneously.
-        let shouldAccept = localPeerID.displayName < peerID.displayName
-            || !session.connectedPeers.contains(peerID)
-
-        logger.info("Invitation from \(peerID.displayName): \(shouldAccept ? "accept" : "decline")")
-        invitationHandler(shouldAccept, shouldAccept ? session : nil)
+        // Every phone may join: the core trusts no link, only signed content.
+        queue.async { [self] in
+            let session = newSession(for: peer)
+            invitationHandler(session != nil, session)
+        }
     }
 
-    func advertiser(_ advertiser: MCNearbyServiceAdvertiser, didNotStartAdvertisingPeer error: Error) {
-        logger.error("Failed to start advertising: \(error)")
-    }
-}
-
-// MARK: - MCNearbyServiceBrowserDelegate
-
-extension MultipeerManager: MCNearbyServiceBrowserDelegate {
-    func browser(_ browser: MCNearbyServiceBrowser, foundPeer peerID: MCPeerID, withDiscoveryInfo info: [String: String]?) {
-        guard !session.connectedPeers.contains(peerID) else { return }
-
-        // Deterministic invitation: higher display name invites.
-        // Combined with advertiser tie-breaking, ensures exactly one connection attempt.
-        guard localPeerID.displayName > peerID.displayName else { return }
-
-        logger.info("Found peer \(peerID.displayName), inviting")
-        browser.invitePeer(peerID, to: session, withContext: nil, timeout: 30)
+    func advertiser(_: MCNearbyServiceAdvertiser, didNotStartAdvertisingPeer error: Error) {
+        log.error("cannot advertise: \(error.localizedDescription)")
     }
 
-    func browser(_ browser: MCNearbyServiceBrowser, lostPeer peerID: MCPeerID) {
-        logger.info("Lost peer \(peerID.displayName)")
+    func browser(_ browser: MCNearbyServiceBrowser, foundPeer peer: MCPeerID, withDiscoveryInfo _: [String: String]?) {
+        queue.async { [self] in
+            guard browser === self.browser else { return }
+            nearby.insert(peer)
+            invite(peer)
+        }
     }
 
-    func browser(_ browser: MCNearbyServiceBrowser, didNotStartBrowsingForPeers error: Error) {
-        logger.error("Failed to start browsing: \(error)")
+    func browser(_ browser: MCNearbyServiceBrowser, lostPeer peer: MCPeerID) {
+        queue.async { [self] in
+            if browser === self.browser { nearby.remove(peer) }
+        }
+    }
+
+    func browser(_: MCNearbyServiceBrowser, didNotStartBrowsingForPeers error: Error) {
+        log.error("cannot search: \(error.localizedDescription)")
     }
 }

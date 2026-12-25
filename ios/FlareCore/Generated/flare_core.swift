@@ -447,22 +447,6 @@ fileprivate struct FfiConverterUInt64: FfiConverterPrimitive {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-fileprivate struct FfiConverterInt64: FfiConverterPrimitive {
-    typealias FfiType = Int64
-    typealias SwiftType = Int64
-
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> Int64 {
-        return try lift(readInt(&buf))
-    }
-
-    public static func write(_ value: Int64, into buf: inout [UInt8]) {
-        writeInt(&buf, lower(value))
-    }
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
 fileprivate struct FfiConverterBool : FfiConverter {
     typealias FfiType = Int8
     typealias SwiftType = Bool
@@ -546,468 +530,136 @@ fileprivate struct FfiConverterData: FfiConverterRustBuffer {
 
 
 
-/**
- * The main interface for mobile apps. Wraps identity, crypto, routing, and storage.
- * Thread-safe via internal Mutex guards.
- */
 public protocol FlareNodeProtocol : AnyObject {
     
-    /**
-     * Returns the number of active rendezvous searches.
-     */
-    func activeSearchCount()  -> UInt32
-    
-    /**
-     * Adds or updates a contact.
-     */
-    func addContact(contact: FfiContact) throws 
-    
-    /**
-     * Adds a member to a group.
-     */
-    func addGroupMember(groupId: String, deviceId: String) throws 
-    
-    /**
-     * Adds a trusted developer public key (32 bytes).
-     * On first install, the installing APK's developer key is trusted (TOFU).
-     */
-    func addTrustedDeveloperKey(publicKey: Data) throws 
-    
-    /**
-     * Builds a broadcast mesh message (sent to all peers).
-     * The payload is NOT encrypted — broadcasts are signed but readable by all.
-     * content_type: same as build_mesh_message.
-     */
-    func buildBroadcastMessage(plaintextPayload: Data, contentType: UInt8) throws  -> FfiMeshMessage
-    
-    /**
-     * Sends a group message by encrypting it individually for each member.
-     * Returns the serialized mesh messages (one per member, excluding self).
-     */
-    func buildGroupMessages(groupId: String, encryptedPayloads: [Data], memberDeviceIds: [String]) throws  -> [FfiMeshMessage]
-    
-    /**
-     * Builds a mesh message ready for BLE transmission.
-     * content_type: 1=Text, 2=VoiceMessage, 3=Image, 4=KeyExchange, 5=Acknowledgment, 6=ReadReceipt
-     */
-    func buildMeshMessage(recipientDeviceId: String, encryptedPayload: Data, contentType: UInt8) throws  -> FfiMeshMessage
-    
-    /**
-     * Builds broadcast messages for all active rendezvous searches.
-     * Call this periodically (e.g., every 30 seconds) to re-broadcast.
-     */
-    func buildRendezvousBroadcasts() throws  -> [Data]
-    
-    /**
-     * Cancels an active rendezvous search by token hex string.
-     */
-    func cancelSearch(tokenHex: String) throws 
-    
-    /**
-     * Checks whether the given passphrase is the duress passphrase.
-     * The mobile app should call this BEFORE opening the main database.
-     * If true, the app should open the decoy database instead.
-     */
-    func checkDuressPassphrase(passphrase: String) throws  -> Bool
-    
-    /**
-     * Removes the duress passphrase configuration.
-     */
-    func clearDuressPassphrase() throws 
-    
-    /**
-     * Compresses a payload for efficient BLE transmission.
-     * Compression is already integrated into encrypt/decrypt, but this
-     * is exposed for direct use (e.g., compressing non-encrypted data).
-     */
-    func compress(data: Data)  -> Data
-    
-    /**
-     * Creates a delivery acknowledgment for a received message.
-     * Returns serialized mesh message bytes ready for BLE transmission.
-     */
-    func createDeliveryAck(originalMessageId: String, senderDeviceId: String) throws  -> Data
-    
-    /**
-     * Encrypts a plaintext message for a specific recipient.
-     * Returns the encrypted payload bytes.
-     */
-    func createEncryptedMessage(recipientDeviceId: String, recipientAgreementKey: Data, plaintext: String) throws  -> Data
-    
-    /**
-     * Creates a new group.
-     */
-    func createGroup(groupId: String, groupName: String) throws 
-    
-    /**
-     * Creates a read receipt for a message the user has viewed.
-     * Returns serialized mesh message bytes ready for BLE transmission.
-     */
-    func createReadReceipt(originalMessageId: String, senderDeviceId: String) throws  -> Data
-    
-    /**
-     * Creates a sender key for a group and returns the distribution bytes.
-     * The distribution bytes should be sent to each group member via
-     * their existing pairwise DH channel (one-time per member).
-     */
-    func createSenderKey(groupId: String) throws  -> Data
-    
-    /**
-     * Decompresses a payload that was compressed with `compress`.
-     */
-    func decompress(data: Data) throws  -> Data
-    
-    /**
-     * Decrypts a group message using the sender's key.
-     * Returns the plaintext string, or None if decryption fails.
-     */
-    func decryptGroupSenderKey(groupId: String, senderDeviceId: String, encryptedBytes: Data) throws  -> String?
-    
-    /**
-     * Decrypts an incoming encrypted message from a sender.
-     * Returns the plaintext string, or None if decryption fails.
-     */
-    func decryptIncomingMessage(senderDeviceId: String, senderAgreementKey: Data, encryptedData: Data) throws  -> String?
-    
-    /**
-     * Deletes a contact and all associated data (conversation, messages).
-     * Returns true if the contact was found and deleted, false if not found.
-     */
-    func deleteContact(deviceId: String) throws  -> Bool
-    
-    /**
-     * Encrypts a plaintext message for a group using sender keys.
-     * Returns serialized SenderKeyMessage bytes.
-     * The group must have been set up via `create_sender_key` first.
-     */
-    func encryptGroupSenderKey(groupId: String, plaintext: String) throws  -> Data
-    
-    /**
-     * Exports the neighborhood filter bitmap for exchange with a remote peer.
-     */
-    func exportNeighborhoodBitmap()  -> Data
-    
-    /**
-     * Returns the device ID as a hex string.
-     */
-    func getDeviceId()  -> String
-    
-    /**
-     * Gets all member device IDs for a group.
-     */
-    func getGroupMembers(groupId: String) throws  -> [String]
-    
-    /**
-     * Returns current mesh network status.
-     */
-    func getMeshStatus()  -> FfiMeshStatus
-    
-    /**
-     * Gets all messages for a conversation, ordered by creation time.
-     */
-    func getMessagesForConversation(conversationId: String) throws  -> [FfiChatMessage]
-    
-    /**
-     * Gets stored messages that should be forwarded to a specific peer.
-     */
-    func getMessagesForPeer(deviceId: String)  -> [Data]
-    
-    /**
-     * Returns serialized peer info bytes for BLE advertising.
-     * Contains: protocol_version (1) + device_id short (4) = 5 bytes
-     */
-    func getPeerInfoBytes()  -> Data
+    func acceptRequest(id: String) throws 
     
-    /**
-     * Gets all pending outbound messages.
-     */
-    func getPendingOutbound() throws  -> [FfiChatMessage]
-    
-    /**
-     * Returns the public identity (safe to share).
-     */
-    func getPublicIdentity() throws  -> FfiPublicIdentity
+    func addContact(link: String, inPerson: Bool) throws  -> Contact
     
-    /**
-     * Returns the safety number for contact verification.
-     */
-    func getSafetyNumber()  -> String
-    
-    /**
-     * Returns detailed store statistics.
-     */
-    func getStoreStats()  -> FfiStoreStats
+    func addGroupMember(groupId: String, contactId: String) throws 
     
-    /**
-     * Returns true if a duress passphrase has been configured.
-     */
-    func hasDuressPassphrase() throws  -> Bool
+    func cancelSearch(id: String) throws 
     
-    /**
-     * Imports phone contacts and pre-computes bilateral rendezvous tokens.
-     * The user's own phone number must be registered first via register_my_phone.
-     * Returns the number of tokens generated.
-     */
-    func importPhoneContacts(myPhone: String, contacts: [String]) throws  -> UInt32
+    func contact(id: String) throws  -> Contact
     
-    /**
-     * Invalidates all sender keys for a group (call on membership change).
-     */
-    func invalidateGroupKeys(groupId: String) 
+    func contactRequests() throws  -> [Contact]
     
-    /**
-     * Lists all contacts.
-     */
-    func listContacts() throws  -> [FfiContact]
+    func contacts() throws  -> [Contact]
     
-    /**
-     * Lists all groups.
-     */
-    func listGroups() throws  -> [FfiGroup]
+    func conversations() throws  -> [Conversation]
     
-    /**
-     * Notifies the router that a peer has connected.
-     */
-    func notifyPeerConnected(deviceId: String) 
+    func createGroup(name: String, memberIds: [String]) throws  -> GroupInfo
     
-    /**
-     * Parses a raw mesh message received from BLE.
-     */
-    func parseMeshMessage(rawData: Data) throws  -> FfiMeshMessage?
+    func dataMoved() 
     
-    /**
-     * Returns the current power tier without re-evaluating.
-     */
-    func powerCurrentTier()  -> String
+    func declineRequest(id: String) throws 
     
-    /**
-     * Evaluates the current state and returns the recommended power tier.
-     * Call this periodically (e.g., every scan cycle) from the mobile layer.
-     */
-    func powerEvaluate(nowSecs: Int64)  -> FfiPowerTierRecommendation
+    func deleteContact(id: String) throws 
     
-    /**
-     * Notifies the power manager that data was sent or received.
-     * Call this on every incoming/outgoing message to trigger High tier promotion.
-     */
-    func powerOnDataActivity(nowSecs: Int64) 
+    func deleteConversation(conversationId: String) throws 
     
-    /**
-     * Notifies the power manager that a peer was discovered via BLE scan.
-     */
-    func powerOnPeerDiscovered(nowSecs: Int64) 
+    func deleteGroup(groupId: String) throws 
     
     /**
-     * Sets whether the user has enabled battery saver mode.
+     * Phones change their Bluetooth address, so an app can open a second link
+     * to the same phone. Give the links that the app opened, the oldest first.
+     * The result is the ones that it should close.
      */
-    func powerSetBatterySaver(enabled: Bool) 
+    func extraLinks(links: [String])  -> [String]
     
-    /**
-     * Updates whether there are pending outbound messages.
-     */
-    func powerSetHasPendingOutbound(hasPending: Bool) 
+    func group(id: String) throws  -> GroupInfo
     
-    /**
-     * Updates the battery percentage in the power manager.
-     */
-    func powerUpdateBattery(percent: UInt8) 
+    func groups() throws  -> [GroupInfo]
     
-    /**
-     * Updates the connected peer count in the power manager.
-     */
-    func powerUpdateConnectedPeers(count: UInt32) 
+    func leaveGroup(groupId: String) throws 
     
     /**
-     * Prepares a raw mesh message for relay by incrementing its hop count.
-     * Returns the updated serialized message, or an error if hop limit is reached.
+     * False if too many links are open; the app should close this one.
      */
-    func prepareForRelay(rawMessage: Data) throws  -> Data
+    func linkConnected(link: String, kind: LinkType)  -> Bool
     
-    /**
-     * Processes a remote peer's neighborhood bitmap.
-     * Returns the encounter type as a string: "local", "bridge", or "intermediate".
-     * If "bridge", stored messages have their TTL automatically extended.
-     */
-    func processRemoteNeighborhood(remoteBitmap: Data)  -> String
+    func linkDisconnected(link: String) 
     
-    /**
-     * Processes a remote peer's neighborhood bitmap and tags the peer
-     * for neighborhood-aware routing. Bridge peers will be prioritized
-     * in future routing decisions.
-     */
-    func processRemoteNeighborhoodForPeer(peerDeviceId: String, remoteBitmap: Data)  -> String
+    func linkSendFailed(link: String) 
     
     /**
-     * Processes an incoming RouteRequest or RouteReply message.
-     * For RouteRequest: checks if token matches, generates reply if so.
-     * For RouteReply: decrypts discovered contact identity.
-     * Returns: (discovered_contact, reply_bytes_to_send)
+     * Links that have something to send.
      */
-    func processRendezvousMessage(rawPayload: Data, contentType: UInt8) throws  -> FfiDiscoveredContact?
+    func linksWaiting()  -> [String]
     
-    /**
-     * Processes a RouteRequest and returns reply bytes to send back, if matched.
-     */
-    func processRendezvousRequest(rawPayload: Data, senderDeviceId: String) throws  -> Data?
+    func markRead(conversationId: String, tellSenders: Bool) throws 
     
-    /**
-     * Processes a received sender key distribution from another group member.
-     * Call this when receiving a key distribution via pairwise DH channel.
-     */
-    func processSenderKeyDistribution(distributionBytes: Data) throws 
+    func message(id: String) throws  -> ChatMessage
     
     /**
-     * Prunes expired messages from the routing store.
+     * `data` is empty in this list. `message` gives a photo or a sound.
      */
-    func pruneExpiredMessages()  -> UInt32
+    func messages(conversationId: String) throws  -> [ChatMessage]
     
-    /**
-     * Queues an outbound message for delivery.
-     */
-    func queueOutboundMessage(messageId: String, recipientDeviceId: String, encryptedPayload: Data) throws 
+    func myId()  -> String
     
     /**
-     * Returns the recommended transfer strategy for a message based on
-     * content type and payload size. The platform layer uses this to decide
-     * whether to send via BLE mesh relay or queue for Wi-Fi Direct.
-     *
-     * `content_type`: same codes as build_mesh_message (0x01=Text, 0x02=Voice, etc.)
-     * `payload_bytes`: size of the encrypted payload in bytes.
+     * The text for your QR code and your invite link.
      */
-    func recommendTransferStrategy(contentType: UInt8, payloadBytes: UInt32)  -> FfiTransferRecommendation
+    func myInvite() throws  -> String
     
-    /**
-     * Records a peer's short ID (4 bytes) in the neighborhood filter.
-     * Call this whenever a peer is discovered via BLE scan.
-     */
-    func recordNeighborhoodPeer(shortId: Data) 
+    func myName() throws  -> String
     
     /**
-     * Registers the user's phone number for incoming rendezvous searches.
-     * Stores a hash of the phone number (never the number itself).
+     * The next bytes to send on a link, at most `mtu` long. Ask again when the
+     * radio has sent them, also if you expect nothing more: this tells the core
+     * that the message is out.
      */
-    func registerMyPhone(phoneNumber: String) throws 
+    func nextPiece(link: String, mtu: UInt32) throws  -> Data?
     
-    /**
-     * Removes a delivered message from the outbox.
-     */
-    func removeFromOutbox(messageId: String) throws 
+    func peerDiscovered() 
     
-    /**
-     * Removes a member from a group.
-     */
-    func removeGroupMember(groupId: String, deviceId: String) throws 
+    func powerPlan() throws  -> PowerPlan
     
     /**
-     * Routes an incoming mesh message and returns the routing decision.
-     * Route guard validation (TTL inflation, hop count monotonicity) is applied
-     * automatically by the router.
+     * Reads an invite without adding the person, so the app can ask first.
      */
-    func routeIncoming(rawMessage: Data)  -> FfiRouteDecision
+    func previewInvite(link: String) throws  -> InvitePreview
     
-    /**
-     * Sets a duress passphrase. When entered at login, a decoy database is opened
-     * with innocent data while the real database stays hidden.
-     */
-    func setDuressPassphrase(passphrase: String) throws 
+    func receive(link: String, piece: Data) throws 
     
-    /**
-     * Starts a shared-phrase rendezvous search.
-     * Returns the token hex string and a serialized broadcast RouteRequest message.
-     */
-    func startPassphraseSearch(passphrase: String) throws  -> Data
+    func removeGroupMember(groupId: String, memberId: String) throws 
     
-    /**
-     * Starts a phone-number rendezvous search.
-     * Returns serialized broadcast RouteRequest message.
-     */
-    func startPhoneSearch(myPhone: String, theirPhone: String) throws  -> Data
+    func renameContact(id: String, name: String) throws 
     
-    /**
-     * Stores a chat message locally.
-     */
-    func storeChatMessage(message: FfiChatMessage) throws 
+    func resetInvites() throws 
     
-    /**
-     * Returns the number of trusted developer keys.
-     */
-    func trustedDeveloperKeyCount()  -> UInt32
+    func safetyNumber(id: String) throws  -> String
     
-    /**
-     * Updates the display name of an existing contact.
-     * Returns true if the contact was found and updated, false if not found.
-     */
-    func updateContactDisplayName(deviceId: String, displayName: String) throws  -> Bool
+    func searchPhone(myNumber: String, theirNumber: String) throws  -> Search
     
-    /**
-     * Updates the delivery status of a stored message.
-     */
-    func updateDeliveryStatus(messageId: String, status: UInt8) throws 
+    func searchPhrase(phrase: String) throws  -> Search
     
-    /**
-     * Verifies an APK against its signature using the trusted developer key store.
-     * `apk_hash`: SHA-256 hash of the APK file (32 bytes).
-     * `signature_bytes`: Serialized ApkSignature.
-     */
-    func verifyApkSignature(apkHash: Data, signatureBytes: Data) throws  -> FfiApkVerifyResult
+    func searches()  -> [Search]
     
-    /**
-     * Marks a Wi-Fi Direct transfer as completed.
-     */
-    func wifiDirectCompleteTransfer(transferIdHex: String) throws  -> Bool
+    func sendMedia(conversationId: String, kind: MediaType, data: Data) throws  -> ChatMessage
     
-    /**
-     * Notifies the Rust core that Wi-Fi Direct connection state changed.
-     * `state`: "disconnected", "connecting", "connected", "failed"
-     */
-    func wifiDirectConnectionChanged(state: String, peerDeviceId: String?) throws 
+    func sendText(conversationId: String, text: String) throws  -> ChatMessage
     
-    /**
-     * Queues a payload for Wi-Fi Direct transfer to a peer.
-     * Returns false if the queue is full or payload exceeds max size.
-     * `transfer_id_hex`: 32-byte message ID as hex string.
-     * `recipient_device_id`: peer's device ID as hex string.
-     */
-    func wifiDirectEnqueue(transferIdHex: String, recipientDeviceId: String, payload: Data, contentType: UInt8, nowSecs: UInt64) throws  -> Bool
+    func setBattery(percent: UInt8) 
     
-    /**
-     * Marks a Wi-Fi Direct transfer as failed. Retries up to 3 times before dropping.
-     */
-    func wifiDirectFailTransfer(transferIdHex: String) throws  -> Bool
+    func setBatterySaver(on: Bool) 
     
-    /**
-     * Returns true if there are pending Wi-Fi Direct transfers.
-     */
-    func wifiDirectHasPending()  -> Bool
+    func setMyName(name: String) throws 
     
-    /**
-     * Returns the device ID of the peer with the most pending transfers.
-     * The platform layer uses this to know which peer to initiate Wi-Fi Direct with.
-     */
-    func wifiDirectMostNeededPeer()  -> String?
+    func setVerified(id: String, verified: Bool) throws 
     
-    /**
-     * Returns the next pending transfer for a connected Wi-Fi Direct peer.
-     * Returns None if no transfers are pending for this peer.
-     */
-    func wifiDirectNextTransfer(peerDeviceId: String) throws  -> Data?
+    func stats() throws  -> MeshStats
     
-    /**
-     * Prunes expired Wi-Fi Direct transfers. Returns count removed.
-     */
-    func wifiDirectPruneExpired(nowSecs: UInt64)  -> UInt32
+    func takeEvents()  -> [FlareEvent]
     
     /**
-     * Returns Wi-Fi Direct transfer queue statistics.
+     * Call this once a minute and when the app starts.
      */
-    func wifiDirectStats()  -> FfiWifiDirectStats
+    func tick() throws 
     
 }
 
-/**
- * The main interface for mobile apps. Wraps identity, crypto, routing, and storage.
- * Thread-safe via internal Mutex guards.
- */
 open class FlareNode:
     FlareNodeProtocol {
     fileprivate let pointer: UnsafeMutableRawPointer!
@@ -1045,20 +697,7 @@ open class FlareNode:
     public func uniffiClonePointer() -> UnsafeMutableRawPointer {
         return try! rustCall { uniffi_flare_core_fn_clone_flarenode(self.pointer, $0) }
     }
-    /**
-     * Creates or loads a FlareNode. On first run, generates a new identity.
-     * On subsequent runs, loads the existing identity from the encrypted database.
-     */
-public convenience init(dbPath: String, passphrase: String)throws  {
-    let pointer =
-        try rustCallWithError(FfiConverterTypeFlareError.lift) {
-    uniffi_flare_core_fn_constructor_flarenode_new(
-        FfiConverterString.lower(dbPath),
-        FfiConverterString.lower(passphrase),$0
-    )
-}
-    self.init(unsafeFromRawPointer: pointer)
-}
+    // No primary constructor declared for this class.
 
     deinit {
         guard let pointer = pointer else {
@@ -1069,919 +708,415 @@ public convenience init(dbPath: String, passphrase: String)throws  {
     }
 
     
+    /**
+     * Opens the database at `path`, or creates it. `key` is 32 random bytes
+     * from the phone's protected storage.
+     */
+public static func `open`(path: String, key: Data)throws  -> FlareNode {
+    return try  FfiConverterTypeFlareNode.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
+    uniffi_flare_core_fn_constructor_flarenode_open(
+        FfiConverterString.lower(path),
+        FfiConverterData.lower(key),$0
+    )
+})
+}
+    
 
     
-    /**
-     * Returns the number of active rendezvous searches.
-     */
-open func activeSearchCount() -> UInt32 {
-    return try!  FfiConverterUInt32.lift(try! rustCall() {
-    uniffi_flare_core_fn_method_flarenode_active_search_count(self.uniffiClonePointer(),$0
+open func acceptRequest(id: String)throws  {try rustCallWithError(FfiConverterTypeFlareError.lift) {
+    uniffi_flare_core_fn_method_flarenode_accept_request(self.uniffiClonePointer(),
+        FfiConverterString.lower(id),$0
+    )
+}
+}
+    
+open func addContact(link: String, inPerson: Bool)throws  -> Contact {
+    return try  FfiConverterTypeContact.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
+    uniffi_flare_core_fn_method_flarenode_add_contact(self.uniffiClonePointer(),
+        FfiConverterString.lower(link),
+        FfiConverterBool.lower(inPerson),$0
     )
 })
 }
     
-    /**
-     * Adds or updates a contact.
-     */
-open func addContact(contact: FfiContact)throws  {try rustCallWithError(FfiConverterTypeFlareError.lift) {
-    uniffi_flare_core_fn_method_flarenode_add_contact(self.uniffiClonePointer(),
-        FfiConverterTypeFfiContact.lower(contact),$0
-    )
-}
-}
-    
-    /**
-     * Adds a member to a group.
-     */
-open func addGroupMember(groupId: String, deviceId: String)throws  {try rustCallWithError(FfiConverterTypeFlareError.lift) {
+open func addGroupMember(groupId: String, contactId: String)throws  {try rustCallWithError(FfiConverterTypeFlareError.lift) {
     uniffi_flare_core_fn_method_flarenode_add_group_member(self.uniffiClonePointer(),
         FfiConverterString.lower(groupId),
-        FfiConverterString.lower(deviceId),$0
+        FfiConverterString.lower(contactId),$0
     )
 }
 }
     
-    /**
-     * Adds a trusted developer public key (32 bytes).
-     * On first install, the installing APK's developer key is trusted (TOFU).
-     */
-open func addTrustedDeveloperKey(publicKey: Data)throws  {try rustCallWithError(FfiConverterTypeFlareError.lift) {
-    uniffi_flare_core_fn_method_flarenode_add_trusted_developer_key(self.uniffiClonePointer(),
-        FfiConverterData.lower(publicKey),$0
-    )
-}
-}
-    
-    /**
-     * Builds a broadcast mesh message (sent to all peers).
-     * The payload is NOT encrypted — broadcasts are signed but readable by all.
-     * content_type: same as build_mesh_message.
-     */
-open func buildBroadcastMessage(plaintextPayload: Data, contentType: UInt8)throws  -> FfiMeshMessage {
-    return try  FfiConverterTypeFfiMeshMessage.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
-    uniffi_flare_core_fn_method_flarenode_build_broadcast_message(self.uniffiClonePointer(),
-        FfiConverterData.lower(plaintextPayload),
-        FfiConverterUInt8.lower(contentType),$0
-    )
-})
-}
-    
-    /**
-     * Sends a group message by encrypting it individually for each member.
-     * Returns the serialized mesh messages (one per member, excluding self).
-     */
-open func buildGroupMessages(groupId: String, encryptedPayloads: [Data], memberDeviceIds: [String])throws  -> [FfiMeshMessage] {
-    return try  FfiConverterSequenceTypeFfiMeshMessage.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
-    uniffi_flare_core_fn_method_flarenode_build_group_messages(self.uniffiClonePointer(),
-        FfiConverterString.lower(groupId),
-        FfiConverterSequenceData.lower(encryptedPayloads),
-        FfiConverterSequenceString.lower(memberDeviceIds),$0
-    )
-})
-}
-    
-    /**
-     * Builds a mesh message ready for BLE transmission.
-     * content_type: 1=Text, 2=VoiceMessage, 3=Image, 4=KeyExchange, 5=Acknowledgment, 6=ReadReceipt
-     */
-open func buildMeshMessage(recipientDeviceId: String, encryptedPayload: Data, contentType: UInt8)throws  -> FfiMeshMessage {
-    return try  FfiConverterTypeFfiMeshMessage.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
-    uniffi_flare_core_fn_method_flarenode_build_mesh_message(self.uniffiClonePointer(),
-        FfiConverterString.lower(recipientDeviceId),
-        FfiConverterData.lower(encryptedPayload),
-        FfiConverterUInt8.lower(contentType),$0
-    )
-})
-}
-    
-    /**
-     * Builds broadcast messages for all active rendezvous searches.
-     * Call this periodically (e.g., every 30 seconds) to re-broadcast.
-     */
-open func buildRendezvousBroadcasts()throws  -> [Data] {
-    return try  FfiConverterSequenceData.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
-    uniffi_flare_core_fn_method_flarenode_build_rendezvous_broadcasts(self.uniffiClonePointer(),$0
-    )
-})
-}
-    
-    /**
-     * Cancels an active rendezvous search by token hex string.
-     */
-open func cancelSearch(tokenHex: String)throws  {try rustCallWithError(FfiConverterTypeFlareError.lift) {
+open func cancelSearch(id: String)throws  {try rustCallWithError(FfiConverterTypeFlareError.lift) {
     uniffi_flare_core_fn_method_flarenode_cancel_search(self.uniffiClonePointer(),
-        FfiConverterString.lower(tokenHex),$0
+        FfiConverterString.lower(id),$0
     )
 }
 }
     
-    /**
-     * Checks whether the given passphrase is the duress passphrase.
-     * The mobile app should call this BEFORE opening the main database.
-     * If true, the app should open the decoy database instead.
-     */
-open func checkDuressPassphrase(passphrase: String)throws  -> Bool {
-    return try  FfiConverterBool.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
-    uniffi_flare_core_fn_method_flarenode_check_duress_passphrase(self.uniffiClonePointer(),
-        FfiConverterString.lower(passphrase),$0
+open func contact(id: String)throws  -> Contact {
+    return try  FfiConverterTypeContact.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
+    uniffi_flare_core_fn_method_flarenode_contact(self.uniffiClonePointer(),
+        FfiConverterString.lower(id),$0
     )
 })
 }
     
-    /**
-     * Removes the duress passphrase configuration.
-     */
-open func clearDuressPassphrase()throws  {try rustCallWithError(FfiConverterTypeFlareError.lift) {
-    uniffi_flare_core_fn_method_flarenode_clear_duress_passphrase(self.uniffiClonePointer(),$0
-    )
-}
-}
-    
-    /**
-     * Compresses a payload for efficient BLE transmission.
-     * Compression is already integrated into encrypt/decrypt, but this
-     * is exposed for direct use (e.g., compressing non-encrypted data).
-     */
-open func compress(data: Data) -> Data {
-    return try!  FfiConverterData.lift(try! rustCall() {
-    uniffi_flare_core_fn_method_flarenode_compress(self.uniffiClonePointer(),
-        FfiConverterData.lower(data),$0
+open func contactRequests()throws  -> [Contact] {
+    return try  FfiConverterSequenceTypeContact.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
+    uniffi_flare_core_fn_method_flarenode_contact_requests(self.uniffiClonePointer(),$0
     )
 })
 }
     
-    /**
-     * Creates a delivery acknowledgment for a received message.
-     * Returns serialized mesh message bytes ready for BLE transmission.
-     */
-open func createDeliveryAck(originalMessageId: String, senderDeviceId: String)throws  -> Data {
-    return try  FfiConverterData.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
-    uniffi_flare_core_fn_method_flarenode_create_delivery_ack(self.uniffiClonePointer(),
-        FfiConverterString.lower(originalMessageId),
-        FfiConverterString.lower(senderDeviceId),$0
+open func contacts()throws  -> [Contact] {
+    return try  FfiConverterSequenceTypeContact.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
+    uniffi_flare_core_fn_method_flarenode_contacts(self.uniffiClonePointer(),$0
     )
 })
 }
     
-    /**
-     * Encrypts a plaintext message for a specific recipient.
-     * Returns the encrypted payload bytes.
-     */
-open func createEncryptedMessage(recipientDeviceId: String, recipientAgreementKey: Data, plaintext: String)throws  -> Data {
-    return try  FfiConverterData.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
-    uniffi_flare_core_fn_method_flarenode_create_encrypted_message(self.uniffiClonePointer(),
-        FfiConverterString.lower(recipientDeviceId),
-        FfiConverterData.lower(recipientAgreementKey),
-        FfiConverterString.lower(plaintext),$0
+open func conversations()throws  -> [Conversation] {
+    return try  FfiConverterSequenceTypeConversation.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
+    uniffi_flare_core_fn_method_flarenode_conversations(self.uniffiClonePointer(),$0
     )
 })
 }
     
-    /**
-     * Creates a new group.
-     */
-open func createGroup(groupId: String, groupName: String)throws  {try rustCallWithError(FfiConverterTypeFlareError.lift) {
+open func createGroup(name: String, memberIds: [String])throws  -> GroupInfo {
+    return try  FfiConverterTypeGroupInfo.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
     uniffi_flare_core_fn_method_flarenode_create_group(self.uniffiClonePointer(),
-        FfiConverterString.lower(groupId),
-        FfiConverterString.lower(groupName),$0
-    )
-}
-}
-    
-    /**
-     * Creates a read receipt for a message the user has viewed.
-     * Returns serialized mesh message bytes ready for BLE transmission.
-     */
-open func createReadReceipt(originalMessageId: String, senderDeviceId: String)throws  -> Data {
-    return try  FfiConverterData.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
-    uniffi_flare_core_fn_method_flarenode_create_read_receipt(self.uniffiClonePointer(),
-        FfiConverterString.lower(originalMessageId),
-        FfiConverterString.lower(senderDeviceId),$0
+        FfiConverterString.lower(name),
+        FfiConverterSequenceString.lower(memberIds),$0
     )
 })
 }
     
-    /**
-     * Creates a sender key for a group and returns the distribution bytes.
-     * The distribution bytes should be sent to each group member via
-     * their existing pairwise DH channel (one-time per member).
-     */
-open func createSenderKey(groupId: String)throws  -> Data {
-    return try  FfiConverterData.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
-    uniffi_flare_core_fn_method_flarenode_create_sender_key(self.uniffiClonePointer(),
-        FfiConverterString.lower(groupId),$0
+open func dataMoved() {try! rustCall() {
+    uniffi_flare_core_fn_method_flarenode_data_moved(self.uniffiClonePointer(),$0
     )
-})
+}
 }
     
-    /**
-     * Decompresses a payload that was compressed with `compress`.
-     */
-open func decompress(data: Data)throws  -> Data {
-    return try  FfiConverterData.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
-    uniffi_flare_core_fn_method_flarenode_decompress(self.uniffiClonePointer(),
-        FfiConverterData.lower(data),$0
+open func declineRequest(id: String)throws  {try rustCallWithError(FfiConverterTypeFlareError.lift) {
+    uniffi_flare_core_fn_method_flarenode_decline_request(self.uniffiClonePointer(),
+        FfiConverterString.lower(id),$0
     )
-})
+}
 }
     
-    /**
-     * Decrypts a group message using the sender's key.
-     * Returns the plaintext string, or None if decryption fails.
-     */
-open func decryptGroupSenderKey(groupId: String, senderDeviceId: String, encryptedBytes: Data)throws  -> String? {
-    return try  FfiConverterOptionString.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
-    uniffi_flare_core_fn_method_flarenode_decrypt_group_sender_key(self.uniffiClonePointer(),
-        FfiConverterString.lower(groupId),
-        FfiConverterString.lower(senderDeviceId),
-        FfiConverterData.lower(encryptedBytes),$0
-    )
-})
-}
-    
-    /**
-     * Decrypts an incoming encrypted message from a sender.
-     * Returns the plaintext string, or None if decryption fails.
-     */
-open func decryptIncomingMessage(senderDeviceId: String, senderAgreementKey: Data, encryptedData: Data)throws  -> String? {
-    return try  FfiConverterOptionString.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
-    uniffi_flare_core_fn_method_flarenode_decrypt_incoming_message(self.uniffiClonePointer(),
-        FfiConverterString.lower(senderDeviceId),
-        FfiConverterData.lower(senderAgreementKey),
-        FfiConverterData.lower(encryptedData),$0
-    )
-})
-}
-    
-    /**
-     * Deletes a contact and all associated data (conversation, messages).
-     * Returns true if the contact was found and deleted, false if not found.
-     */
-open func deleteContact(deviceId: String)throws  -> Bool {
-    return try  FfiConverterBool.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
+open func deleteContact(id: String)throws  {try rustCallWithError(FfiConverterTypeFlareError.lift) {
     uniffi_flare_core_fn_method_flarenode_delete_contact(self.uniffiClonePointer(),
-        FfiConverterString.lower(deviceId),$0
+        FfiConverterString.lower(id),$0
     )
-})
+}
 }
     
-    /**
-     * Encrypts a plaintext message for a group using sender keys.
-     * Returns serialized SenderKeyMessage bytes.
-     * The group must have been set up via `create_sender_key` first.
-     */
-open func encryptGroupSenderKey(groupId: String, plaintext: String)throws  -> Data {
-    return try  FfiConverterData.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
-    uniffi_flare_core_fn_method_flarenode_encrypt_group_sender_key(self.uniffiClonePointer(),
-        FfiConverterString.lower(groupId),
-        FfiConverterString.lower(plaintext),$0
+open func deleteConversation(conversationId: String)throws  {try rustCallWithError(FfiConverterTypeFlareError.lift) {
+    uniffi_flare_core_fn_method_flarenode_delete_conversation(self.uniffiClonePointer(),
+        FfiConverterString.lower(conversationId),$0
     )
-})
+}
 }
     
-    /**
-     * Exports the neighborhood filter bitmap for exchange with a remote peer.
-     */
-open func exportNeighborhoodBitmap() -> Data {
-    return try!  FfiConverterData.lift(try! rustCall() {
-    uniffi_flare_core_fn_method_flarenode_export_neighborhood_bitmap(self.uniffiClonePointer(),$0
-    )
-})
-}
-    
-    /**
-     * Returns the device ID as a hex string.
-     */
-open func getDeviceId() -> String {
-    return try!  FfiConverterString.lift(try! rustCall() {
-    uniffi_flare_core_fn_method_flarenode_get_device_id(self.uniffiClonePointer(),$0
-    )
-})
-}
-    
-    /**
-     * Gets all member device IDs for a group.
-     */
-open func getGroupMembers(groupId: String)throws  -> [String] {
-    return try  FfiConverterSequenceString.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
-    uniffi_flare_core_fn_method_flarenode_get_group_members(self.uniffiClonePointer(),
+open func deleteGroup(groupId: String)throws  {try rustCallWithError(FfiConverterTypeFlareError.lift) {
+    uniffi_flare_core_fn_method_flarenode_delete_group(self.uniffiClonePointer(),
         FfiConverterString.lower(groupId),$0
     )
-})
+}
 }
     
     /**
-     * Returns current mesh network status.
+     * Phones change their Bluetooth address, so an app can open a second link
+     * to the same phone. Give the links that the app opened, the oldest first.
+     * The result is the ones that it should close.
      */
-open func getMeshStatus() -> FfiMeshStatus {
-    return try!  FfiConverterTypeFfiMeshStatus.lift(try! rustCall() {
-    uniffi_flare_core_fn_method_flarenode_get_mesh_status(self.uniffiClonePointer(),$0
+open func extraLinks(links: [String]) -> [String] {
+    return try!  FfiConverterSequenceString.lift(try! rustCall() {
+    uniffi_flare_core_fn_method_flarenode_extra_links(self.uniffiClonePointer(),
+        FfiConverterSequenceString.lower(links),$0
+    )
+})
+}
+    
+open func group(id: String)throws  -> GroupInfo {
+    return try  FfiConverterTypeGroupInfo.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
+    uniffi_flare_core_fn_method_flarenode_group(self.uniffiClonePointer(),
+        FfiConverterString.lower(id),$0
+    )
+})
+}
+    
+open func groups()throws  -> [GroupInfo] {
+    return try  FfiConverterSequenceTypeGroupInfo.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
+    uniffi_flare_core_fn_method_flarenode_groups(self.uniffiClonePointer(),$0
+    )
+})
+}
+    
+open func leaveGroup(groupId: String)throws  {try rustCallWithError(FfiConverterTypeFlareError.lift) {
+    uniffi_flare_core_fn_method_flarenode_leave_group(self.uniffiClonePointer(),
+        FfiConverterString.lower(groupId),$0
+    )
+}
+}
+    
+    /**
+     * False if too many links are open; the app should close this one.
+     */
+open func linkConnected(link: String, kind: LinkType) -> Bool {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+    uniffi_flare_core_fn_method_flarenode_link_connected(self.uniffiClonePointer(),
+        FfiConverterString.lower(link),
+        FfiConverterTypeLinkType.lower(kind),$0
+    )
+})
+}
+    
+open func linkDisconnected(link: String) {try! rustCall() {
+    uniffi_flare_core_fn_method_flarenode_link_disconnected(self.uniffiClonePointer(),
+        FfiConverterString.lower(link),$0
+    )
+}
+}
+    
+open func linkSendFailed(link: String) {try! rustCall() {
+    uniffi_flare_core_fn_method_flarenode_link_send_failed(self.uniffiClonePointer(),
+        FfiConverterString.lower(link),$0
+    )
+}
+}
+    
+    /**
+     * Links that have something to send.
+     */
+open func linksWaiting() -> [String] {
+    return try!  FfiConverterSequenceString.lift(try! rustCall() {
+    uniffi_flare_core_fn_method_flarenode_links_waiting(self.uniffiClonePointer(),$0
+    )
+})
+}
+    
+open func markRead(conversationId: String, tellSenders: Bool)throws  {try rustCallWithError(FfiConverterTypeFlareError.lift) {
+    uniffi_flare_core_fn_method_flarenode_mark_read(self.uniffiClonePointer(),
+        FfiConverterString.lower(conversationId),
+        FfiConverterBool.lower(tellSenders),$0
+    )
+}
+}
+    
+open func message(id: String)throws  -> ChatMessage {
+    return try  FfiConverterTypeChatMessage.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
+    uniffi_flare_core_fn_method_flarenode_message(self.uniffiClonePointer(),
+        FfiConverterString.lower(id),$0
     )
 })
 }
     
     /**
-     * Gets all messages for a conversation, ordered by creation time.
+     * `data` is empty in this list. `message` gives a photo or a sound.
      */
-open func getMessagesForConversation(conversationId: String)throws  -> [FfiChatMessage] {
-    return try  FfiConverterSequenceTypeFfiChatMessage.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
-    uniffi_flare_core_fn_method_flarenode_get_messages_for_conversation(self.uniffiClonePointer(),
+open func messages(conversationId: String)throws  -> [ChatMessage] {
+    return try  FfiConverterSequenceTypeChatMessage.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
+    uniffi_flare_core_fn_method_flarenode_messages(self.uniffiClonePointer(),
         FfiConverterString.lower(conversationId),$0
     )
 })
 }
     
-    /**
-     * Gets stored messages that should be forwarded to a specific peer.
-     */
-open func getMessagesForPeer(deviceId: String) -> [Data] {
-    return try!  FfiConverterSequenceData.lift(try! rustCall() {
-    uniffi_flare_core_fn_method_flarenode_get_messages_for_peer(self.uniffiClonePointer(),
-        FfiConverterString.lower(deviceId),$0
-    )
-})
-}
-    
-    /**
-     * Returns serialized peer info bytes for BLE advertising.
-     * Contains: protocol_version (1) + device_id short (4) = 5 bytes
-     */
-open func getPeerInfoBytes() -> Data {
-    return try!  FfiConverterData.lift(try! rustCall() {
-    uniffi_flare_core_fn_method_flarenode_get_peer_info_bytes(self.uniffiClonePointer(),$0
-    )
-})
-}
-    
-    /**
-     * Gets all pending outbound messages.
-     */
-open func getPendingOutbound()throws  -> [FfiChatMessage] {
-    return try  FfiConverterSequenceTypeFfiChatMessage.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
-    uniffi_flare_core_fn_method_flarenode_get_pending_outbound(self.uniffiClonePointer(),$0
-    )
-})
-}
-    
-    /**
-     * Returns the public identity (safe to share).
-     */
-open func getPublicIdentity()throws  -> FfiPublicIdentity {
-    return try  FfiConverterTypeFfiPublicIdentity.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
-    uniffi_flare_core_fn_method_flarenode_get_public_identity(self.uniffiClonePointer(),$0
-    )
-})
-}
-    
-    /**
-     * Returns the safety number for contact verification.
-     */
-open func getSafetyNumber() -> String {
+open func myId() -> String {
     return try!  FfiConverterString.lift(try! rustCall() {
-    uniffi_flare_core_fn_method_flarenode_get_safety_number(self.uniffiClonePointer(),$0
+    uniffi_flare_core_fn_method_flarenode_my_id(self.uniffiClonePointer(),$0
     )
 })
 }
     
     /**
-     * Returns detailed store statistics.
+     * The text for your QR code and your invite link.
      */
-open func getStoreStats() -> FfiStoreStats {
-    return try!  FfiConverterTypeFfiStoreStats.lift(try! rustCall() {
-    uniffi_flare_core_fn_method_flarenode_get_store_stats(self.uniffiClonePointer(),$0
+open func myInvite()throws  -> String {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
+    uniffi_flare_core_fn_method_flarenode_my_invite(self.uniffiClonePointer(),$0
+    )
+})
+}
+    
+open func myName()throws  -> String {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
+    uniffi_flare_core_fn_method_flarenode_my_name(self.uniffiClonePointer(),$0
     )
 })
 }
     
     /**
-     * Returns true if a duress passphrase has been configured.
+     * The next bytes to send on a link, at most `mtu` long. Ask again when the
+     * radio has sent them, also if you expect nothing more: this tells the core
+     * that the message is out.
      */
-open func hasDuressPassphrase()throws  -> Bool {
-    return try  FfiConverterBool.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
-    uniffi_flare_core_fn_method_flarenode_has_duress_passphrase(self.uniffiClonePointer(),$0
+open func nextPiece(link: String, mtu: UInt32)throws  -> Data? {
+    return try  FfiConverterOptionData.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
+    uniffi_flare_core_fn_method_flarenode_next_piece(self.uniffiClonePointer(),
+        FfiConverterString.lower(link),
+        FfiConverterUInt32.lower(mtu),$0
+    )
+})
+}
+    
+open func peerDiscovered() {try! rustCall() {
+    uniffi_flare_core_fn_method_flarenode_peer_discovered(self.uniffiClonePointer(),$0
+    )
+}
+}
+    
+open func powerPlan()throws  -> PowerPlan {
+    return try  FfiConverterTypePowerPlan.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
+    uniffi_flare_core_fn_method_flarenode_power_plan(self.uniffiClonePointer(),$0
     )
 })
 }
     
     /**
-     * Imports phone contacts and pre-computes bilateral rendezvous tokens.
-     * The user's own phone number must be registered first via register_my_phone.
-     * Returns the number of tokens generated.
+     * Reads an invite without adding the person, so the app can ask first.
      */
-open func importPhoneContacts(myPhone: String, contacts: [String])throws  -> UInt32 {
-    return try  FfiConverterUInt32.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
-    uniffi_flare_core_fn_method_flarenode_import_phone_contacts(self.uniffiClonePointer(),
-        FfiConverterString.lower(myPhone),
-        FfiConverterSequenceString.lower(contacts),$0
+open func previewInvite(link: String)throws  -> InvitePreview {
+    return try  FfiConverterTypeInvitePreview.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
+    uniffi_flare_core_fn_method_flarenode_preview_invite(self.uniffiClonePointer(),
+        FfiConverterString.lower(link),$0
     )
 })
 }
     
-    /**
-     * Invalidates all sender keys for a group (call on membership change).
-     */
-open func invalidateGroupKeys(groupId: String) {try! rustCall() {
-    uniffi_flare_core_fn_method_flarenode_invalidate_group_keys(self.uniffiClonePointer(),
-        FfiConverterString.lower(groupId),$0
+open func receive(link: String, piece: Data)throws  {try rustCallWithError(FfiConverterTypeFlareError.lift) {
+    uniffi_flare_core_fn_method_flarenode_receive(self.uniffiClonePointer(),
+        FfiConverterString.lower(link),
+        FfiConverterData.lower(piece),$0
     )
 }
 }
     
-    /**
-     * Lists all contacts.
-     */
-open func listContacts()throws  -> [FfiContact] {
-    return try  FfiConverterSequenceTypeFfiContact.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
-    uniffi_flare_core_fn_method_flarenode_list_contacts(self.uniffiClonePointer(),$0
-    )
-})
-}
-    
-    /**
-     * Lists all groups.
-     */
-open func listGroups()throws  -> [FfiGroup] {
-    return try  FfiConverterSequenceTypeFfiGroup.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
-    uniffi_flare_core_fn_method_flarenode_list_groups(self.uniffiClonePointer(),$0
-    )
-})
-}
-    
-    /**
-     * Notifies the router that a peer has connected.
-     */
-open func notifyPeerConnected(deviceId: String) {try! rustCall() {
-    uniffi_flare_core_fn_method_flarenode_notify_peer_connected(self.uniffiClonePointer(),
-        FfiConverterString.lower(deviceId),$0
+open func removeGroupMember(groupId: String, memberId: String)throws  {try rustCallWithError(FfiConverterTypeFlareError.lift) {
+    uniffi_flare_core_fn_method_flarenode_remove_group_member(self.uniffiClonePointer(),
+        FfiConverterString.lower(groupId),
+        FfiConverterString.lower(memberId),$0
     )
 }
 }
     
-    /**
-     * Parses a raw mesh message received from BLE.
-     */
-open func parseMeshMessage(rawData: Data)throws  -> FfiMeshMessage? {
-    return try  FfiConverterOptionTypeFfiMeshMessage.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
-    uniffi_flare_core_fn_method_flarenode_parse_mesh_message(self.uniffiClonePointer(),
-        FfiConverterData.lower(rawData),$0
+open func renameContact(id: String, name: String)throws  {try rustCallWithError(FfiConverterTypeFlareError.lift) {
+    uniffi_flare_core_fn_method_flarenode_rename_contact(self.uniffiClonePointer(),
+        FfiConverterString.lower(id),
+        FfiConverterString.lower(name),$0
+    )
+}
+}
+    
+open func resetInvites()throws  {try rustCallWithError(FfiConverterTypeFlareError.lift) {
+    uniffi_flare_core_fn_method_flarenode_reset_invites(self.uniffiClonePointer(),$0
+    )
+}
+}
+    
+open func safetyNumber(id: String)throws  -> String {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
+    uniffi_flare_core_fn_method_flarenode_safety_number(self.uniffiClonePointer(),
+        FfiConverterString.lower(id),$0
     )
 })
 }
     
-    /**
-     * Returns the current power tier without re-evaluating.
-     */
-open func powerCurrentTier() -> String {
-    return try!  FfiConverterString.lift(try! rustCall() {
-    uniffi_flare_core_fn_method_flarenode_power_current_tier(self.uniffiClonePointer(),$0
+open func searchPhone(myNumber: String, theirNumber: String)throws  -> Search {
+    return try  FfiConverterTypeSearch.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
+    uniffi_flare_core_fn_method_flarenode_search_phone(self.uniffiClonePointer(),
+        FfiConverterString.lower(myNumber),
+        FfiConverterString.lower(theirNumber),$0
     )
 })
 }
     
-    /**
-     * Evaluates the current state and returns the recommended power tier.
-     * Call this periodically (e.g., every scan cycle) from the mobile layer.
-     */
-open func powerEvaluate(nowSecs: Int64) -> FfiPowerTierRecommendation {
-    return try!  FfiConverterTypeFfiPowerTierRecommendation.lift(try! rustCall() {
-    uniffi_flare_core_fn_method_flarenode_power_evaluate(self.uniffiClonePointer(),
-        FfiConverterInt64.lower(nowSecs),$0
+open func searchPhrase(phrase: String)throws  -> Search {
+    return try  FfiConverterTypeSearch.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
+    uniffi_flare_core_fn_method_flarenode_search_phrase(self.uniffiClonePointer(),
+        FfiConverterString.lower(phrase),$0
     )
 })
 }
     
-    /**
-     * Notifies the power manager that data was sent or received.
-     * Call this on every incoming/outgoing message to trigger High tier promotion.
-     */
-open func powerOnDataActivity(nowSecs: Int64) {try! rustCall() {
-    uniffi_flare_core_fn_method_flarenode_power_on_data_activity(self.uniffiClonePointer(),
-        FfiConverterInt64.lower(nowSecs),$0
+open func searches() -> [Search] {
+    return try!  FfiConverterSequenceTypeSearch.lift(try! rustCall() {
+    uniffi_flare_core_fn_method_flarenode_searches(self.uniffiClonePointer(),$0
     )
-}
+})
 }
     
-    /**
-     * Notifies the power manager that a peer was discovered via BLE scan.
-     */
-open func powerOnPeerDiscovered(nowSecs: Int64) {try! rustCall() {
-    uniffi_flare_core_fn_method_flarenode_power_on_peer_discovered(self.uniffiClonePointer(),
-        FfiConverterInt64.lower(nowSecs),$0
+open func sendMedia(conversationId: String, kind: MediaType, data: Data)throws  -> ChatMessage {
+    return try  FfiConverterTypeChatMessage.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
+    uniffi_flare_core_fn_method_flarenode_send_media(self.uniffiClonePointer(),
+        FfiConverterString.lower(conversationId),
+        FfiConverterTypeMediaType.lower(kind),
+        FfiConverterData.lower(data),$0
     )
-}
+})
 }
     
-    /**
-     * Sets whether the user has enabled battery saver mode.
-     */
-open func powerSetBatterySaver(enabled: Bool) {try! rustCall() {
-    uniffi_flare_core_fn_method_flarenode_power_set_battery_saver(self.uniffiClonePointer(),
-        FfiConverterBool.lower(enabled),$0
+open func sendText(conversationId: String, text: String)throws  -> ChatMessage {
+    return try  FfiConverterTypeChatMessage.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
+    uniffi_flare_core_fn_method_flarenode_send_text(self.uniffiClonePointer(),
+        FfiConverterString.lower(conversationId),
+        FfiConverterString.lower(text),$0
     )
-}
+})
 }
     
-    /**
-     * Updates whether there are pending outbound messages.
-     */
-open func powerSetHasPendingOutbound(hasPending: Bool) {try! rustCall() {
-    uniffi_flare_core_fn_method_flarenode_power_set_has_pending_outbound(self.uniffiClonePointer(),
-        FfiConverterBool.lower(hasPending),$0
-    )
-}
-}
-    
-    /**
-     * Updates the battery percentage in the power manager.
-     */
-open func powerUpdateBattery(percent: UInt8) {try! rustCall() {
-    uniffi_flare_core_fn_method_flarenode_power_update_battery(self.uniffiClonePointer(),
+open func setBattery(percent: UInt8) {try! rustCall() {
+    uniffi_flare_core_fn_method_flarenode_set_battery(self.uniffiClonePointer(),
         FfiConverterUInt8.lower(percent),$0
     )
 }
 }
     
-    /**
-     * Updates the connected peer count in the power manager.
-     */
-open func powerUpdateConnectedPeers(count: UInt32) {try! rustCall() {
-    uniffi_flare_core_fn_method_flarenode_power_update_connected_peers(self.uniffiClonePointer(),
-        FfiConverterUInt32.lower(count),$0
+open func setBatterySaver(on: Bool) {try! rustCall() {
+    uniffi_flare_core_fn_method_flarenode_set_battery_saver(self.uniffiClonePointer(),
+        FfiConverterBool.lower(on),$0
     )
 }
 }
     
-    /**
-     * Prepares a raw mesh message for relay by incrementing its hop count.
-     * Returns the updated serialized message, or an error if hop limit is reached.
-     */
-open func prepareForRelay(rawMessage: Data)throws  -> Data {
-    return try  FfiConverterData.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
-    uniffi_flare_core_fn_method_flarenode_prepare_for_relay(self.uniffiClonePointer(),
-        FfiConverterData.lower(rawMessage),$0
+open func setMyName(name: String)throws  {try rustCallWithError(FfiConverterTypeFlareError.lift) {
+    uniffi_flare_core_fn_method_flarenode_set_my_name(self.uniffiClonePointer(),
+        FfiConverterString.lower(name),$0
+    )
+}
+}
+    
+open func setVerified(id: String, verified: Bool)throws  {try rustCallWithError(FfiConverterTypeFlareError.lift) {
+    uniffi_flare_core_fn_method_flarenode_set_verified(self.uniffiClonePointer(),
+        FfiConverterString.lower(id),
+        FfiConverterBool.lower(verified),$0
+    )
+}
+}
+    
+open func stats()throws  -> MeshStats {
+    return try  FfiConverterTypeMeshStats.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
+    uniffi_flare_core_fn_method_flarenode_stats(self.uniffiClonePointer(),$0
+    )
+})
+}
+    
+open func takeEvents() -> [FlareEvent] {
+    return try!  FfiConverterSequenceTypeFlareEvent.lift(try! rustCall() {
+    uniffi_flare_core_fn_method_flarenode_take_events(self.uniffiClonePointer(),$0
     )
 })
 }
     
     /**
-     * Processes a remote peer's neighborhood bitmap.
-     * Returns the encounter type as a string: "local", "bridge", or "intermediate".
-     * If "bridge", stored messages have their TTL automatically extended.
+     * Call this once a minute and when the app starts.
      */
-open func processRemoteNeighborhood(remoteBitmap: Data) -> String {
-    return try!  FfiConverterString.lift(try! rustCall() {
-    uniffi_flare_core_fn_method_flarenode_process_remote_neighborhood(self.uniffiClonePointer(),
-        FfiConverterData.lower(remoteBitmap),$0
-    )
-})
-}
-    
-    /**
-     * Processes a remote peer's neighborhood bitmap and tags the peer
-     * for neighborhood-aware routing. Bridge peers will be prioritized
-     * in future routing decisions.
-     */
-open func processRemoteNeighborhoodForPeer(peerDeviceId: String, remoteBitmap: Data) -> String {
-    return try!  FfiConverterString.lift(try! rustCall() {
-    uniffi_flare_core_fn_method_flarenode_process_remote_neighborhood_for_peer(self.uniffiClonePointer(),
-        FfiConverterString.lower(peerDeviceId),
-        FfiConverterData.lower(remoteBitmap),$0
-    )
-})
-}
-    
-    /**
-     * Processes an incoming RouteRequest or RouteReply message.
-     * For RouteRequest: checks if token matches, generates reply if so.
-     * For RouteReply: decrypts discovered contact identity.
-     * Returns: (discovered_contact, reply_bytes_to_send)
-     */
-open func processRendezvousMessage(rawPayload: Data, contentType: UInt8)throws  -> FfiDiscoveredContact? {
-    return try  FfiConverterOptionTypeFfiDiscoveredContact.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
-    uniffi_flare_core_fn_method_flarenode_process_rendezvous_message(self.uniffiClonePointer(),
-        FfiConverterData.lower(rawPayload),
-        FfiConverterUInt8.lower(contentType),$0
-    )
-})
-}
-    
-    /**
-     * Processes a RouteRequest and returns reply bytes to send back, if matched.
-     */
-open func processRendezvousRequest(rawPayload: Data, senderDeviceId: String)throws  -> Data? {
-    return try  FfiConverterOptionData.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
-    uniffi_flare_core_fn_method_flarenode_process_rendezvous_request(self.uniffiClonePointer(),
-        FfiConverterData.lower(rawPayload),
-        FfiConverterString.lower(senderDeviceId),$0
-    )
-})
-}
-    
-    /**
-     * Processes a received sender key distribution from another group member.
-     * Call this when receiving a key distribution via pairwise DH channel.
-     */
-open func processSenderKeyDistribution(distributionBytes: Data)throws  {try rustCallWithError(FfiConverterTypeFlareError.lift) {
-    uniffi_flare_core_fn_method_flarenode_process_sender_key_distribution(self.uniffiClonePointer(),
-        FfiConverterData.lower(distributionBytes),$0
+open func tick()throws  {try rustCallWithError(FfiConverterTypeFlareError.lift) {
+    uniffi_flare_core_fn_method_flarenode_tick(self.uniffiClonePointer(),$0
     )
 }
-}
-    
-    /**
-     * Prunes expired messages from the routing store.
-     */
-open func pruneExpiredMessages() -> UInt32 {
-    return try!  FfiConverterUInt32.lift(try! rustCall() {
-    uniffi_flare_core_fn_method_flarenode_prune_expired_messages(self.uniffiClonePointer(),$0
-    )
-})
-}
-    
-    /**
-     * Queues an outbound message for delivery.
-     */
-open func queueOutboundMessage(messageId: String, recipientDeviceId: String, encryptedPayload: Data)throws  {try rustCallWithError(FfiConverterTypeFlareError.lift) {
-    uniffi_flare_core_fn_method_flarenode_queue_outbound_message(self.uniffiClonePointer(),
-        FfiConverterString.lower(messageId),
-        FfiConverterString.lower(recipientDeviceId),
-        FfiConverterData.lower(encryptedPayload),$0
-    )
-}
-}
-    
-    /**
-     * Returns the recommended transfer strategy for a message based on
-     * content type and payload size. The platform layer uses this to decide
-     * whether to send via BLE mesh relay or queue for Wi-Fi Direct.
-     *
-     * `content_type`: same codes as build_mesh_message (0x01=Text, 0x02=Voice, etc.)
-     * `payload_bytes`: size of the encrypted payload in bytes.
-     */
-open func recommendTransferStrategy(contentType: UInt8, payloadBytes: UInt32) -> FfiTransferRecommendation {
-    return try!  FfiConverterTypeFfiTransferRecommendation.lift(try! rustCall() {
-    uniffi_flare_core_fn_method_flarenode_recommend_transfer_strategy(self.uniffiClonePointer(),
-        FfiConverterUInt8.lower(contentType),
-        FfiConverterUInt32.lower(payloadBytes),$0
-    )
-})
-}
-    
-    /**
-     * Records a peer's short ID (4 bytes) in the neighborhood filter.
-     * Call this whenever a peer is discovered via BLE scan.
-     */
-open func recordNeighborhoodPeer(shortId: Data) {try! rustCall() {
-    uniffi_flare_core_fn_method_flarenode_record_neighborhood_peer(self.uniffiClonePointer(),
-        FfiConverterData.lower(shortId),$0
-    )
-}
-}
-    
-    /**
-     * Registers the user's phone number for incoming rendezvous searches.
-     * Stores a hash of the phone number (never the number itself).
-     */
-open func registerMyPhone(phoneNumber: String)throws  {try rustCallWithError(FfiConverterTypeFlareError.lift) {
-    uniffi_flare_core_fn_method_flarenode_register_my_phone(self.uniffiClonePointer(),
-        FfiConverterString.lower(phoneNumber),$0
-    )
-}
-}
-    
-    /**
-     * Removes a delivered message from the outbox.
-     */
-open func removeFromOutbox(messageId: String)throws  {try rustCallWithError(FfiConverterTypeFlareError.lift) {
-    uniffi_flare_core_fn_method_flarenode_remove_from_outbox(self.uniffiClonePointer(),
-        FfiConverterString.lower(messageId),$0
-    )
-}
-}
-    
-    /**
-     * Removes a member from a group.
-     */
-open func removeGroupMember(groupId: String, deviceId: String)throws  {try rustCallWithError(FfiConverterTypeFlareError.lift) {
-    uniffi_flare_core_fn_method_flarenode_remove_group_member(self.uniffiClonePointer(),
-        FfiConverterString.lower(groupId),
-        FfiConverterString.lower(deviceId),$0
-    )
-}
-}
-    
-    /**
-     * Routes an incoming mesh message and returns the routing decision.
-     * Route guard validation (TTL inflation, hop count monotonicity) is applied
-     * automatically by the router.
-     */
-open func routeIncoming(rawMessage: Data) -> FfiRouteDecision {
-    return try!  FfiConverterTypeFfiRouteDecision.lift(try! rustCall() {
-    uniffi_flare_core_fn_method_flarenode_route_incoming(self.uniffiClonePointer(),
-        FfiConverterData.lower(rawMessage),$0
-    )
-})
-}
-    
-    /**
-     * Sets a duress passphrase. When entered at login, a decoy database is opened
-     * with innocent data while the real database stays hidden.
-     */
-open func setDuressPassphrase(passphrase: String)throws  {try rustCallWithError(FfiConverterTypeFlareError.lift) {
-    uniffi_flare_core_fn_method_flarenode_set_duress_passphrase(self.uniffiClonePointer(),
-        FfiConverterString.lower(passphrase),$0
-    )
-}
-}
-    
-    /**
-     * Starts a shared-phrase rendezvous search.
-     * Returns the token hex string and a serialized broadcast RouteRequest message.
-     */
-open func startPassphraseSearch(passphrase: String)throws  -> Data {
-    return try  FfiConverterData.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
-    uniffi_flare_core_fn_method_flarenode_start_passphrase_search(self.uniffiClonePointer(),
-        FfiConverterString.lower(passphrase),$0
-    )
-})
-}
-    
-    /**
-     * Starts a phone-number rendezvous search.
-     * Returns serialized broadcast RouteRequest message.
-     */
-open func startPhoneSearch(myPhone: String, theirPhone: String)throws  -> Data {
-    return try  FfiConverterData.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
-    uniffi_flare_core_fn_method_flarenode_start_phone_search(self.uniffiClonePointer(),
-        FfiConverterString.lower(myPhone),
-        FfiConverterString.lower(theirPhone),$0
-    )
-})
-}
-    
-    /**
-     * Stores a chat message locally.
-     */
-open func storeChatMessage(message: FfiChatMessage)throws  {try rustCallWithError(FfiConverterTypeFlareError.lift) {
-    uniffi_flare_core_fn_method_flarenode_store_chat_message(self.uniffiClonePointer(),
-        FfiConverterTypeFfiChatMessage.lower(message),$0
-    )
-}
-}
-    
-    /**
-     * Returns the number of trusted developer keys.
-     */
-open func trustedDeveloperKeyCount() -> UInt32 {
-    return try!  FfiConverterUInt32.lift(try! rustCall() {
-    uniffi_flare_core_fn_method_flarenode_trusted_developer_key_count(self.uniffiClonePointer(),$0
-    )
-})
-}
-    
-    /**
-     * Updates the display name of an existing contact.
-     * Returns true if the contact was found and updated, false if not found.
-     */
-open func updateContactDisplayName(deviceId: String, displayName: String)throws  -> Bool {
-    return try  FfiConverterBool.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
-    uniffi_flare_core_fn_method_flarenode_update_contact_display_name(self.uniffiClonePointer(),
-        FfiConverterString.lower(deviceId),
-        FfiConverterString.lower(displayName),$0
-    )
-})
-}
-    
-    /**
-     * Updates the delivery status of a stored message.
-     */
-open func updateDeliveryStatus(messageId: String, status: UInt8)throws  {try rustCallWithError(FfiConverterTypeFlareError.lift) {
-    uniffi_flare_core_fn_method_flarenode_update_delivery_status(self.uniffiClonePointer(),
-        FfiConverterString.lower(messageId),
-        FfiConverterUInt8.lower(status),$0
-    )
-}
-}
-    
-    /**
-     * Verifies an APK against its signature using the trusted developer key store.
-     * `apk_hash`: SHA-256 hash of the APK file (32 bytes).
-     * `signature_bytes`: Serialized ApkSignature.
-     */
-open func verifyApkSignature(apkHash: Data, signatureBytes: Data)throws  -> FfiApkVerifyResult {
-    return try  FfiConverterTypeFfiApkVerifyResult.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
-    uniffi_flare_core_fn_method_flarenode_verify_apk_signature(self.uniffiClonePointer(),
-        FfiConverterData.lower(apkHash),
-        FfiConverterData.lower(signatureBytes),$0
-    )
-})
-}
-    
-    /**
-     * Marks a Wi-Fi Direct transfer as completed.
-     */
-open func wifiDirectCompleteTransfer(transferIdHex: String)throws  -> Bool {
-    return try  FfiConverterBool.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
-    uniffi_flare_core_fn_method_flarenode_wifi_direct_complete_transfer(self.uniffiClonePointer(),
-        FfiConverterString.lower(transferIdHex),$0
-    )
-})
-}
-    
-    /**
-     * Notifies the Rust core that Wi-Fi Direct connection state changed.
-     * `state`: "disconnected", "connecting", "connected", "failed"
-     */
-open func wifiDirectConnectionChanged(state: String, peerDeviceId: String?)throws  {try rustCallWithError(FfiConverterTypeFlareError.lift) {
-    uniffi_flare_core_fn_method_flarenode_wifi_direct_connection_changed(self.uniffiClonePointer(),
-        FfiConverterString.lower(state),
-        FfiConverterOptionString.lower(peerDeviceId),$0
-    )
-}
-}
-    
-    /**
-     * Queues a payload for Wi-Fi Direct transfer to a peer.
-     * Returns false if the queue is full or payload exceeds max size.
-     * `transfer_id_hex`: 32-byte message ID as hex string.
-     * `recipient_device_id`: peer's device ID as hex string.
-     */
-open func wifiDirectEnqueue(transferIdHex: String, recipientDeviceId: String, payload: Data, contentType: UInt8, nowSecs: UInt64)throws  -> Bool {
-    return try  FfiConverterBool.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
-    uniffi_flare_core_fn_method_flarenode_wifi_direct_enqueue(self.uniffiClonePointer(),
-        FfiConverterString.lower(transferIdHex),
-        FfiConverterString.lower(recipientDeviceId),
-        FfiConverterData.lower(payload),
-        FfiConverterUInt8.lower(contentType),
-        FfiConverterUInt64.lower(nowSecs),$0
-    )
-})
-}
-    
-    /**
-     * Marks a Wi-Fi Direct transfer as failed. Retries up to 3 times before dropping.
-     */
-open func wifiDirectFailTransfer(transferIdHex: String)throws  -> Bool {
-    return try  FfiConverterBool.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
-    uniffi_flare_core_fn_method_flarenode_wifi_direct_fail_transfer(self.uniffiClonePointer(),
-        FfiConverterString.lower(transferIdHex),$0
-    )
-})
-}
-    
-    /**
-     * Returns true if there are pending Wi-Fi Direct transfers.
-     */
-open func wifiDirectHasPending() -> Bool {
-    return try!  FfiConverterBool.lift(try! rustCall() {
-    uniffi_flare_core_fn_method_flarenode_wifi_direct_has_pending(self.uniffiClonePointer(),$0
-    )
-})
-}
-    
-    /**
-     * Returns the device ID of the peer with the most pending transfers.
-     * The platform layer uses this to know which peer to initiate Wi-Fi Direct with.
-     */
-open func wifiDirectMostNeededPeer() -> String? {
-    return try!  FfiConverterOptionString.lift(try! rustCall() {
-    uniffi_flare_core_fn_method_flarenode_wifi_direct_most_needed_peer(self.uniffiClonePointer(),$0
-    )
-})
-}
-    
-    /**
-     * Returns the next pending transfer for a connected Wi-Fi Direct peer.
-     * Returns None if no transfers are pending for this peer.
-     */
-open func wifiDirectNextTransfer(peerDeviceId: String)throws  -> Data? {
-    return try  FfiConverterOptionData.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
-    uniffi_flare_core_fn_method_flarenode_wifi_direct_next_transfer(self.uniffiClonePointer(),
-        FfiConverterString.lower(peerDeviceId),$0
-    )
-})
-}
-    
-    /**
-     * Prunes expired Wi-Fi Direct transfers. Returns count removed.
-     */
-open func wifiDirectPruneExpired(nowSecs: UInt64) -> UInt32 {
-    return try!  FfiConverterUInt32.lift(try! rustCall() {
-    uniffi_flare_core_fn_method_flarenode_wifi_direct_prune_expired(self.uniffiClonePointer(),
-        FfiConverterUInt64.lower(nowSecs),$0
-    )
-})
-}
-    
-    /**
-     * Returns Wi-Fi Direct transfer queue statistics.
-     */
-open func wifiDirectStats() -> FfiWifiDirectStats {
-    return try!  FfiConverterTypeFfiWifiDirectStats.lift(try! rustCall() {
-    uniffi_flare_core_fn_method_flarenode_wifi_direct_stats(self.uniffiClonePointer(),$0
-    )
-})
 }
     
 
@@ -2039,444 +1174,106 @@ public func FfiConverterTypeFlareNode_lower(_ value: FlareNode) -> UnsafeMutable
 }
 
 
-public struct FfiChatMessage {
-    public var messageId: String
+public struct ChatMessage {
+    public var id: String
     public var conversationId: String
-    public var senderDeviceId: String
-    public var content: String
-    public var timestampMs: Int64
-    public var isOutgoing: Bool
-    public var deliveryStatus: UInt8
+    public var senderId: String
+    public var senderName: String
+    public var kind: MessageKind
+    /**
+     * The text. Empty for voice and images.
+     */
+    public var text: String
+    /**
+     * The file. Empty for text, and in lists.
+     */
+    public var data: Data
+    public var sentAtMs: UInt64
+    public var outgoing: Bool
+    public var isRead: Bool
+    /**
+     * Only for messages you sent.
+     */
+    public var status: MessageStatus?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(messageId: String, conversationId: String, senderDeviceId: String, content: String, timestampMs: Int64, isOutgoing: Bool, deliveryStatus: UInt8) {
-        self.messageId = messageId
+    public init(id: String, conversationId: String, senderId: String, senderName: String, kind: MessageKind, 
+        /**
+         * The text. Empty for voice and images.
+         */text: String, 
+        /**
+         * The file. Empty for text, and in lists.
+         */data: Data, sentAtMs: UInt64, outgoing: Bool, isRead: Bool, 
+        /**
+         * Only for messages you sent.
+         */status: MessageStatus?) {
+        self.id = id
         self.conversationId = conversationId
-        self.senderDeviceId = senderDeviceId
-        self.content = content
-        self.timestampMs = timestampMs
-        self.isOutgoing = isOutgoing
-        self.deliveryStatus = deliveryStatus
+        self.senderId = senderId
+        self.senderName = senderName
+        self.kind = kind
+        self.text = text
+        self.data = data
+        self.sentAtMs = sentAtMs
+        self.outgoing = outgoing
+        self.isRead = isRead
+        self.status = status
     }
 }
 
 
 
-extension FfiChatMessage: Equatable, Hashable {
-    public static func ==(lhs: FfiChatMessage, rhs: FfiChatMessage) -> Bool {
-        if lhs.messageId != rhs.messageId {
+extension ChatMessage: Equatable, Hashable {
+    public static func ==(lhs: ChatMessage, rhs: ChatMessage) -> Bool {
+        if lhs.id != rhs.id {
             return false
         }
         if lhs.conversationId != rhs.conversationId {
             return false
         }
-        if lhs.senderDeviceId != rhs.senderDeviceId {
-            return false
-        }
-        if lhs.content != rhs.content {
-            return false
-        }
-        if lhs.timestampMs != rhs.timestampMs {
-            return false
-        }
-        if lhs.isOutgoing != rhs.isOutgoing {
-            return false
-        }
-        if lhs.deliveryStatus != rhs.deliveryStatus {
-            return false
-        }
-        return true
-    }
-
-    public func hash(into hasher: inout Hasher) {
-        hasher.combine(messageId)
-        hasher.combine(conversationId)
-        hasher.combine(senderDeviceId)
-        hasher.combine(content)
-        hasher.combine(timestampMs)
-        hasher.combine(isOutgoing)
-        hasher.combine(deliveryStatus)
-    }
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public struct FfiConverterTypeFfiChatMessage: FfiConverterRustBuffer {
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> FfiChatMessage {
-        return
-            try FfiChatMessage(
-                messageId: FfiConverterString.read(from: &buf), 
-                conversationId: FfiConverterString.read(from: &buf), 
-                senderDeviceId: FfiConverterString.read(from: &buf), 
-                content: FfiConverterString.read(from: &buf), 
-                timestampMs: FfiConverterInt64.read(from: &buf), 
-                isOutgoing: FfiConverterBool.read(from: &buf), 
-                deliveryStatus: FfiConverterUInt8.read(from: &buf)
-        )
-    }
-
-    public static func write(_ value: FfiChatMessage, into buf: inout [UInt8]) {
-        FfiConverterString.write(value.messageId, into: &buf)
-        FfiConverterString.write(value.conversationId, into: &buf)
-        FfiConverterString.write(value.senderDeviceId, into: &buf)
-        FfiConverterString.write(value.content, into: &buf)
-        FfiConverterInt64.write(value.timestampMs, into: &buf)
-        FfiConverterBool.write(value.isOutgoing, into: &buf)
-        FfiConverterUInt8.write(value.deliveryStatus, into: &buf)
-    }
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeFfiChatMessage_lift(_ buf: RustBuffer) throws -> FfiChatMessage {
-    return try FfiConverterTypeFfiChatMessage.lift(buf)
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeFfiChatMessage_lower(_ value: FfiChatMessage) -> RustBuffer {
-    return FfiConverterTypeFfiChatMessage.lower(value)
-}
-
-
-public struct FfiContact {
-    public var deviceId: String
-    public var signingPublicKey: Data
-    public var agreementPublicKey: Data
-    public var displayName: String?
-    public var isVerified: Bool
-
-    // Default memberwise initializers are never public by default, so we
-    // declare one manually.
-    public init(deviceId: String, signingPublicKey: Data, agreementPublicKey: Data, displayName: String?, isVerified: Bool) {
-        self.deviceId = deviceId
-        self.signingPublicKey = signingPublicKey
-        self.agreementPublicKey = agreementPublicKey
-        self.displayName = displayName
-        self.isVerified = isVerified
-    }
-}
-
-
-
-extension FfiContact: Equatable, Hashable {
-    public static func ==(lhs: FfiContact, rhs: FfiContact) -> Bool {
-        if lhs.deviceId != rhs.deviceId {
-            return false
-        }
-        if lhs.signingPublicKey != rhs.signingPublicKey {
-            return false
-        }
-        if lhs.agreementPublicKey != rhs.agreementPublicKey {
-            return false
-        }
-        if lhs.displayName != rhs.displayName {
-            return false
-        }
-        if lhs.isVerified != rhs.isVerified {
-            return false
-        }
-        return true
-    }
-
-    public func hash(into hasher: inout Hasher) {
-        hasher.combine(deviceId)
-        hasher.combine(signingPublicKey)
-        hasher.combine(agreementPublicKey)
-        hasher.combine(displayName)
-        hasher.combine(isVerified)
-    }
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public struct FfiConverterTypeFfiContact: FfiConverterRustBuffer {
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> FfiContact {
-        return
-            try FfiContact(
-                deviceId: FfiConverterString.read(from: &buf), 
-                signingPublicKey: FfiConverterData.read(from: &buf), 
-                agreementPublicKey: FfiConverterData.read(from: &buf), 
-                displayName: FfiConverterOptionString.read(from: &buf), 
-                isVerified: FfiConverterBool.read(from: &buf)
-        )
-    }
-
-    public static func write(_ value: FfiContact, into buf: inout [UInt8]) {
-        FfiConverterString.write(value.deviceId, into: &buf)
-        FfiConverterData.write(value.signingPublicKey, into: &buf)
-        FfiConverterData.write(value.agreementPublicKey, into: &buf)
-        FfiConverterOptionString.write(value.displayName, into: &buf)
-        FfiConverterBool.write(value.isVerified, into: &buf)
-    }
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeFfiContact_lift(_ buf: RustBuffer) throws -> FfiContact {
-    return try FfiConverterTypeFfiContact.lift(buf)
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeFfiContact_lower(_ value: FfiContact) -> RustBuffer {
-    return FfiConverterTypeFfiContact.lower(value)
-}
-
-
-public struct FfiDiscoveredContact {
-    public var deviceId: String
-    public var signingPublicKey: Data
-    public var agreementPublicKey: Data
-    public var discoveryMethod: String
-
-    // Default memberwise initializers are never public by default, so we
-    // declare one manually.
-    public init(deviceId: String, signingPublicKey: Data, agreementPublicKey: Data, discoveryMethod: String) {
-        self.deviceId = deviceId
-        self.signingPublicKey = signingPublicKey
-        self.agreementPublicKey = agreementPublicKey
-        self.discoveryMethod = discoveryMethod
-    }
-}
-
-
-
-extension FfiDiscoveredContact: Equatable, Hashable {
-    public static func ==(lhs: FfiDiscoveredContact, rhs: FfiDiscoveredContact) -> Bool {
-        if lhs.deviceId != rhs.deviceId {
-            return false
-        }
-        if lhs.signingPublicKey != rhs.signingPublicKey {
-            return false
-        }
-        if lhs.agreementPublicKey != rhs.agreementPublicKey {
-            return false
-        }
-        if lhs.discoveryMethod != rhs.discoveryMethod {
-            return false
-        }
-        return true
-    }
-
-    public func hash(into hasher: inout Hasher) {
-        hasher.combine(deviceId)
-        hasher.combine(signingPublicKey)
-        hasher.combine(agreementPublicKey)
-        hasher.combine(discoveryMethod)
-    }
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public struct FfiConverterTypeFfiDiscoveredContact: FfiConverterRustBuffer {
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> FfiDiscoveredContact {
-        return
-            try FfiDiscoveredContact(
-                deviceId: FfiConverterString.read(from: &buf), 
-                signingPublicKey: FfiConverterData.read(from: &buf), 
-                agreementPublicKey: FfiConverterData.read(from: &buf), 
-                discoveryMethod: FfiConverterString.read(from: &buf)
-        )
-    }
-
-    public static func write(_ value: FfiDiscoveredContact, into buf: inout [UInt8]) {
-        FfiConverterString.write(value.deviceId, into: &buf)
-        FfiConverterData.write(value.signingPublicKey, into: &buf)
-        FfiConverterData.write(value.agreementPublicKey, into: &buf)
-        FfiConverterString.write(value.discoveryMethod, into: &buf)
-    }
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeFfiDiscoveredContact_lift(_ buf: RustBuffer) throws -> FfiDiscoveredContact {
-    return try FfiConverterTypeFfiDiscoveredContact.lift(buf)
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeFfiDiscoveredContact_lower(_ value: FfiDiscoveredContact) -> RustBuffer {
-    return FfiConverterTypeFfiDiscoveredContact.lower(value)
-}
-
-
-public struct FfiGroup {
-    public var groupId: String
-    public var groupName: String
-    public var createdAt: String
-    public var creatorDeviceId: String
-
-    // Default memberwise initializers are never public by default, so we
-    // declare one manually.
-    public init(groupId: String, groupName: String, createdAt: String, creatorDeviceId: String) {
-        self.groupId = groupId
-        self.groupName = groupName
-        self.createdAt = createdAt
-        self.creatorDeviceId = creatorDeviceId
-    }
-}
-
-
-
-extension FfiGroup: Equatable, Hashable {
-    public static func ==(lhs: FfiGroup, rhs: FfiGroup) -> Bool {
-        if lhs.groupId != rhs.groupId {
-            return false
-        }
-        if lhs.groupName != rhs.groupName {
-            return false
-        }
-        if lhs.createdAt != rhs.createdAt {
-            return false
-        }
-        if lhs.creatorDeviceId != rhs.creatorDeviceId {
-            return false
-        }
-        return true
-    }
-
-    public func hash(into hasher: inout Hasher) {
-        hasher.combine(groupId)
-        hasher.combine(groupName)
-        hasher.combine(createdAt)
-        hasher.combine(creatorDeviceId)
-    }
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public struct FfiConverterTypeFfiGroup: FfiConverterRustBuffer {
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> FfiGroup {
-        return
-            try FfiGroup(
-                groupId: FfiConverterString.read(from: &buf), 
-                groupName: FfiConverterString.read(from: &buf), 
-                createdAt: FfiConverterString.read(from: &buf), 
-                creatorDeviceId: FfiConverterString.read(from: &buf)
-        )
-    }
-
-    public static func write(_ value: FfiGroup, into buf: inout [UInt8]) {
-        FfiConverterString.write(value.groupId, into: &buf)
-        FfiConverterString.write(value.groupName, into: &buf)
-        FfiConverterString.write(value.createdAt, into: &buf)
-        FfiConverterString.write(value.creatorDeviceId, into: &buf)
-    }
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeFfiGroup_lift(_ buf: RustBuffer) throws -> FfiGroup {
-    return try FfiConverterTypeFfiGroup.lift(buf)
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeFfiGroup_lower(_ value: FfiGroup) -> RustBuffer {
-    return FfiConverterTypeFfiGroup.lower(value)
-}
-
-
-public struct FfiMeshMessage {
-    public var serialized: Data
-    public var messageId: String
-    public var senderId: String
-    public var recipientId: String
-    public var hopCount: UInt8
-    public var maxHops: UInt8
-    /**
-     * Content type: 1=Text, 2=Voice, 3=Image, 4=KeyExchange, 5=ACK, 6=ReadReceipt
-     */
-    public var contentType: UInt8
-    /**
-     * The encrypted payload bytes from the mesh message envelope.
-     * Pass this to decrypt_incoming_message() — NOT the full serialized frame.
-     */
-    public var payload: Data
-
-    // Default memberwise initializers are never public by default, so we
-    // declare one manually.
-    public init(serialized: Data, messageId: String, senderId: String, recipientId: String, hopCount: UInt8, maxHops: UInt8, 
-        /**
-         * Content type: 1=Text, 2=Voice, 3=Image, 4=KeyExchange, 5=ACK, 6=ReadReceipt
-         */contentType: UInt8, 
-        /**
-         * The encrypted payload bytes from the mesh message envelope.
-         * Pass this to decrypt_incoming_message() — NOT the full serialized frame.
-         */payload: Data) {
-        self.serialized = serialized
-        self.messageId = messageId
-        self.senderId = senderId
-        self.recipientId = recipientId
-        self.hopCount = hopCount
-        self.maxHops = maxHops
-        self.contentType = contentType
-        self.payload = payload
-    }
-}
-
-
-
-extension FfiMeshMessage: Equatable, Hashable {
-    public static func ==(lhs: FfiMeshMessage, rhs: FfiMeshMessage) -> Bool {
-        if lhs.serialized != rhs.serialized {
-            return false
-        }
-        if lhs.messageId != rhs.messageId {
-            return false
-        }
         if lhs.senderId != rhs.senderId {
             return false
         }
-        if lhs.recipientId != rhs.recipientId {
+        if lhs.senderName != rhs.senderName {
             return false
         }
-        if lhs.hopCount != rhs.hopCount {
+        if lhs.kind != rhs.kind {
             return false
         }
-        if lhs.maxHops != rhs.maxHops {
+        if lhs.text != rhs.text {
             return false
         }
-        if lhs.contentType != rhs.contentType {
+        if lhs.data != rhs.data {
             return false
         }
-        if lhs.payload != rhs.payload {
+        if lhs.sentAtMs != rhs.sentAtMs {
+            return false
+        }
+        if lhs.outgoing != rhs.outgoing {
+            return false
+        }
+        if lhs.isRead != rhs.isRead {
+            return false
+        }
+        if lhs.status != rhs.status {
             return false
         }
         return true
     }
 
     public func hash(into hasher: inout Hasher) {
-        hasher.combine(serialized)
-        hasher.combine(messageId)
+        hasher.combine(id)
+        hasher.combine(conversationId)
         hasher.combine(senderId)
-        hasher.combine(recipientId)
-        hasher.combine(hopCount)
-        hasher.combine(maxHops)
-        hasher.combine(contentType)
-        hasher.combine(payload)
+        hasher.combine(senderName)
+        hasher.combine(kind)
+        hasher.combine(text)
+        hasher.combine(data)
+        hasher.combine(sentAtMs)
+        hasher.combine(outgoing)
+        hasher.combine(isRead)
+        hasher.combine(status)
     }
 }
 
@@ -2484,30 +1281,36 @@ extension FfiMeshMessage: Equatable, Hashable {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public struct FfiConverterTypeFfiMeshMessage: FfiConverterRustBuffer {
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> FfiMeshMessage {
+public struct FfiConverterTypeChatMessage: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ChatMessage {
         return
-            try FfiMeshMessage(
-                serialized: FfiConverterData.read(from: &buf), 
-                messageId: FfiConverterString.read(from: &buf), 
+            try ChatMessage(
+                id: FfiConverterString.read(from: &buf), 
+                conversationId: FfiConverterString.read(from: &buf), 
                 senderId: FfiConverterString.read(from: &buf), 
-                recipientId: FfiConverterString.read(from: &buf), 
-                hopCount: FfiConverterUInt8.read(from: &buf), 
-                maxHops: FfiConverterUInt8.read(from: &buf), 
-                contentType: FfiConverterUInt8.read(from: &buf), 
-                payload: FfiConverterData.read(from: &buf)
+                senderName: FfiConverterString.read(from: &buf), 
+                kind: FfiConverterTypeMessageKind.read(from: &buf), 
+                text: FfiConverterString.read(from: &buf), 
+                data: FfiConverterData.read(from: &buf), 
+                sentAtMs: FfiConverterUInt64.read(from: &buf), 
+                outgoing: FfiConverterBool.read(from: &buf), 
+                isRead: FfiConverterBool.read(from: &buf), 
+                status: FfiConverterOptionTypeMessageStatus.read(from: &buf)
         )
     }
 
-    public static func write(_ value: FfiMeshMessage, into buf: inout [UInt8]) {
-        FfiConverterData.write(value.serialized, into: &buf)
-        FfiConverterString.write(value.messageId, into: &buf)
+    public static func write(_ value: ChatMessage, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.conversationId, into: &buf)
         FfiConverterString.write(value.senderId, into: &buf)
-        FfiConverterString.write(value.recipientId, into: &buf)
-        FfiConverterUInt8.write(value.hopCount, into: &buf)
-        FfiConverterUInt8.write(value.maxHops, into: &buf)
-        FfiConverterUInt8.write(value.contentType, into: &buf)
-        FfiConverterData.write(value.payload, into: &buf)
+        FfiConverterString.write(value.senderName, into: &buf)
+        FfiConverterTypeMessageKind.write(value.kind, into: &buf)
+        FfiConverterString.write(value.text, into: &buf)
+        FfiConverterData.write(value.data, into: &buf)
+        FfiConverterUInt64.write(value.sentAtMs, into: &buf)
+        FfiConverterBool.write(value.outgoing, into: &buf)
+        FfiConverterBool.write(value.isRead, into: &buf)
+        FfiConverterOptionTypeMessageStatus.write(value.status, into: &buf)
     }
 }
 
@@ -2515,58 +1318,82 @@ public struct FfiConverterTypeFfiMeshMessage: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public func FfiConverterTypeFfiMeshMessage_lift(_ buf: RustBuffer) throws -> FfiMeshMessage {
-    return try FfiConverterTypeFfiMeshMessage.lift(buf)
+public func FfiConverterTypeChatMessage_lift(_ buf: RustBuffer) throws -> ChatMessage {
+    return try FfiConverterTypeChatMessage.lift(buf)
 }
 
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public func FfiConverterTypeFfiMeshMessage_lower(_ value: FfiMeshMessage) -> RustBuffer {
-    return FfiConverterTypeFfiMeshMessage.lower(value)
+public func FfiConverterTypeChatMessage_lower(_ value: ChatMessage) -> RustBuffer {
+    return FfiConverterTypeChatMessage.lower(value)
 }
 
 
-public struct FfiMeshStatus {
-    public var connectedPeers: UInt32
-    public var discoveredPeers: UInt32
-    public var storedMessages: UInt32
-    public var messagesRelayed: UInt64
+public struct Contact {
+    public var id: String
+    /**
+     * The name to show: your name for this person, or the name they chose.
+     */
+    public var name: String
+    public var profileName: String
+    public var verified: Bool
+    /**
+     * The two phones have exchanged keys.
+     */
+    public var ready: Bool
+    public var createdAtMs: UInt64
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(connectedPeers: UInt32, discoveredPeers: UInt32, storedMessages: UInt32, messagesRelayed: UInt64) {
-        self.connectedPeers = connectedPeers
-        self.discoveredPeers = discoveredPeers
-        self.storedMessages = storedMessages
-        self.messagesRelayed = messagesRelayed
+    public init(id: String, 
+        /**
+         * The name to show: your name for this person, or the name they chose.
+         */name: String, profileName: String, verified: Bool, 
+        /**
+         * The two phones have exchanged keys.
+         */ready: Bool, createdAtMs: UInt64) {
+        self.id = id
+        self.name = name
+        self.profileName = profileName
+        self.verified = verified
+        self.ready = ready
+        self.createdAtMs = createdAtMs
     }
 }
 
 
 
-extension FfiMeshStatus: Equatable, Hashable {
-    public static func ==(lhs: FfiMeshStatus, rhs: FfiMeshStatus) -> Bool {
-        if lhs.connectedPeers != rhs.connectedPeers {
+extension Contact: Equatable, Hashable {
+    public static func ==(lhs: Contact, rhs: Contact) -> Bool {
+        if lhs.id != rhs.id {
             return false
         }
-        if lhs.discoveredPeers != rhs.discoveredPeers {
+        if lhs.name != rhs.name {
             return false
         }
-        if lhs.storedMessages != rhs.storedMessages {
+        if lhs.profileName != rhs.profileName {
             return false
         }
-        if lhs.messagesRelayed != rhs.messagesRelayed {
+        if lhs.verified != rhs.verified {
+            return false
+        }
+        if lhs.ready != rhs.ready {
+            return false
+        }
+        if lhs.createdAtMs != rhs.createdAtMs {
             return false
         }
         return true
     }
 
     public func hash(into hasher: inout Hasher) {
-        hasher.combine(connectedPeers)
-        hasher.combine(discoveredPeers)
-        hasher.combine(storedMessages)
-        hasher.combine(messagesRelayed)
+        hasher.combine(id)
+        hasher.combine(name)
+        hasher.combine(profileName)
+        hasher.combine(verified)
+        hasher.combine(ready)
+        hasher.combine(createdAtMs)
     }
 }
 
@@ -2574,22 +1401,26 @@ extension FfiMeshStatus: Equatable, Hashable {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public struct FfiConverterTypeFfiMeshStatus: FfiConverterRustBuffer {
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> FfiMeshStatus {
+public struct FfiConverterTypeContact: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> Contact {
         return
-            try FfiMeshStatus(
-                connectedPeers: FfiConverterUInt32.read(from: &buf), 
-                discoveredPeers: FfiConverterUInt32.read(from: &buf), 
-                storedMessages: FfiConverterUInt32.read(from: &buf), 
-                messagesRelayed: FfiConverterUInt64.read(from: &buf)
+            try Contact(
+                id: FfiConverterString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                profileName: FfiConverterString.read(from: &buf), 
+                verified: FfiConverterBool.read(from: &buf), 
+                ready: FfiConverterBool.read(from: &buf), 
+                createdAtMs: FfiConverterUInt64.read(from: &buf)
         )
     }
 
-    public static func write(_ value: FfiMeshStatus, into buf: inout [UInt8]) {
-        FfiConverterUInt32.write(value.connectedPeers, into: &buf)
-        FfiConverterUInt32.write(value.discoveredPeers, into: &buf)
-        FfiConverterUInt32.write(value.storedMessages, into: &buf)
-        FfiConverterUInt64.write(value.messagesRelayed, into: &buf)
+    public static func write(_ value: Contact, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterString.write(value.profileName, into: &buf)
+        FfiConverterBool.write(value.verified, into: &buf)
+        FfiConverterBool.write(value.ready, into: &buf)
+        FfiConverterUInt64.write(value.createdAtMs, into: &buf)
     }
 }
 
@@ -2597,69 +1428,502 @@ public struct FfiConverterTypeFfiMeshStatus: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public func FfiConverterTypeFfiMeshStatus_lift(_ buf: RustBuffer) throws -> FfiMeshStatus {
-    return try FfiConverterTypeFfiMeshStatus.lift(buf)
+public func FfiConverterTypeContact_lift(_ buf: RustBuffer) throws -> Contact {
+    return try FfiConverterTypeContact.lift(buf)
 }
 
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public func FfiConverterTypeFfiMeshStatus_lower(_ value: FfiMeshStatus) -> RustBuffer {
-    return FfiConverterTypeFfiMeshStatus.lower(value)
+public func FfiConverterTypeContact_lower(_ value: Contact) -> RustBuffer {
+    return FfiConverterTypeContact.lower(value)
+}
+
+
+public struct Conversation {
+    public var id: String
+    public var kind: ConversationKind
+    /**
+     * Empty for the public broadcast: the app uses its own words.
+     */
+    public var title: String
+    public var verified: Bool
+    public var ready: Bool
+    public var unread: UInt32
+    public var lastMessage: ChatMessage?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, kind: ConversationKind, 
+        /**
+         * Empty for the public broadcast: the app uses its own words.
+         */title: String, verified: Bool, ready: Bool, unread: UInt32, lastMessage: ChatMessage?) {
+        self.id = id
+        self.kind = kind
+        self.title = title
+        self.verified = verified
+        self.ready = ready
+        self.unread = unread
+        self.lastMessage = lastMessage
+    }
+}
+
+
+
+extension Conversation: Equatable, Hashable {
+    public static func ==(lhs: Conversation, rhs: Conversation) -> Bool {
+        if lhs.id != rhs.id {
+            return false
+        }
+        if lhs.kind != rhs.kind {
+            return false
+        }
+        if lhs.title != rhs.title {
+            return false
+        }
+        if lhs.verified != rhs.verified {
+            return false
+        }
+        if lhs.ready != rhs.ready {
+            return false
+        }
+        if lhs.unread != rhs.unread {
+            return false
+        }
+        if lhs.lastMessage != rhs.lastMessage {
+            return false
+        }
+        return true
+    }
+
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(id)
+        hasher.combine(kind)
+        hasher.combine(title)
+        hasher.combine(verified)
+        hasher.combine(ready)
+        hasher.combine(unread)
+        hasher.combine(lastMessage)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeConversation: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> Conversation {
+        return
+            try Conversation(
+                id: FfiConverterString.read(from: &buf), 
+                kind: FfiConverterTypeConversationKind.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                verified: FfiConverterBool.read(from: &buf), 
+                ready: FfiConverterBool.read(from: &buf), 
+                unread: FfiConverterUInt32.read(from: &buf), 
+                lastMessage: FfiConverterOptionTypeChatMessage.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: Conversation, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterTypeConversationKind.write(value.kind, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterBool.write(value.verified, into: &buf)
+        FfiConverterBool.write(value.ready, into: &buf)
+        FfiConverterUInt32.write(value.unread, into: &buf)
+        FfiConverterOptionTypeChatMessage.write(value.lastMessage, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeConversation_lift(_ buf: RustBuffer) throws -> Conversation {
+    return try FfiConverterTypeConversation.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeConversation_lower(_ value: Conversation) -> RustBuffer {
+    return FfiConverterTypeConversation.lower(value)
+}
+
+
+public struct GroupInfo {
+    public var id: String
+    public var name: String
+    public var iAmAdmin: Bool
+    public var active: Bool
+    public var members: [GroupMember]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, name: String, iAmAdmin: Bool, active: Bool, members: [GroupMember]) {
+        self.id = id
+        self.name = name
+        self.iAmAdmin = iAmAdmin
+        self.active = active
+        self.members = members
+    }
+}
+
+
+
+extension GroupInfo: Equatable, Hashable {
+    public static func ==(lhs: GroupInfo, rhs: GroupInfo) -> Bool {
+        if lhs.id != rhs.id {
+            return false
+        }
+        if lhs.name != rhs.name {
+            return false
+        }
+        if lhs.iAmAdmin != rhs.iAmAdmin {
+            return false
+        }
+        if lhs.active != rhs.active {
+            return false
+        }
+        if lhs.members != rhs.members {
+            return false
+        }
+        return true
+    }
+
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(id)
+        hasher.combine(name)
+        hasher.combine(iAmAdmin)
+        hasher.combine(active)
+        hasher.combine(members)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeGroupInfo: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> GroupInfo {
+        return
+            try GroupInfo(
+                id: FfiConverterString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                iAmAdmin: FfiConverterBool.read(from: &buf), 
+                active: FfiConverterBool.read(from: &buf), 
+                members: FfiConverterSequenceTypeGroupMember.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: GroupInfo, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterBool.write(value.iAmAdmin, into: &buf)
+        FfiConverterBool.write(value.active, into: &buf)
+        FfiConverterSequenceTypeGroupMember.write(value.members, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeGroupInfo_lift(_ buf: RustBuffer) throws -> GroupInfo {
+    return try FfiConverterTypeGroupInfo.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeGroupInfo_lower(_ value: GroupInfo) -> RustBuffer {
+    return FfiConverterTypeGroupInfo.lower(value)
+}
+
+
+public struct GroupMember {
+    public var id: String
+    public var name: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, name: String) {
+        self.id = id
+        self.name = name
+    }
+}
+
+
+
+extension GroupMember: Equatable, Hashable {
+    public static func ==(lhs: GroupMember, rhs: GroupMember) -> Bool {
+        if lhs.id != rhs.id {
+            return false
+        }
+        if lhs.name != rhs.name {
+            return false
+        }
+        return true
+    }
+
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(id)
+        hasher.combine(name)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeGroupMember: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> GroupMember {
+        return
+            try GroupMember(
+                id: FfiConverterString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: GroupMember, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeGroupMember_lift(_ buf: RustBuffer) throws -> GroupMember {
+    return try FfiConverterTypeGroupMember.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeGroupMember_lower(_ value: GroupMember) -> RustBuffer {
+    return FfiConverterTypeGroupMember.lower(value)
+}
+
+
+public struct InvitePreview {
+    public var id: String
+    public var name: String
+    public var alreadyAContact: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, name: String, alreadyAContact: Bool) {
+        self.id = id
+        self.name = name
+        self.alreadyAContact = alreadyAContact
+    }
+}
+
+
+
+extension InvitePreview: Equatable, Hashable {
+    public static func ==(lhs: InvitePreview, rhs: InvitePreview) -> Bool {
+        if lhs.id != rhs.id {
+            return false
+        }
+        if lhs.name != rhs.name {
+            return false
+        }
+        if lhs.alreadyAContact != rhs.alreadyAContact {
+            return false
+        }
+        return true
+    }
+
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(id)
+        hasher.combine(name)
+        hasher.combine(alreadyAContact)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeInvitePreview: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> InvitePreview {
+        return
+            try InvitePreview(
+                id: FfiConverterString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                alreadyAContact: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: InvitePreview, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterBool.write(value.alreadyAContact, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeInvitePreview_lift(_ buf: RustBuffer) throws -> InvitePreview {
+    return try FfiConverterTypeInvitePreview.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeInvitePreview_lower(_ value: InvitePreview) -> RustBuffer {
+    return FfiConverterTypeInvitePreview.lower(value)
+}
+
+
+public struct MeshStats {
+    public var neighbours: UInt32
+    public var carriedPackets: UInt32
+    public var carriedBytes: UInt64
+    public var undelivered: UInt32
+    public var refusedPackets: UInt64
+    /**
+     * The time of this phone and the time of the phones near it do not match,
+     * so they refuse each other's messages.
+     */
+    public var clockMayBeWrong: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(neighbours: UInt32, carriedPackets: UInt32, carriedBytes: UInt64, undelivered: UInt32, refusedPackets: UInt64, 
+        /**
+         * The time of this phone and the time of the phones near it do not match,
+         * so they refuse each other's messages.
+         */clockMayBeWrong: Bool) {
+        self.neighbours = neighbours
+        self.carriedPackets = carriedPackets
+        self.carriedBytes = carriedBytes
+        self.undelivered = undelivered
+        self.refusedPackets = refusedPackets
+        self.clockMayBeWrong = clockMayBeWrong
+    }
+}
+
+
+
+extension MeshStats: Equatable, Hashable {
+    public static func ==(lhs: MeshStats, rhs: MeshStats) -> Bool {
+        if lhs.neighbours != rhs.neighbours {
+            return false
+        }
+        if lhs.carriedPackets != rhs.carriedPackets {
+            return false
+        }
+        if lhs.carriedBytes != rhs.carriedBytes {
+            return false
+        }
+        if lhs.undelivered != rhs.undelivered {
+            return false
+        }
+        if lhs.refusedPackets != rhs.refusedPackets {
+            return false
+        }
+        if lhs.clockMayBeWrong != rhs.clockMayBeWrong {
+            return false
+        }
+        return true
+    }
+
+    public func hash(into hasher: inout Hasher) {
+        hasher.combine(neighbours)
+        hasher.combine(carriedPackets)
+        hasher.combine(carriedBytes)
+        hasher.combine(undelivered)
+        hasher.combine(refusedPackets)
+        hasher.combine(clockMayBeWrong)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeMeshStats: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> MeshStats {
+        return
+            try MeshStats(
+                neighbours: FfiConverterUInt32.read(from: &buf), 
+                carriedPackets: FfiConverterUInt32.read(from: &buf), 
+                carriedBytes: FfiConverterUInt64.read(from: &buf), 
+                undelivered: FfiConverterUInt32.read(from: &buf), 
+                refusedPackets: FfiConverterUInt64.read(from: &buf), 
+                clockMayBeWrong: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: MeshStats, into buf: inout [UInt8]) {
+        FfiConverterUInt32.write(value.neighbours, into: &buf)
+        FfiConverterUInt32.write(value.carriedPackets, into: &buf)
+        FfiConverterUInt64.write(value.carriedBytes, into: &buf)
+        FfiConverterUInt32.write(value.undelivered, into: &buf)
+        FfiConverterUInt64.write(value.refusedPackets, into: &buf)
+        FfiConverterBool.write(value.clockMayBeWrong, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMeshStats_lift(_ buf: RustBuffer) throws -> MeshStats {
+    return try FfiConverterTypeMeshStats.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMeshStats_lower(_ value: MeshStats) -> RustBuffer {
+    return FfiConverterTypeMeshStats.lower(value)
 }
 
 
 /**
- * Power tier recommendation from the adaptive power manager.
+ * What the phone's radio should do now to save battery.
  */
-public struct FfiPowerTierRecommendation {
+public struct PowerPlan {
     /**
-     * Tier name: "high", "balanced", "low_power", "ultra_low"
+     * "high", "balanced", "low_power" or "ultra_low".
      */
     public var tier: String
-    public var scanWindowMs: UInt32
-    public var scanIntervalMs: UInt32
-    public var advertiseIntervalMs: UInt32
-    public var burstScanDurationMs: UInt32
-    public var burstSleepDurationMs: UInt32
+    public var burstScanMs: UInt32
+    public var burstSleepMs: UInt32
     public var useBurstMode: Bool
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
     public init(
         /**
-         * Tier name: "high", "balanced", "low_power", "ultra_low"
-         */tier: String, scanWindowMs: UInt32, scanIntervalMs: UInt32, advertiseIntervalMs: UInt32, burstScanDurationMs: UInt32, burstSleepDurationMs: UInt32, useBurstMode: Bool) {
+         * "high", "balanced", "low_power" or "ultra_low".
+         */tier: String, burstScanMs: UInt32, burstSleepMs: UInt32, useBurstMode: Bool) {
         self.tier = tier
-        self.scanWindowMs = scanWindowMs
-        self.scanIntervalMs = scanIntervalMs
-        self.advertiseIntervalMs = advertiseIntervalMs
-        self.burstScanDurationMs = burstScanDurationMs
-        self.burstSleepDurationMs = burstSleepDurationMs
+        self.burstScanMs = burstScanMs
+        self.burstSleepMs = burstSleepMs
         self.useBurstMode = useBurstMode
     }
 }
 
 
 
-extension FfiPowerTierRecommendation: Equatable, Hashable {
-    public static func ==(lhs: FfiPowerTierRecommendation, rhs: FfiPowerTierRecommendation) -> Bool {
+extension PowerPlan: Equatable, Hashable {
+    public static func ==(lhs: PowerPlan, rhs: PowerPlan) -> Bool {
         if lhs.tier != rhs.tier {
             return false
         }
-        if lhs.scanWindowMs != rhs.scanWindowMs {
+        if lhs.burstScanMs != rhs.burstScanMs {
             return false
         }
-        if lhs.scanIntervalMs != rhs.scanIntervalMs {
-            return false
-        }
-        if lhs.advertiseIntervalMs != rhs.advertiseIntervalMs {
-            return false
-        }
-        if lhs.burstScanDurationMs != rhs.burstScanDurationMs {
-            return false
-        }
-        if lhs.burstSleepDurationMs != rhs.burstSleepDurationMs {
+        if lhs.burstSleepMs != rhs.burstSleepMs {
             return false
         }
         if lhs.useBurstMode != rhs.useBurstMode {
@@ -2670,11 +1934,8 @@ extension FfiPowerTierRecommendation: Equatable, Hashable {
 
     public func hash(into hasher: inout Hasher) {
         hasher.combine(tier)
-        hasher.combine(scanWindowMs)
-        hasher.combine(scanIntervalMs)
-        hasher.combine(advertiseIntervalMs)
-        hasher.combine(burstScanDurationMs)
-        hasher.combine(burstSleepDurationMs)
+        hasher.combine(burstScanMs)
+        hasher.combine(burstSleepMs)
         hasher.combine(useBurstMode)
     }
 }
@@ -2683,27 +1944,21 @@ extension FfiPowerTierRecommendation: Equatable, Hashable {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public struct FfiConverterTypeFfiPowerTierRecommendation: FfiConverterRustBuffer {
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> FfiPowerTierRecommendation {
+public struct FfiConverterTypePowerPlan: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PowerPlan {
         return
-            try FfiPowerTierRecommendation(
+            try PowerPlan(
                 tier: FfiConverterString.read(from: &buf), 
-                scanWindowMs: FfiConverterUInt32.read(from: &buf), 
-                scanIntervalMs: FfiConverterUInt32.read(from: &buf), 
-                advertiseIntervalMs: FfiConverterUInt32.read(from: &buf), 
-                burstScanDurationMs: FfiConverterUInt32.read(from: &buf), 
-                burstSleepDurationMs: FfiConverterUInt32.read(from: &buf), 
+                burstScanMs: FfiConverterUInt32.read(from: &buf), 
+                burstSleepMs: FfiConverterUInt32.read(from: &buf), 
                 useBurstMode: FfiConverterBool.read(from: &buf)
         )
     }
 
-    public static func write(_ value: FfiPowerTierRecommendation, into buf: inout [UInt8]) {
+    public static func write(_ value: PowerPlan, into buf: inout [UInt8]) {
         FfiConverterString.write(value.tier, into: &buf)
-        FfiConverterUInt32.write(value.scanWindowMs, into: &buf)
-        FfiConverterUInt32.write(value.scanIntervalMs, into: &buf)
-        FfiConverterUInt32.write(value.advertiseIntervalMs, into: &buf)
-        FfiConverterUInt32.write(value.burstScanDurationMs, into: &buf)
-        FfiConverterUInt32.write(value.burstSleepDurationMs, into: &buf)
+        FfiConverterUInt32.write(value.burstScanMs, into: &buf)
+        FfiConverterUInt32.write(value.burstSleepMs, into: &buf)
         FfiConverterBool.write(value.useBurstMode, into: &buf)
     }
 }
@@ -2712,52 +1967,52 @@ public struct FfiConverterTypeFfiPowerTierRecommendation: FfiConverterRustBuffer
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public func FfiConverterTypeFfiPowerTierRecommendation_lift(_ buf: RustBuffer) throws -> FfiPowerTierRecommendation {
-    return try FfiConverterTypeFfiPowerTierRecommendation.lift(buf)
+public func FfiConverterTypePowerPlan_lift(_ buf: RustBuffer) throws -> PowerPlan {
+    return try FfiConverterTypePowerPlan.lift(buf)
 }
 
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public func FfiConverterTypeFfiPowerTierRecommendation_lower(_ value: FfiPowerTierRecommendation) -> RustBuffer {
-    return FfiConverterTypeFfiPowerTierRecommendation.lower(value)
+public func FfiConverterTypePowerPlan_lower(_ value: PowerPlan) -> RustBuffer {
+    return FfiConverterTypePowerPlan.lower(value)
 }
 
 
-public struct FfiPublicIdentity {
-    public var deviceId: String
-    public var signingPublicKey: Data
-    public var agreementPublicKey: Data
+public struct Search {
+    public var id: String
+    public var label: String
+    public var expiresAtMs: UInt64
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(deviceId: String, signingPublicKey: Data, agreementPublicKey: Data) {
-        self.deviceId = deviceId
-        self.signingPublicKey = signingPublicKey
-        self.agreementPublicKey = agreementPublicKey
+    public init(id: String, label: String, expiresAtMs: UInt64) {
+        self.id = id
+        self.label = label
+        self.expiresAtMs = expiresAtMs
     }
 }
 
 
 
-extension FfiPublicIdentity: Equatable, Hashable {
-    public static func ==(lhs: FfiPublicIdentity, rhs: FfiPublicIdentity) -> Bool {
-        if lhs.deviceId != rhs.deviceId {
+extension Search: Equatable, Hashable {
+    public static func ==(lhs: Search, rhs: Search) -> Bool {
+        if lhs.id != rhs.id {
             return false
         }
-        if lhs.signingPublicKey != rhs.signingPublicKey {
+        if lhs.label != rhs.label {
             return false
         }
-        if lhs.agreementPublicKey != rhs.agreementPublicKey {
+        if lhs.expiresAtMs != rhs.expiresAtMs {
             return false
         }
         return true
     }
 
     public func hash(into hasher: inout Hasher) {
-        hasher.combine(deviceId)
-        hasher.combine(signingPublicKey)
-        hasher.combine(agreementPublicKey)
+        hasher.combine(id)
+        hasher.combine(label)
+        hasher.combine(expiresAtMs)
     }
 }
 
@@ -2765,20 +2020,20 @@ extension FfiPublicIdentity: Equatable, Hashable {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public struct FfiConverterTypeFfiPublicIdentity: FfiConverterRustBuffer {
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> FfiPublicIdentity {
+public struct FfiConverterTypeSearch: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> Search {
         return
-            try FfiPublicIdentity(
-                deviceId: FfiConverterString.read(from: &buf), 
-                signingPublicKey: FfiConverterData.read(from: &buf), 
-                agreementPublicKey: FfiConverterData.read(from: &buf)
+            try Search(
+                id: FfiConverterString.read(from: &buf), 
+                label: FfiConverterString.read(from: &buf), 
+                expiresAtMs: FfiConverterUInt64.read(from: &buf)
         )
     }
 
-    public static func write(_ value: FfiPublicIdentity, into buf: inout [UInt8]) {
-        FfiConverterString.write(value.deviceId, into: &buf)
-        FfiConverterData.write(value.signingPublicKey, into: &buf)
-        FfiConverterData.write(value.agreementPublicKey, into: &buf)
+    public static func write(_ value: Search, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.label, into: &buf)
+        FfiConverterUInt64.write(value.expiresAtMs, into: &buf)
     }
 }
 
@@ -2786,370 +2041,61 @@ public struct FfiConverterTypeFfiPublicIdentity: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public func FfiConverterTypeFfiPublicIdentity_lift(_ buf: RustBuffer) throws -> FfiPublicIdentity {
-    return try FfiConverterTypeFfiPublicIdentity.lift(buf)
+public func FfiConverterTypeSearch_lift(_ buf: RustBuffer) throws -> Search {
+    return try FfiConverterTypeSearch.lift(buf)
 }
 
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public func FfiConverterTypeFfiPublicIdentity_lower(_ value: FfiPublicIdentity) -> RustBuffer {
-    return FfiConverterTypeFfiPublicIdentity.lower(value)
-}
-
-
-public struct FfiStoreStats {
-    public var totalMessages: UInt32
-    public var ownMessages: UInt32
-    public var activeRelayMessages: UInt32
-    public var waitingRelayMessages: UInt32
-    public var totalBytes: UInt64
-    public var budgetBytes: UInt64
-
-    // Default memberwise initializers are never public by default, so we
-    // declare one manually.
-    public init(totalMessages: UInt32, ownMessages: UInt32, activeRelayMessages: UInt32, waitingRelayMessages: UInt32, totalBytes: UInt64, budgetBytes: UInt64) {
-        self.totalMessages = totalMessages
-        self.ownMessages = ownMessages
-        self.activeRelayMessages = activeRelayMessages
-        self.waitingRelayMessages = waitingRelayMessages
-        self.totalBytes = totalBytes
-        self.budgetBytes = budgetBytes
-    }
-}
-
-
-
-extension FfiStoreStats: Equatable, Hashable {
-    public static func ==(lhs: FfiStoreStats, rhs: FfiStoreStats) -> Bool {
-        if lhs.totalMessages != rhs.totalMessages {
-            return false
-        }
-        if lhs.ownMessages != rhs.ownMessages {
-            return false
-        }
-        if lhs.activeRelayMessages != rhs.activeRelayMessages {
-            return false
-        }
-        if lhs.waitingRelayMessages != rhs.waitingRelayMessages {
-            return false
-        }
-        if lhs.totalBytes != rhs.totalBytes {
-            return false
-        }
-        if lhs.budgetBytes != rhs.budgetBytes {
-            return false
-        }
-        return true
-    }
-
-    public func hash(into hasher: inout Hasher) {
-        hasher.combine(totalMessages)
-        hasher.combine(ownMessages)
-        hasher.combine(activeRelayMessages)
-        hasher.combine(waitingRelayMessages)
-        hasher.combine(totalBytes)
-        hasher.combine(budgetBytes)
-    }
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public struct FfiConverterTypeFfiStoreStats: FfiConverterRustBuffer {
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> FfiStoreStats {
-        return
-            try FfiStoreStats(
-                totalMessages: FfiConverterUInt32.read(from: &buf), 
-                ownMessages: FfiConverterUInt32.read(from: &buf), 
-                activeRelayMessages: FfiConverterUInt32.read(from: &buf), 
-                waitingRelayMessages: FfiConverterUInt32.read(from: &buf), 
-                totalBytes: FfiConverterUInt64.read(from: &buf), 
-                budgetBytes: FfiConverterUInt64.read(from: &buf)
-        )
-    }
-
-    public static func write(_ value: FfiStoreStats, into buf: inout [UInt8]) {
-        FfiConverterUInt32.write(value.totalMessages, into: &buf)
-        FfiConverterUInt32.write(value.ownMessages, into: &buf)
-        FfiConverterUInt32.write(value.activeRelayMessages, into: &buf)
-        FfiConverterUInt32.write(value.waitingRelayMessages, into: &buf)
-        FfiConverterUInt64.write(value.totalBytes, into: &buf)
-        FfiConverterUInt64.write(value.budgetBytes, into: &buf)
-    }
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeFfiStoreStats_lift(_ buf: RustBuffer) throws -> FfiStoreStats {
-    return try FfiConverterTypeFfiStoreStats.lift(buf)
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeFfiStoreStats_lower(_ value: FfiStoreStats) -> RustBuffer {
-    return FfiConverterTypeFfiStoreStats.lower(value)
-}
-
-
-/**
- * Transfer strategy recommendation with details.
- */
-public struct FfiTransferRecommendation {
-    /**
-     * The recommended strategy.
-     */
-    public var strategy: FfiTransferStrategy
-    /**
-     * Size tier: "small", "medium", "large".
-     */
-    public var sizeTier: String
-    /**
-     * Estimated BLE chunks needed (at 247 byte MTU).
-     */
-    public var estimatedBleChunks: UInt32
-    /**
-     * Whether the payload exceeds the absolute maximum size.
-     */
-    public var isOversized: Bool
-
-    // Default memberwise initializers are never public by default, so we
-    // declare one manually.
-    public init(
-        /**
-         * The recommended strategy.
-         */strategy: FfiTransferStrategy, 
-        /**
-         * Size tier: "small", "medium", "large".
-         */sizeTier: String, 
-        /**
-         * Estimated BLE chunks needed (at 247 byte MTU).
-         */estimatedBleChunks: UInt32, 
-        /**
-         * Whether the payload exceeds the absolute maximum size.
-         */isOversized: Bool) {
-        self.strategy = strategy
-        self.sizeTier = sizeTier
-        self.estimatedBleChunks = estimatedBleChunks
-        self.isOversized = isOversized
-    }
-}
-
-
-
-extension FfiTransferRecommendation: Equatable, Hashable {
-    public static func ==(lhs: FfiTransferRecommendation, rhs: FfiTransferRecommendation) -> Bool {
-        if lhs.strategy != rhs.strategy {
-            return false
-        }
-        if lhs.sizeTier != rhs.sizeTier {
-            return false
-        }
-        if lhs.estimatedBleChunks != rhs.estimatedBleChunks {
-            return false
-        }
-        if lhs.isOversized != rhs.isOversized {
-            return false
-        }
-        return true
-    }
-
-    public func hash(into hasher: inout Hasher) {
-        hasher.combine(strategy)
-        hasher.combine(sizeTier)
-        hasher.combine(estimatedBleChunks)
-        hasher.combine(isOversized)
-    }
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public struct FfiConverterTypeFfiTransferRecommendation: FfiConverterRustBuffer {
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> FfiTransferRecommendation {
-        return
-            try FfiTransferRecommendation(
-                strategy: FfiConverterTypeFfiTransferStrategy.read(from: &buf), 
-                sizeTier: FfiConverterString.read(from: &buf), 
-                estimatedBleChunks: FfiConverterUInt32.read(from: &buf), 
-                isOversized: FfiConverterBool.read(from: &buf)
-        )
-    }
-
-    public static func write(_ value: FfiTransferRecommendation, into buf: inout [UInt8]) {
-        FfiConverterTypeFfiTransferStrategy.write(value.strategy, into: &buf)
-        FfiConverterString.write(value.sizeTier, into: &buf)
-        FfiConverterUInt32.write(value.estimatedBleChunks, into: &buf)
-        FfiConverterBool.write(value.isOversized, into: &buf)
-    }
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeFfiTransferRecommendation_lift(_ buf: RustBuffer) throws -> FfiTransferRecommendation {
-    return try FfiConverterTypeFfiTransferRecommendation.lift(buf)
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeFfiTransferRecommendation_lower(_ value: FfiTransferRecommendation) -> RustBuffer {
-    return FfiConverterTypeFfiTransferRecommendation.lower(value)
-}
-
-
-/**
- * Wi-Fi Direct transfer queue statistics.
- */
-public struct FfiWifiDirectStats {
-    public var pendingTransfers: UInt32
-    public var totalPendingBytes: UInt64
-    public var completedTransfers: UInt64
-    public var failedTransfers: UInt64
-    /**
-     * "disconnected", "connecting", "connected", "failed"
-     */
-    public var connectionState: String
-
-    // Default memberwise initializers are never public by default, so we
-    // declare one manually.
-    public init(pendingTransfers: UInt32, totalPendingBytes: UInt64, completedTransfers: UInt64, failedTransfers: UInt64, 
-        /**
-         * "disconnected", "connecting", "connected", "failed"
-         */connectionState: String) {
-        self.pendingTransfers = pendingTransfers
-        self.totalPendingBytes = totalPendingBytes
-        self.completedTransfers = completedTransfers
-        self.failedTransfers = failedTransfers
-        self.connectionState = connectionState
-    }
-}
-
-
-
-extension FfiWifiDirectStats: Equatable, Hashable {
-    public static func ==(lhs: FfiWifiDirectStats, rhs: FfiWifiDirectStats) -> Bool {
-        if lhs.pendingTransfers != rhs.pendingTransfers {
-            return false
-        }
-        if lhs.totalPendingBytes != rhs.totalPendingBytes {
-            return false
-        }
-        if lhs.completedTransfers != rhs.completedTransfers {
-            return false
-        }
-        if lhs.failedTransfers != rhs.failedTransfers {
-            return false
-        }
-        if lhs.connectionState != rhs.connectionState {
-            return false
-        }
-        return true
-    }
-
-    public func hash(into hasher: inout Hasher) {
-        hasher.combine(pendingTransfers)
-        hasher.combine(totalPendingBytes)
-        hasher.combine(completedTransfers)
-        hasher.combine(failedTransfers)
-        hasher.combine(connectionState)
-    }
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public struct FfiConverterTypeFfiWifiDirectStats: FfiConverterRustBuffer {
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> FfiWifiDirectStats {
-        return
-            try FfiWifiDirectStats(
-                pendingTransfers: FfiConverterUInt32.read(from: &buf), 
-                totalPendingBytes: FfiConverterUInt64.read(from: &buf), 
-                completedTransfers: FfiConverterUInt64.read(from: &buf), 
-                failedTransfers: FfiConverterUInt64.read(from: &buf), 
-                connectionState: FfiConverterString.read(from: &buf)
-        )
-    }
-
-    public static func write(_ value: FfiWifiDirectStats, into buf: inout [UInt8]) {
-        FfiConverterUInt32.write(value.pendingTransfers, into: &buf)
-        FfiConverterUInt64.write(value.totalPendingBytes, into: &buf)
-        FfiConverterUInt64.write(value.completedTransfers, into: &buf)
-        FfiConverterUInt64.write(value.failedTransfers, into: &buf)
-        FfiConverterString.write(value.connectionState, into: &buf)
-    }
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeFfiWifiDirectStats_lift(_ buf: RustBuffer) throws -> FfiWifiDirectStats {
-    return try FfiConverterTypeFfiWifiDirectStats.lift(buf)
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeFfiWifiDirectStats_lower(_ value: FfiWifiDirectStats) -> RustBuffer {
-    return FfiConverterTypeFfiWifiDirectStats.lower(value)
+public func FfiConverterTypeSearch_lower(_ value: Search) -> RustBuffer {
+    return FfiConverterTypeSearch.lower(value)
 }
 
 // Note that we don't yet support `indirect` for enums.
 // See https://github.com/mozilla/uniffi-rs/issues/396 for further discussion.
-/**
- * APK verification result.
- */
 
-public enum FfiApkVerifyResult {
+public enum ConversationKind {
     
-    case valid
-    case invalidSignature
-    case untrustedDeveloper
+    case direct
+    case group
+    case broadcast
 }
 
 
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public struct FfiConverterTypeFfiApkVerifyResult: FfiConverterRustBuffer {
-    typealias SwiftType = FfiApkVerifyResult
+public struct FfiConverterTypeConversationKind: FfiConverterRustBuffer {
+    typealias SwiftType = ConversationKind
 
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> FfiApkVerifyResult {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ConversationKind {
         let variant: Int32 = try readInt(&buf)
         switch variant {
         
-        case 1: return .valid
+        case 1: return .direct
         
-        case 2: return .invalidSignature
+        case 2: return .group
         
-        case 3: return .untrustedDeveloper
+        case 3: return .broadcast
         
         default: throw UniffiInternalError.unexpectedEnumCase
         }
     }
 
-    public static func write(_ value: FfiApkVerifyResult, into buf: inout [UInt8]) {
+    public static func write(_ value: ConversationKind, into buf: inout [UInt8]) {
         switch value {
         
         
-        case .valid:
+        case .direct:
             writeInt(&buf, Int32(1))
         
         
-        case .invalidSignature:
+        case .group:
             writeInt(&buf, Int32(2))
         
         
-        case .untrustedDeveloper:
+        case .broadcast:
             writeInt(&buf, Int32(3))
         
         }
@@ -3160,251 +2106,50 @@ public struct FfiConverterTypeFfiApkVerifyResult: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public func FfiConverterTypeFfiApkVerifyResult_lift(_ buf: RustBuffer) throws -> FfiApkVerifyResult {
-    return try FfiConverterTypeFfiApkVerifyResult.lift(buf)
+public func FfiConverterTypeConversationKind_lift(_ buf: RustBuffer) throws -> ConversationKind {
+    return try FfiConverterTypeConversationKind.lift(buf)
 }
 
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-public func FfiConverterTypeFfiApkVerifyResult_lower(_ value: FfiApkVerifyResult) -> RustBuffer {
-    return FfiConverterTypeFfiApkVerifyResult.lower(value)
+public func FfiConverterTypeConversationKind_lower(_ value: ConversationKind) -> RustBuffer {
+    return FfiConverterTypeConversationKind.lower(value)
 }
 
 
 
-extension FfiApkVerifyResult: Equatable, Hashable {}
-
-
-
-// Note that we don't yet support `indirect` for enums.
-// See https://github.com/mozilla/uniffi-rs/issues/396 for further discussion.
-
-public enum FfiRouteDecision {
-    
-    case deliverLocally
-    case forward
-    case store
-    case dropDuplicate
-    case dropExpired
-    case dropHopLimit
-    case dropInvalidSignature
-    case dropTtlInflation
-    case dropHopCountDecrease
-    case dropSenderRateLimit
-    case dropParseError
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public struct FfiConverterTypeFfiRouteDecision: FfiConverterRustBuffer {
-    typealias SwiftType = FfiRouteDecision
-
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> FfiRouteDecision {
-        let variant: Int32 = try readInt(&buf)
-        switch variant {
-        
-        case 1: return .deliverLocally
-        
-        case 2: return .forward
-        
-        case 3: return .store
-        
-        case 4: return .dropDuplicate
-        
-        case 5: return .dropExpired
-        
-        case 6: return .dropHopLimit
-        
-        case 7: return .dropInvalidSignature
-        
-        case 8: return .dropTtlInflation
-        
-        case 9: return .dropHopCountDecrease
-        
-        case 10: return .dropSenderRateLimit
-        
-        case 11: return .dropParseError
-        
-        default: throw UniffiInternalError.unexpectedEnumCase
-        }
-    }
-
-    public static func write(_ value: FfiRouteDecision, into buf: inout [UInt8]) {
-        switch value {
-        
-        
-        case .deliverLocally:
-            writeInt(&buf, Int32(1))
-        
-        
-        case .forward:
-            writeInt(&buf, Int32(2))
-        
-        
-        case .store:
-            writeInt(&buf, Int32(3))
-        
-        
-        case .dropDuplicate:
-            writeInt(&buf, Int32(4))
-        
-        
-        case .dropExpired:
-            writeInt(&buf, Int32(5))
-        
-        
-        case .dropHopLimit:
-            writeInt(&buf, Int32(6))
-        
-        
-        case .dropInvalidSignature:
-            writeInt(&buf, Int32(7))
-        
-        
-        case .dropTtlInflation:
-            writeInt(&buf, Int32(8))
-        
-        
-        case .dropHopCountDecrease:
-            writeInt(&buf, Int32(9))
-        
-        
-        case .dropSenderRateLimit:
-            writeInt(&buf, Int32(10))
-        
-        
-        case .dropParseError:
-            writeInt(&buf, Int32(11))
-        
-        }
-    }
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeFfiRouteDecision_lift(_ buf: RustBuffer) throws -> FfiRouteDecision {
-    return try FfiConverterTypeFfiRouteDecision.lift(buf)
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeFfiRouteDecision_lower(_ value: FfiRouteDecision) -> RustBuffer {
-    return FfiConverterTypeFfiRouteDecision.lower(value)
-}
-
-
-
-extension FfiRouteDecision: Equatable, Hashable {}
-
-
-
-// Note that we don't yet support `indirect` for enums.
-// See https://github.com/mozilla/uniffi-rs/issues/396 for further discussion.
-/**
- * Transfer strategy recommendation for a message.
- */
-
-public enum FfiTransferStrategy {
-    
-    /**
-     * Use BLE mesh relay (Spray-and-Wait).
-     */
-    case meshRelay
-    /**
-     * Prefer direct peer-to-peer (Wi-Fi Direct), fall back to mesh if unavailable.
-     */
-    case directPreferred
-    /**
-     * Require direct peer-to-peer. Too large for mesh relay.
-     */
-    case directRequired
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public struct FfiConverterTypeFfiTransferStrategy: FfiConverterRustBuffer {
-    typealias SwiftType = FfiTransferStrategy
-
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> FfiTransferStrategy {
-        let variant: Int32 = try readInt(&buf)
-        switch variant {
-        
-        case 1: return .meshRelay
-        
-        case 2: return .directPreferred
-        
-        case 3: return .directRequired
-        
-        default: throw UniffiInternalError.unexpectedEnumCase
-        }
-    }
-
-    public static func write(_ value: FfiTransferStrategy, into buf: inout [UInt8]) {
-        switch value {
-        
-        
-        case .meshRelay:
-            writeInt(&buf, Int32(1))
-        
-        
-        case .directPreferred:
-            writeInt(&buf, Int32(2))
-        
-        
-        case .directRequired:
-            writeInt(&buf, Int32(3))
-        
-        }
-    }
-}
-
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeFfiTransferStrategy_lift(_ buf: RustBuffer) throws -> FfiTransferStrategy {
-    return try FfiConverterTypeFfiTransferStrategy.lift(buf)
-}
-
-#if swift(>=5.8)
-@_documentation(visibility: private)
-#endif
-public func FfiConverterTypeFfiTransferStrategy_lower(_ value: FfiTransferStrategy) -> RustBuffer {
-    return FfiConverterTypeFfiTransferStrategy.lower(value)
-}
-
-
-
-extension FfiTransferStrategy: Equatable, Hashable {}
+extension ConversationKind: Equatable, Hashable {}
 
 
 
 
 /**
- * Error type exposed to mobile platforms via UniFFI.
+ * Error for the apps. The text is for logs; the app shows its own words.
  */
 public enum FlareError {
 
     
     
-    case CryptoError(msg: String
-    )
-    case StorageError(msg: String
-    )
-    case RoutingError(msg: String
-    )
-    case SerializationError(msg: String
-    )
-    case InvalidInput(msg: String
-    )
+    /**
+     * The database cannot be opened with this key, or it is damaged.
+     */
+    case DatabaseLocked(message: String)
+    
+    case Storage(message: String)
+    
+    case Crypto(message: String)
+    
+    /**
+     * A code, a link or a message that does not follow the format.
+     */
+    case InvalidData(message: String)
+    
+    /**
+     * The request is not allowed. The text says why.
+     */
+    case Rejected(message: String)
+    
 }
 
 
@@ -3421,23 +2166,28 @@ public struct FfiConverterTypeFlareError: FfiConverterRustBuffer {
         
 
         
-        case 1: return .CryptoError(
-            msg: try FfiConverterString.read(from: &buf)
-            )
-        case 2: return .StorageError(
-            msg: try FfiConverterString.read(from: &buf)
-            )
-        case 3: return .RoutingError(
-            msg: try FfiConverterString.read(from: &buf)
-            )
-        case 4: return .SerializationError(
-            msg: try FfiConverterString.read(from: &buf)
-            )
-        case 5: return .InvalidInput(
-            msg: try FfiConverterString.read(from: &buf)
-            )
+        case 1: return .DatabaseLocked(
+            message: try FfiConverterString.read(from: &buf)
+        )
+        
+        case 2: return .Storage(
+            message: try FfiConverterString.read(from: &buf)
+        )
+        
+        case 3: return .Crypto(
+            message: try FfiConverterString.read(from: &buf)
+        )
+        
+        case 4: return .InvalidData(
+            message: try FfiConverterString.read(from: &buf)
+        )
+        
+        case 5: return .Rejected(
+            message: try FfiConverterString.read(from: &buf)
+        )
+        
 
-         default: throw UniffiInternalError.unexpectedEnumCase
+        default: throw UniffiInternalError.unexpectedEnumCase
         }
     }
 
@@ -3447,31 +2197,18 @@ public struct FfiConverterTypeFlareError: FfiConverterRustBuffer {
         
 
         
-        
-        case let .CryptoError(msg):
+        case .DatabaseLocked(_ /* message is ignored*/):
             writeInt(&buf, Int32(1))
-            FfiConverterString.write(msg, into: &buf)
-            
-        
-        case let .StorageError(msg):
+        case .Storage(_ /* message is ignored*/):
             writeInt(&buf, Int32(2))
-            FfiConverterString.write(msg, into: &buf)
-            
-        
-        case let .RoutingError(msg):
+        case .Crypto(_ /* message is ignored*/):
             writeInt(&buf, Int32(3))
-            FfiConverterString.write(msg, into: &buf)
-            
-        
-        case let .SerializationError(msg):
+        case .InvalidData(_ /* message is ignored*/):
             writeInt(&buf, Int32(4))
-            FfiConverterString.write(msg, into: &buf)
-            
-        
-        case let .InvalidInput(msg):
+        case .Rejected(_ /* message is ignored*/):
             writeInt(&buf, Int32(5))
-            FfiConverterString.write(msg, into: &buf)
-            
+
+        
         }
     }
 }
@@ -3485,29 +2222,412 @@ extension FlareError: Foundation.LocalizedError {
     }
 }
 
+// Note that we don't yet support `indirect` for enums.
+// See https://github.com/mozilla/uniffi-rs/issues/396 for further discussion.
+
+public enum FlareEvent {
+    
+    case messageReceived(conversationId: String, messageId: String
+    )
+    case statusChanged(messageId: String, status: MessageStatus
+    )
+    case contactRequest(contactId: String
+    )
+    case contactReady(contactId: String
+    )
+    case groupChanged(groupId: String
+    )
+    case searchMatched(searchId: String, contactId: String
+    )
+    case searchEnded(searchId: String
+    )
+}
+
+
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-fileprivate struct FfiConverterOptionString: FfiConverterRustBuffer {
-    typealias SwiftType = String?
+public struct FfiConverterTypeFlareEvent: FfiConverterRustBuffer {
+    typealias SwiftType = FlareEvent
 
-    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
-        guard let value = value else {
-            writeInt(&buf, Int8(0))
-            return
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> FlareEvent {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .messageReceived(conversationId: try FfiConverterString.read(from: &buf), messageId: try FfiConverterString.read(from: &buf)
+        )
+        
+        case 2: return .statusChanged(messageId: try FfiConverterString.read(from: &buf), status: try FfiConverterTypeMessageStatus.read(from: &buf)
+        )
+        
+        case 3: return .contactRequest(contactId: try FfiConverterString.read(from: &buf)
+        )
+        
+        case 4: return .contactReady(contactId: try FfiConverterString.read(from: &buf)
+        )
+        
+        case 5: return .groupChanged(groupId: try FfiConverterString.read(from: &buf)
+        )
+        
+        case 6: return .searchMatched(searchId: try FfiConverterString.read(from: &buf), contactId: try FfiConverterString.read(from: &buf)
+        )
+        
+        case 7: return .searchEnded(searchId: try FfiConverterString.read(from: &buf)
+        )
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
         }
-        writeInt(&buf, Int8(1))
-        FfiConverterString.write(value, into: &buf)
     }
 
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
-        switch try readInt(&buf) as Int8 {
-        case 0: return nil
-        case 1: return try FfiConverterString.read(from: &buf)
-        default: throw UniffiInternalError.unexpectedOptionalTag
+    public static func write(_ value: FlareEvent, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case let .messageReceived(conversationId,messageId):
+            writeInt(&buf, Int32(1))
+            FfiConverterString.write(conversationId, into: &buf)
+            FfiConverterString.write(messageId, into: &buf)
+            
+        
+        case let .statusChanged(messageId,status):
+            writeInt(&buf, Int32(2))
+            FfiConverterString.write(messageId, into: &buf)
+            FfiConverterTypeMessageStatus.write(status, into: &buf)
+            
+        
+        case let .contactRequest(contactId):
+            writeInt(&buf, Int32(3))
+            FfiConverterString.write(contactId, into: &buf)
+            
+        
+        case let .contactReady(contactId):
+            writeInt(&buf, Int32(4))
+            FfiConverterString.write(contactId, into: &buf)
+            
+        
+        case let .groupChanged(groupId):
+            writeInt(&buf, Int32(5))
+            FfiConverterString.write(groupId, into: &buf)
+            
+        
+        case let .searchMatched(searchId,contactId):
+            writeInt(&buf, Int32(6))
+            FfiConverterString.write(searchId, into: &buf)
+            FfiConverterString.write(contactId, into: &buf)
+            
+        
+        case let .searchEnded(searchId):
+            writeInt(&buf, Int32(7))
+            FfiConverterString.write(searchId, into: &buf)
+            
         }
     }
 }
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeFlareEvent_lift(_ buf: RustBuffer) throws -> FlareEvent {
+    return try FfiConverterTypeFlareEvent.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeFlareEvent_lower(_ value: FlareEvent) -> RustBuffer {
+    return FfiConverterTypeFlareEvent.lower(value)
+}
+
+
+
+extension FlareEvent: Equatable, Hashable {}
+
+
+
+// Note that we don't yet support `indirect` for enums.
+// See https://github.com/mozilla/uniffi-rs/issues/396 for further discussion.
+
+public enum LinkType {
+    
+    case bluetooth
+    case wifi
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeLinkType: FfiConverterRustBuffer {
+    typealias SwiftType = LinkType
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> LinkType {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .bluetooth
+        
+        case 2: return .wifi
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: LinkType, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .bluetooth:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .wifi:
+            writeInt(&buf, Int32(2))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLinkType_lift(_ buf: RustBuffer) throws -> LinkType {
+    return try FfiConverterTypeLinkType.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLinkType_lower(_ value: LinkType) -> RustBuffer {
+    return FfiConverterTypeLinkType.lower(value)
+}
+
+
+
+extension LinkType: Equatable, Hashable {}
+
+
+
+// Note that we don't yet support `indirect` for enums.
+// See https://github.com/mozilla/uniffi-rs/issues/396 for further discussion.
+
+public enum MediaType {
+    
+    case voice
+    case image
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeMediaType: FfiConverterRustBuffer {
+    typealias SwiftType = MediaType
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> MediaType {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .voice
+        
+        case 2: return .image
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: MediaType, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .voice:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .image:
+            writeInt(&buf, Int32(2))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMediaType_lift(_ buf: RustBuffer) throws -> MediaType {
+    return try FfiConverterTypeMediaType.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMediaType_lower(_ value: MediaType) -> RustBuffer {
+    return FfiConverterTypeMediaType.lower(value)
+}
+
+
+
+extension MediaType: Equatable, Hashable {}
+
+
+
+// Note that we don't yet support `indirect` for enums.
+// See https://github.com/mozilla/uniffi-rs/issues/396 for further discussion.
+
+public enum MessageKind {
+    
+    case text
+    case voice
+    case image
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeMessageKind: FfiConverterRustBuffer {
+    typealias SwiftType = MessageKind
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> MessageKind {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .text
+        
+        case 2: return .voice
+        
+        case 3: return .image
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: MessageKind, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .text:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .voice:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .image:
+            writeInt(&buf, Int32(3))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMessageKind_lift(_ buf: RustBuffer) throws -> MessageKind {
+    return try FfiConverterTypeMessageKind.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMessageKind_lower(_ value: MessageKind) -> RustBuffer {
+    return FfiConverterTypeMessageKind.lower(value)
+}
+
+
+
+extension MessageKind: Equatable, Hashable {}
+
+
+
+// Note that we don't yet support `indirect` for enums.
+// See https://github.com/mozilla/uniffi-rs/issues/396 for further discussion.
+
+public enum MessageStatus {
+    
+    case waiting
+    case sent
+    case delivered
+    case read
+    case failed
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeMessageStatus: FfiConverterRustBuffer {
+    typealias SwiftType = MessageStatus
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> MessageStatus {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .waiting
+        
+        case 2: return .sent
+        
+        case 3: return .delivered
+        
+        case 4: return .read
+        
+        case 5: return .failed
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: MessageStatus, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .waiting:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .sent:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .delivered:
+            writeInt(&buf, Int32(3))
+        
+        
+        case .read:
+            writeInt(&buf, Int32(4))
+        
+        
+        case .failed:
+            writeInt(&buf, Int32(5))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMessageStatus_lift(_ buf: RustBuffer) throws -> MessageStatus {
+    return try FfiConverterTypeMessageStatus.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMessageStatus_lower(_ value: MessageStatus) -> RustBuffer {
+    return FfiConverterTypeMessageStatus.lower(value)
+}
+
+
+
+extension MessageStatus: Equatable, Hashable {}
+
+
 
 #if swift(>=5.8)
 @_documentation(visibility: private)
@@ -3536,8 +2656,8 @@ fileprivate struct FfiConverterOptionData: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-fileprivate struct FfiConverterOptionTypeFfiDiscoveredContact: FfiConverterRustBuffer {
-    typealias SwiftType = FfiDiscoveredContact?
+fileprivate struct FfiConverterOptionTypeChatMessage: FfiConverterRustBuffer {
+    typealias SwiftType = ChatMessage?
 
     public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
         guard let value = value else {
@@ -3545,13 +2665,13 @@ fileprivate struct FfiConverterOptionTypeFfiDiscoveredContact: FfiConverterRustB
             return
         }
         writeInt(&buf, Int8(1))
-        FfiConverterTypeFfiDiscoveredContact.write(value, into: &buf)
+        FfiConverterTypeChatMessage.write(value, into: &buf)
     }
 
     public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
         switch try readInt(&buf) as Int8 {
         case 0: return nil
-        case 1: return try FfiConverterTypeFfiDiscoveredContact.read(from: &buf)
+        case 1: return try FfiConverterTypeChatMessage.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
@@ -3560,8 +2680,8 @@ fileprivate struct FfiConverterOptionTypeFfiDiscoveredContact: FfiConverterRustB
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-fileprivate struct FfiConverterOptionTypeFfiMeshMessage: FfiConverterRustBuffer {
-    typealias SwiftType = FfiMeshMessage?
+fileprivate struct FfiConverterOptionTypeMessageStatus: FfiConverterRustBuffer {
+    typealias SwiftType = MessageStatus?
 
     public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
         guard let value = value else {
@@ -3569,13 +2689,13 @@ fileprivate struct FfiConverterOptionTypeFfiMeshMessage: FfiConverterRustBuffer 
             return
         }
         writeInt(&buf, Int8(1))
-        FfiConverterTypeFfiMeshMessage.write(value, into: &buf)
+        FfiConverterTypeMessageStatus.write(value, into: &buf)
     }
 
     public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
         switch try readInt(&buf) as Int8 {
         case 0: return nil
-        case 1: return try FfiConverterTypeFfiMeshMessage.read(from: &buf)
+        case 1: return try FfiConverterTypeMessageStatus.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
@@ -3609,23 +2729,23 @@ fileprivate struct FfiConverterSequenceString: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-fileprivate struct FfiConverterSequenceData: FfiConverterRustBuffer {
-    typealias SwiftType = [Data]
+fileprivate struct FfiConverterSequenceTypeChatMessage: FfiConverterRustBuffer {
+    typealias SwiftType = [ChatMessage]
 
-    public static func write(_ value: [Data], into buf: inout [UInt8]) {
+    public static func write(_ value: [ChatMessage], into buf: inout [UInt8]) {
         let len = Int32(value.count)
         writeInt(&buf, len)
         for item in value {
-            FfiConverterData.write(item, into: &buf)
+            FfiConverterTypeChatMessage.write(item, into: &buf)
         }
     }
 
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [Data] {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [ChatMessage] {
         let len: Int32 = try readInt(&buf)
-        var seq = [Data]()
+        var seq = [ChatMessage]()
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
-            seq.append(try FfiConverterData.read(from: &buf))
+            seq.append(try FfiConverterTypeChatMessage.read(from: &buf))
         }
         return seq
     }
@@ -3634,23 +2754,23 @@ fileprivate struct FfiConverterSequenceData: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-fileprivate struct FfiConverterSequenceTypeFfiChatMessage: FfiConverterRustBuffer {
-    typealias SwiftType = [FfiChatMessage]
+fileprivate struct FfiConverterSequenceTypeContact: FfiConverterRustBuffer {
+    typealias SwiftType = [Contact]
 
-    public static func write(_ value: [FfiChatMessage], into buf: inout [UInt8]) {
+    public static func write(_ value: [Contact], into buf: inout [UInt8]) {
         let len = Int32(value.count)
         writeInt(&buf, len)
         for item in value {
-            FfiConverterTypeFfiChatMessage.write(item, into: &buf)
+            FfiConverterTypeContact.write(item, into: &buf)
         }
     }
 
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [FfiChatMessage] {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [Contact] {
         let len: Int32 = try readInt(&buf)
-        var seq = [FfiChatMessage]()
+        var seq = [Contact]()
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
-            seq.append(try FfiConverterTypeFfiChatMessage.read(from: &buf))
+            seq.append(try FfiConverterTypeContact.read(from: &buf))
         }
         return seq
     }
@@ -3659,23 +2779,23 @@ fileprivate struct FfiConverterSequenceTypeFfiChatMessage: FfiConverterRustBuffe
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-fileprivate struct FfiConverterSequenceTypeFfiContact: FfiConverterRustBuffer {
-    typealias SwiftType = [FfiContact]
+fileprivate struct FfiConverterSequenceTypeConversation: FfiConverterRustBuffer {
+    typealias SwiftType = [Conversation]
 
-    public static func write(_ value: [FfiContact], into buf: inout [UInt8]) {
+    public static func write(_ value: [Conversation], into buf: inout [UInt8]) {
         let len = Int32(value.count)
         writeInt(&buf, len)
         for item in value {
-            FfiConverterTypeFfiContact.write(item, into: &buf)
+            FfiConverterTypeConversation.write(item, into: &buf)
         }
     }
 
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [FfiContact] {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [Conversation] {
         let len: Int32 = try readInt(&buf)
-        var seq = [FfiContact]()
+        var seq = [Conversation]()
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
-            seq.append(try FfiConverterTypeFfiContact.read(from: &buf))
+            seq.append(try FfiConverterTypeConversation.read(from: &buf))
         }
         return seq
     }
@@ -3684,23 +2804,23 @@ fileprivate struct FfiConverterSequenceTypeFfiContact: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-fileprivate struct FfiConverterSequenceTypeFfiGroup: FfiConverterRustBuffer {
-    typealias SwiftType = [FfiGroup]
+fileprivate struct FfiConverterSequenceTypeGroupInfo: FfiConverterRustBuffer {
+    typealias SwiftType = [GroupInfo]
 
-    public static func write(_ value: [FfiGroup], into buf: inout [UInt8]) {
+    public static func write(_ value: [GroupInfo], into buf: inout [UInt8]) {
         let len = Int32(value.count)
         writeInt(&buf, len)
         for item in value {
-            FfiConverterTypeFfiGroup.write(item, into: &buf)
+            FfiConverterTypeGroupInfo.write(item, into: &buf)
         }
     }
 
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [FfiGroup] {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [GroupInfo] {
         let len: Int32 = try readInt(&buf)
-        var seq = [FfiGroup]()
+        var seq = [GroupInfo]()
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
-            seq.append(try FfiConverterTypeFfiGroup.read(from: &buf))
+            seq.append(try FfiConverterTypeGroupInfo.read(from: &buf))
         }
         return seq
     }
@@ -3709,50 +2829,128 @@ fileprivate struct FfiConverterSequenceTypeFfiGroup: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
-fileprivate struct FfiConverterSequenceTypeFfiMeshMessage: FfiConverterRustBuffer {
-    typealias SwiftType = [FfiMeshMessage]
+fileprivate struct FfiConverterSequenceTypeGroupMember: FfiConverterRustBuffer {
+    typealias SwiftType = [GroupMember]
 
-    public static func write(_ value: [FfiMeshMessage], into buf: inout [UInt8]) {
+    public static func write(_ value: [GroupMember], into buf: inout [UInt8]) {
         let len = Int32(value.count)
         writeInt(&buf, len)
         for item in value {
-            FfiConverterTypeFfiMeshMessage.write(item, into: &buf)
+            FfiConverterTypeGroupMember.write(item, into: &buf)
         }
     }
 
-    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [FfiMeshMessage] {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [GroupMember] {
         let len: Int32 = try readInt(&buf)
-        var seq = [FfiMeshMessage]()
+        var seq = [GroupMember]()
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
-            seq.append(try FfiConverterTypeFfiMeshMessage.read(from: &buf))
+            seq.append(try FfiConverterTypeGroupMember.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeSearch: FfiConverterRustBuffer {
+    typealias SwiftType = [Search]
+
+    public static func write(_ value: [Search], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeSearch.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [Search] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [Search]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeSearch.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeFlareEvent: FfiConverterRustBuffer {
+    typealias SwiftType = [FlareEvent]
+
+    public static func write(_ value: [FlareEvent], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeFlareEvent.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [FlareEvent] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [FlareEvent]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeFlareEvent.read(from: &buf))
         }
         return seq
     }
 }
 /**
- * Checks if a passphrase is the duress passphrase for a given database.
- * Call this BEFORE constructing FlareNode to decide which database to open.
- * Returns false if the database doesn't exist or has no duress config.
+ * The conversation ID of the public broadcast.
  */
-public func checkDuressPassphrase(dbPath: String, passphrase: String, checkPassphrase: String) -> Bool {
-    return try!  FfiConverterBool.lift(try! rustCall() {
-    uniffi_flare_core_fn_func_check_duress_passphrase(
-        FfiConverterString.lower(dbPath),
-        FfiConverterString.lower(passphrase),
-        FfiConverterString.lower(checkPassphrase),$0
+public func broadcastConversation() -> String {
+    return try!  FfiConverterString.lift(try! rustCall() {
+    uniffi_flare_core_fn_func_broadcast_conversation($0
     )
 })
 }
-public func getProtocolVersion() -> String {
-    return try!  FfiConverterString.lift(try! rustCall() {
-    uniffi_flare_core_fn_func_get_protocol_version($0
+/**
+ * Slow, salted hash of an app-lock code.
+ */
+public func hashLockCode(code: String)throws  -> String {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
+    uniffi_flare_core_fn_func_hash_lock_code(
+        FfiConverterString.lower(code),$0
     )
 })
 }
-public func getServiceIdentifier() -> String {
-    return try!  FfiConverterString.lift(try! rustCall() {
-    uniffi_flare_core_fn_func_get_service_identifier($0
+/**
+ * Most people in one group, yourself included.
+ */
+public func maxGroupMembers() -> UInt32 {
+    return try!  FfiConverterUInt32.lift(try! rustCall() {
+    uniffi_flare_core_fn_func_max_group_members($0
+    )
+})
+}
+/**
+ * Largest photo or voice message, in bytes.
+ */
+public func maxMediaBytes() -> UInt32 {
+    return try!  FfiConverterUInt32.lift(try! rustCall() {
+    uniffi_flare_core_fn_func_max_media_bytes($0
+    )
+})
+}
+/**
+ * Shortest search phrase, in characters.
+ */
+public func minPhraseChars() -> UInt32 {
+    return try!  FfiConverterUInt32.lift(try! rustCall() {
+    uniffi_flare_core_fn_func_min_phrase_chars($0
+    )
+})
+}
+public func verifyLockCode(code: String, stored: String)throws  -> Bool {
+    return try  FfiConverterBool.lift(try rustCallWithError(FfiConverterTypeFlareError.lift) {
+    uniffi_flare_core_fn_func_verify_lock_code(
+        FfiConverterString.lower(code),
+        FfiConverterString.lower(stored),$0
     )
 })
 }
@@ -3772,253 +2970,172 @@ private var initializationResult: InitializationResult = {
     if bindings_contract_version != scaffolding_contract_version {
         return InitializationResult.contractVersionMismatch
     }
-    if (uniffi_flare_core_checksum_func_check_duress_passphrase() != 36699) {
+    if (uniffi_flare_core_checksum_func_broadcast_conversation() != 55757) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_func_get_protocol_version() != 26623) {
+    if (uniffi_flare_core_checksum_func_hash_lock_code() != 13949) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_func_get_service_identifier() != 5467) {
+    if (uniffi_flare_core_checksum_func_max_group_members() != 33623) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_method_flarenode_active_search_count() != 8081) {
+    if (uniffi_flare_core_checksum_func_max_media_bytes() != 1876) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_method_flarenode_add_contact() != 55877) {
+    if (uniffi_flare_core_checksum_func_min_phrase_chars() != 54889) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_method_flarenode_add_group_member() != 61468) {
+    if (uniffi_flare_core_checksum_func_verify_lock_code() != 25836) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_method_flarenode_add_trusted_developer_key() != 54447) {
+    if (uniffi_flare_core_checksum_method_flarenode_accept_request() != 20764) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_method_flarenode_build_broadcast_message() != 54817) {
+    if (uniffi_flare_core_checksum_method_flarenode_add_contact() != 4400) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_method_flarenode_build_group_messages() != 30329) {
+    if (uniffi_flare_core_checksum_method_flarenode_add_group_member() != 46585) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_method_flarenode_build_mesh_message() != 58071) {
+    if (uniffi_flare_core_checksum_method_flarenode_cancel_search() != 53200) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_method_flarenode_build_rendezvous_broadcasts() != 43389) {
+    if (uniffi_flare_core_checksum_method_flarenode_contact() != 7479) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_method_flarenode_cancel_search() != 26441) {
+    if (uniffi_flare_core_checksum_method_flarenode_contact_requests() != 2331) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_method_flarenode_check_duress_passphrase() != 47522) {
+    if (uniffi_flare_core_checksum_method_flarenode_contacts() != 4282) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_method_flarenode_clear_duress_passphrase() != 25691) {
+    if (uniffi_flare_core_checksum_method_flarenode_conversations() != 57576) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_method_flarenode_compress() != 29073) {
+    if (uniffi_flare_core_checksum_method_flarenode_create_group() != 54266) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_method_flarenode_create_delivery_ack() != 63712) {
+    if (uniffi_flare_core_checksum_method_flarenode_data_moved() != 29135) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_method_flarenode_create_encrypted_message() != 50436) {
+    if (uniffi_flare_core_checksum_method_flarenode_decline_request() != 52779) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_method_flarenode_create_group() != 18809) {
+    if (uniffi_flare_core_checksum_method_flarenode_delete_contact() != 25253) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_method_flarenode_create_read_receipt() != 53109) {
+    if (uniffi_flare_core_checksum_method_flarenode_delete_conversation() != 42994) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_method_flarenode_create_sender_key() != 12646) {
+    if (uniffi_flare_core_checksum_method_flarenode_delete_group() != 11492) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_method_flarenode_decompress() != 38164) {
+    if (uniffi_flare_core_checksum_method_flarenode_extra_links() != 13249) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_method_flarenode_decrypt_group_sender_key() != 53817) {
+    if (uniffi_flare_core_checksum_method_flarenode_group() != 35775) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_method_flarenode_decrypt_incoming_message() != 50281) {
+    if (uniffi_flare_core_checksum_method_flarenode_groups() != 35119) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_method_flarenode_delete_contact() != 34780) {
+    if (uniffi_flare_core_checksum_method_flarenode_leave_group() != 59089) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_method_flarenode_encrypt_group_sender_key() != 61848) {
+    if (uniffi_flare_core_checksum_method_flarenode_link_connected() != 63145) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_method_flarenode_export_neighborhood_bitmap() != 57134) {
+    if (uniffi_flare_core_checksum_method_flarenode_link_disconnected() != 50230) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_method_flarenode_get_device_id() != 38610) {
+    if (uniffi_flare_core_checksum_method_flarenode_link_send_failed() != 23967) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_method_flarenode_get_group_members() != 3280) {
+    if (uniffi_flare_core_checksum_method_flarenode_links_waiting() != 65470) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_method_flarenode_get_mesh_status() != 6066) {
+    if (uniffi_flare_core_checksum_method_flarenode_mark_read() != 41629) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_method_flarenode_get_messages_for_conversation() != 39829) {
+    if (uniffi_flare_core_checksum_method_flarenode_message() != 19466) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_method_flarenode_get_messages_for_peer() != 47951) {
+    if (uniffi_flare_core_checksum_method_flarenode_messages() != 9810) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_method_flarenode_get_peer_info_bytes() != 62599) {
+    if (uniffi_flare_core_checksum_method_flarenode_my_id() != 23772) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_method_flarenode_get_pending_outbound() != 29070) {
+    if (uniffi_flare_core_checksum_method_flarenode_my_invite() != 18255) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_method_flarenode_get_public_identity() != 28752) {
+    if (uniffi_flare_core_checksum_method_flarenode_my_name() != 63772) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_method_flarenode_get_safety_number() != 16812) {
+    if (uniffi_flare_core_checksum_method_flarenode_next_piece() != 2010) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_method_flarenode_get_store_stats() != 14279) {
+    if (uniffi_flare_core_checksum_method_flarenode_peer_discovered() != 24854) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_method_flarenode_has_duress_passphrase() != 5490) {
+    if (uniffi_flare_core_checksum_method_flarenode_power_plan() != 7117) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_method_flarenode_import_phone_contacts() != 9747) {
+    if (uniffi_flare_core_checksum_method_flarenode_preview_invite() != 60733) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_method_flarenode_invalidate_group_keys() != 58497) {
+    if (uniffi_flare_core_checksum_method_flarenode_receive() != 11566) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_method_flarenode_list_contacts() != 45212) {
+    if (uniffi_flare_core_checksum_method_flarenode_remove_group_member() != 21754) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_method_flarenode_list_groups() != 43920) {
+    if (uniffi_flare_core_checksum_method_flarenode_rename_contact() != 20431) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_method_flarenode_notify_peer_connected() != 413) {
+    if (uniffi_flare_core_checksum_method_flarenode_reset_invites() != 40946) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_method_flarenode_parse_mesh_message() != 29282) {
+    if (uniffi_flare_core_checksum_method_flarenode_safety_number() != 55639) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_method_flarenode_power_current_tier() != 53456) {
+    if (uniffi_flare_core_checksum_method_flarenode_search_phone() != 13223) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_method_flarenode_power_evaluate() != 4834) {
+    if (uniffi_flare_core_checksum_method_flarenode_search_phrase() != 15859) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_method_flarenode_power_on_data_activity() != 31190) {
+    if (uniffi_flare_core_checksum_method_flarenode_searches() != 25169) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_method_flarenode_power_on_peer_discovered() != 14625) {
+    if (uniffi_flare_core_checksum_method_flarenode_send_media() != 27875) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_method_flarenode_power_set_battery_saver() != 26040) {
+    if (uniffi_flare_core_checksum_method_flarenode_send_text() != 62432) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_method_flarenode_power_set_has_pending_outbound() != 7775) {
+    if (uniffi_flare_core_checksum_method_flarenode_set_battery() != 46328) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_method_flarenode_power_update_battery() != 60632) {
+    if (uniffi_flare_core_checksum_method_flarenode_set_battery_saver() != 54920) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_method_flarenode_power_update_connected_peers() != 40960) {
+    if (uniffi_flare_core_checksum_method_flarenode_set_my_name() != 36302) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_method_flarenode_prepare_for_relay() != 35136) {
+    if (uniffi_flare_core_checksum_method_flarenode_set_verified() != 54047) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_method_flarenode_process_remote_neighborhood() != 58979) {
+    if (uniffi_flare_core_checksum_method_flarenode_stats() != 52736) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_method_flarenode_process_remote_neighborhood_for_peer() != 2356) {
+    if (uniffi_flare_core_checksum_method_flarenode_take_events() != 4138) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_method_flarenode_process_rendezvous_message() != 35635) {
+    if (uniffi_flare_core_checksum_method_flarenode_tick() != 47151) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_flare_core_checksum_method_flarenode_process_rendezvous_request() != 65192) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_flare_core_checksum_method_flarenode_process_sender_key_distribution() != 7780) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_flare_core_checksum_method_flarenode_prune_expired_messages() != 54958) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_flare_core_checksum_method_flarenode_queue_outbound_message() != 14460) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_flare_core_checksum_method_flarenode_recommend_transfer_strategy() != 27100) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_flare_core_checksum_method_flarenode_record_neighborhood_peer() != 61640) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_flare_core_checksum_method_flarenode_register_my_phone() != 27914) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_flare_core_checksum_method_flarenode_remove_from_outbox() != 5188) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_flare_core_checksum_method_flarenode_remove_group_member() != 43399) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_flare_core_checksum_method_flarenode_route_incoming() != 54046) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_flare_core_checksum_method_flarenode_set_duress_passphrase() != 12496) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_flare_core_checksum_method_flarenode_start_passphrase_search() != 47233) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_flare_core_checksum_method_flarenode_start_phone_search() != 15834) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_flare_core_checksum_method_flarenode_store_chat_message() != 48119) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_flare_core_checksum_method_flarenode_trusted_developer_key_count() != 38597) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_flare_core_checksum_method_flarenode_update_contact_display_name() != 14839) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_flare_core_checksum_method_flarenode_update_delivery_status() != 16495) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_flare_core_checksum_method_flarenode_verify_apk_signature() != 9893) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_flare_core_checksum_method_flarenode_wifi_direct_complete_transfer() != 53619) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_flare_core_checksum_method_flarenode_wifi_direct_connection_changed() != 12798) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_flare_core_checksum_method_flarenode_wifi_direct_enqueue() != 63306) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_flare_core_checksum_method_flarenode_wifi_direct_fail_transfer() != 55284) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_flare_core_checksum_method_flarenode_wifi_direct_has_pending() != 20788) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_flare_core_checksum_method_flarenode_wifi_direct_most_needed_peer() != 47634) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_flare_core_checksum_method_flarenode_wifi_direct_next_transfer() != 4215) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_flare_core_checksum_method_flarenode_wifi_direct_prune_expired() != 28914) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_flare_core_checksum_method_flarenode_wifi_direct_stats() != 42621) {
-        return InitializationResult.apiChecksumMismatch
-    }
-    if (uniffi_flare_core_checksum_constructor_flarenode_new() != 12965) {
+    if (uniffi_flare_core_checksum_constructor_flarenode_open() != 61518) {
         return InitializationResult.apiChecksumMismatch
     }
 

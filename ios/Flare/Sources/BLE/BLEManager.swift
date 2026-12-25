@@ -1,659 +1,357 @@
-import Foundation
 import CoreBluetooth
-import Combine
+import Foundation
 import os.log
 
-struct IncomingBLEMessage {
-    let fromIdentifier: String
-    let data: Data
-}
-
-struct BLEConnectionEvent {
-    let identifier: String
-    let connected: Bool
-}
-
-final class BLEManager: NSObject, ObservableObject {
-    static let shared = BLEManager()
-
-    private var centralManager: CBCentralManager!
-    private var peripheralManager: CBPeripheralManager!
-
-    private var discoveredPeripherals: [UUID: CBPeripheral] = [:]
-    private var connectedPeripherals: [UUID: CBPeripheral] = [:]
-    private var writeCharacteristics: [UUID: CBCharacteristic] = [:]
-    private var peerInfoCharacteristics: [UUID: CBCharacteristic] = [:]
-
-    private var messageService: CBMutableService?
-    private var messageWriteChar: CBMutableCharacteristic?
-    private var messageNotifyChar: CBMutableCharacteristic?
-    private var peerInfoChar: CBMutableCharacteristic?
-    private var subscribedCentrals: [CBCentral] = []
-
-    /// Negotiated MTU per peripheral (central role writes).
-    private var peripheralMTUs: [UUID: Int] = [:]
-
-    /// Negotiated MTU per subscribed central (peripheral role notifies).
-    private var centralMTUs: [UUID: Int] = [:]
-
-    /// Reassembler for incoming chunked data (central role — notifications from peripherals).
-    private let centralReassembler = ChunkReassembler()
-
-    /// Reassembler for incoming chunked data (peripheral role — writes from centrals).
-    private let peripheralReassembler = ChunkReassembler()
-
-    /// BLE scan power tiers for adaptive power management.
-    /// Maps to CoreBluetooth scan strategies since iOS doesn't expose
-    /// direct scan mode control like Android.
-    enum ScanPowerTier: String {
-        /// Near-continuous scanning for active data exchange (max 30s).
-        case high
-        /// Standard scanning with duplicate reporting.
-        case balanced
-        /// Reduced scanning: periodic bursts with sleep intervals.
-        case lowPower
-        /// Minimal scanning: short bursts with long sleep.
-        case ultraLow
+/// Bluetooth links. This phone connects to others, and others connect to it.
+///
+/// It announces only that it runs Flare: no name, no ID and no version.
+final class BLEManager: NSObject, Radio {
+    private struct Neighbour {
+        let peripheral: CBPeripheral
+        let since: Date
+        var write: CBCharacteristic?
+        var busy = false
+        /// Set while this phone waits for an answer of the other one.
+        var question: UUID?
     }
 
-    /// BLE advertise power tiers.
-    /// iOS advertising is less configurable than Android, but we can
-    /// start/stop advertising to achieve duty cycling.
-    enum AdvertisePowerTier: String {
-        case high
-        case balanced
-        case lowPower
+    private let queue: DispatchQueue
+    private weak var listener: RadioListener?
+    private let log = Logger(subsystem: "com.flare.mesh", category: "bluetooth")
+
+    private var central: CBCentralManager?
+    private var peripheral: CBPeripheralManager?
+    private var running = false
+
+    /// Phones we connect to, or try to.
+    private var neighbours: [UUID: Neighbour] = [:]
+    /// Second addresses of phones that we already reach, and since when.
+    private var ignored: [UUID: Date] = [:]
+    /// Phones that connected to us.
+    private var visitors: [UUID: CBCentral] = [:]
+    private var notify: CBMutableCharacteristic?
+    /// A piece that iOS had no room for. Nothing else is sent before it.
+    private var held: (piece: Data, visitor: CBCentral)?
+
+    init(queue: DispatchQueue, listener: RadioListener) {
+        self.queue = queue
+        self.listener = listener
     }
 
-    @Published var discoveredPeers: [String: MeshPeer] = [:]
-    @Published var isScanning = false
-    @Published var isAdvertising = false
-
-    let incomingMessages = PassthroughSubject<IncomingBLEMessage, Never>()
-    let connectionEvents = PassthroughSubject<BLEConnectionEvent, Never>()
-
-    var localPeerInfoBytes: Data = Data()
-
-    private var scanTimer: Timer?
-    private var pruneTimer: Timer?
-    private var burstTimer: Timer?
-    private var currentScanTier: ScanPowerTier = .balanced
-    private var currentAdvertiseTier: AdvertisePowerTier = .balanced
-    private var burstSleeping = false
-    private let logger = Logger(subsystem: "com.flare.mesh", category: "BLE")
-
-    override private init() {
-        super.init()
-        centralManager = CBCentralManager(delegate: self, queue: .global(qos: .userInitiated), options: [
-            CBCentralManagerOptionRestoreIdentifierKey: "com.flare.mesh.central",
-        ])
-        peripheralManager = CBPeripheralManager(delegate: self, queue: .global(qos: .userInitiated), options: [
-            CBPeripheralManagerOptionRestoreIdentifierKey: "com.flare.mesh.peripheral",
-        ])
-    }
-
-    // MARK: - Public API
+    // The two directions are two links, even between the same two phones.
+    private static func outgoing(_ id: UUID) -> String { "out-\(id.uuidString)" }
+    private static func incoming(_ id: UUID) -> String { "in-\(id.uuidString)" }
 
     func start() {
-        if centralManager.state == .poweredOn {
-            startScanning(tier: .balanced)
-        }
-        if peripheralManager.state == .poweredOn {
-            startAdvertising(tier: .balanced)
+        running = true
+        if central == nil {
+            // iOS uses these names to start the app again in the background.
+            central = CBCentralManager(delegate: self, queue: queue, options: [
+                CBCentralManagerOptionRestoreIdentifierKey: "com.flare.mesh.central",
+            ])
+            peripheral = CBPeripheralManager(delegate: self, queue: queue, options: [
+                CBPeripheralManagerOptionRestoreIdentifierKey: "com.flare.mesh.peripheral",
+            ])
+        } else {
+            advertise()
+            scan()
         }
     }
 
     func stop() {
-        stopScanning()
-        stopAdvertising()
-        disconnectAll()
+        running = false
+        pauseScan()
+        if peripheral?.state == .poweredOn {
+            peripheral?.stopAdvertising()
+            peripheral?.removeAllServices()
+        }
+        for neighbour in neighbours.values { central?.cancelPeripheralConnection(neighbour.peripheral) }
+        dropAll()
     }
 
-    func sendToPeer(_ identifier: String, data: Data) -> Bool {
-        guard let uuid = UUID(uuidString: identifier),
-              let peripheral = connectedPeripherals[uuid],
-              let characteristic = writeCharacteristics[uuid] else {
-            return false
-        }
-
-        let mtu = getMtuForPeripheral(uuid)
-        let chunks = BleChunker.shared.chunk(data, mtu: mtu)
-        guard !chunks.isEmpty else {
-            logger.error("Chunking failed for \(data.count) bytes to \(identifier.prefix(8))")
-            return false
-        }
-
-        if chunks.count > 1 {
-            logger.debug("Chunking \(data.count) bytes into \(chunks.count) chunks for \(identifier.prefix(8)) (MTU=\(mtu))")
-        }
-
-        for chunk in chunks {
-            peripheral.writeValue(chunk, for: characteristic, type: .withResponse)
-        }
-        return true
+    private func dropAll() {
+        let links = neighbours.keys.map(Self.outgoing) + visitors.keys.map(Self.incoming)
+        neighbours.removeAll()
+        visitors.removeAll()
+        held = nil
+        links.forEach { listener?.closed($0) }
     }
 
-    func sendToAllPeers(_ data: Data) -> Int {
-        var sent = 0
+    // MARK: Search
 
-        // Send via central manager (write to connected peripherals) — reliable path
-        let writePeers = Set(connectedPeripherals.keys)
-        for uuid in writePeers {
-            guard let peripheral = connectedPeripherals[uuid],
-                  let characteristic = writeCharacteristics[uuid] else { continue }
-
-            let mtu = getMtuForPeripheral(uuid)
-            let chunks = BleChunker.shared.chunk(data, mtu: mtu)
-            guard !chunks.isEmpty else { continue }
-
-            for chunk in chunks {
-                peripheral.writeValue(chunk, for: characteristic, type: .withResponse)
-            }
-            sent += 1
+    func scan() {
+        guard running, let central, central.state == .poweredOn else { return }
+        let old = Date().addingTimeInterval(-Constants.connectTimeout)
+        for (id, neighbour) in neighbours where neighbour.write == nil && neighbour.since < old {
+            central.cancelPeripheralConnection(neighbour.peripheral)
+            neighbours[id] = nil
         }
-
-        // Send via peripheral manager (notify) — only to centrals not already reached via write
-        if let char = messageNotifyChar, !subscribedCentrals.isEmpty {
-            let notifyOnlyCentrals = subscribedCentrals.filter { central in
-                !writePeers.contains(central.identifier)
-            }
-            if !notifyOnlyCentrals.isEmpty {
-                // Use the smallest MTU among notify-only centrals for chunking
-                let mtu = notifyOnlyCentrals.map { getMtuForCentral($0.identifier) }.min() ?? Constants.minMTU
-                let chunks = BleChunker.shared.chunk(data, mtu: mtu)
-                guard !chunks.isEmpty else { return sent }
-
-                for chunk in chunks {
-                    let success = peripheralManager.updateValue(chunk, for: char, onSubscribedCentrals: notifyOnlyCentrals)
-                    if !success {
-                        logger.warning("Notify updateValue failed for chunk")
-                    }
-                }
-                sent += notifyOnlyCentrals.count
-            }
-        }
-
-        return sent
+        central.stopScan()
+        central.scanForPeripherals(withServices: [Constants.service])
     }
 
-    /// Returns the usable MTU for writing to a peripheral.
-    private func getMtuForPeripheral(_ uuid: UUID) -> Int {
-        if let negotiated = peripheralMTUs[uuid] {
-            return negotiated
-        }
-        // CoreBluetooth: maximumWriteValueLength gives usable payload size
-        if let peripheral = connectedPeripherals[uuid] {
-            let maxWrite = peripheral.maximumWriteValueLength(for: .withResponse)
-            if maxWrite > 0 {
-                let capped = min(maxWrite, Constants.maxCharacteristicValueLength)
-                peripheralMTUs[uuid] = capped
-                return capped
-            }
-        }
-        return Constants.minMTU
+    /// The links that this phone opened, the oldest first.
+    var openedLinks: [String] {
+        neighbours.filter { $0.value.write != nil }
+            .sorted { $0.value.since < $1.value.since }
+            .map { Self.outgoing($0.key) }
     }
 
-    /// Returns the usable MTU for notifying a central.
-    private func getMtuForCentral(_ uuid: UUID) -> Int {
-        if let negotiated = centralMTUs[uuid] {
-            return negotiated
-        }
-        return Constants.minMTU
-    }
-
-    func connectedAddresses() -> Set<String> {
-        Set(connectedPeripherals.keys.map(\.uuidString))
-    }
-
-    func connectedCount() -> Int {
-        connectedPeripherals.count + subscribedCentrals.count
-    }
-
-    // MARK: - Scanning
-
-    /// Starts BLE scanning at the specified power tier.
-    /// Higher tiers scan more aggressively; lower tiers use burst mode.
-    func startScanning(tier: ScanPowerTier = .balanced) {
-        guard centralManager.state == .poweredOn else { return }
-
-        // If already scanning at same tier, skip
-        if isScanning && tier == currentScanTier && !burstSleeping { return }
-
-        // Stop current scanning if changing tier
-        if isScanning {
-            stopScanning()
-        }
-
-        currentScanTier = tier
-
-        // All tiers use the same CoreBluetooth scan call (iOS doesn't expose scan modes).
-        // Power management is achieved through burst mode duty cycling.
-        let allowDuplicates: Bool
-        switch tier {
-        case .high:
-            allowDuplicates = true   // Report every advertisement
-        case .balanced:
-            allowDuplicates = true   // Report duplicates for RSSI updates
-        case .lowPower, .ultraLow:
-            allowDuplicates = false  // Reduce callback frequency
-        }
-
-        centralManager.scanForPeripherals(
-            withServices: [Constants.serviceUUID],
-            options: [CBCentralManagerScanOptionAllowDuplicatesKey: allowDuplicates]
-        )
-        DispatchQueue.main.async {
-            self.isScanning = true
-            self.burstSleeping = false
-        }
-        logger.info("BLE scanning started at tier \(tier.rawValue)")
-
-        DispatchQueue.main.async {
-            self.pruneTimer?.invalidate()
-            self.pruneTimer = Timer.scheduledTimer(withTimeInterval: Constants.peerStaleTimeoutSeconds / 2, repeats: true) { [weak self] _ in
-                self?.pruneStale()
-            }
-        }
-
-        // Start burst mode for low-power tiers
-        startBurstMode(tier: tier)
-    }
-
-    func stopScanning() {
-        centralManager.stopScan()
-        DispatchQueue.main.async {
-            self.isScanning = false
-            self.burstSleeping = false
-            self.pruneTimer?.invalidate()
-            self.pruneTimer = nil
-            self.burstTimer?.invalidate()
-            self.burstTimer = nil
-        }
-        logger.info("BLE scanning stopped")
-    }
-
-    /// Manages burst-mode scanning for LowPower and UltraLow tiers.
-    /// Scans for a short window, then pauses to save battery.
-    private func startBurstMode(tier: ScanPowerTier) {
-        // Cancel existing burst timer
-        DispatchQueue.main.async {
-            self.burstTimer?.invalidate()
-            self.burstTimer = nil
-        }
-
-        let burstScanSeconds: TimeInterval
-        let burstSleepSeconds: TimeInterval
-
-        switch tier {
-        case .lowPower:
-            burstScanSeconds = Constants.powerLowBurstScanSeconds
-            burstSleepSeconds = Constants.powerLowBurstSleepSeconds
-        case .ultraLow:
-            burstScanSeconds = Constants.powerUltraLowBurstScanSeconds
-            burstSleepSeconds = Constants.powerUltraLowBurstSleepSeconds
-        case .high, .balanced:
-            return // No burst mode for high/balanced — continuous scanning
-        }
-
-        // Schedule the first sleep after the scan window
-        DispatchQueue.main.async { [weak self] in
-            self?.scheduleBurstCycle(
-                tier: tier,
-                scanSeconds: burstScanSeconds,
-                sleepSeconds: burstSleepSeconds,
-                startWithSleep: false
-            )
+    /// Closes second links to the same phone. They would take the place of others.
+    func closeExtra(_ links: [String]) {
+        let old = Date().addingTimeInterval(-Constants.addressLifetime)
+        ignored = ignored.filter { $0.value > old }
+        for (id, neighbour) in neighbours where links.contains(Self.outgoing(id)) {
+            ignored[id] = Date()
+            central?.cancelPeripheralConnection(neighbour.peripheral)
         }
     }
 
-    private func scheduleBurstCycle(
-        tier: ScanPowerTier,
-        scanSeconds: TimeInterval,
-        sleepSeconds: TimeInterval,
-        startWithSleep: Bool
-    ) {
-        guard currentScanTier == tier else { return }
+    func pauseScan() {
+        if central?.state == .poweredOn { central?.stopScan() }
+    }
 
-        if startWithSleep {
-            // Sleep phase: stop scanning
-            centralManager.stopScan()
-            burstSleeping = true
-            logger.debug("Burst sleep for \(sleepSeconds)s")
+    private func connect(_ device: CBPeripheral) {
+        guard neighbours[device.identifier] == nil, ignored[device.identifier] == nil,
+              neighbours.count < Constants.maxOutgoingConnections else { return }
+        neighbours[device.identifier] = Neighbour(peripheral: device, since: Date())
+        device.delegate = self
+        central?.connect(device)
+    }
 
-            burstTimer = Timer.scheduledTimer(withTimeInterval: sleepSeconds, repeats: false) { [weak self] _ in
-                self?.scheduleBurstCycle(
-                    tier: tier,
-                    scanSeconds: scanSeconds,
-                    sleepSeconds: sleepSeconds,
-                    startWithSleep: false
-                )
-            }
-        } else {
-            // Scan phase: resume scanning
-            guard centralManager.state == .poweredOn else { return }
-            let allowDuplicates = (tier == .lowPower)
-            centralManager.scanForPeripherals(
-                withServices: [Constants.serviceUUID],
-                options: [CBCentralManagerScanOptionAllowDuplicatesKey: allowDuplicates]
-            )
-            burstSleeping = false
-            logger.debug("Burst scan for \(scanSeconds)s")
-
-            burstTimer = Timer.scheduledTimer(withTimeInterval: scanSeconds, repeats: false) { [weak self] _ in
-                self?.scheduleBurstCycle(
-                    tier: tier,
-                    scanSeconds: scanSeconds,
-                    sleepSeconds: sleepSeconds,
-                    startWithSleep: true
-                )
-            }
+    /// Closes the link if the other phone does not answer in time. iOS itself
+    /// waits 30 seconds, for example after the other phone stopped Flare.
+    private func expectAnswer(_ id: UUID) {
+        let question = UUID()
+        neighbours[id]?.question = question
+        queue.asyncAfter(deadline: .now() + Constants.answerTimeout) { [weak self] in
+            guard let self, let neighbour = neighbours[id], neighbour.question == question else { return }
+            log.info("a phone does not answer")
+            central?.cancelPeripheralConnection(neighbour.peripheral)
         }
     }
 
-    private func pruneStale() {
-        let cutoff = Date().addingTimeInterval(-Constants.peerStaleTimeoutSeconds)
-        DispatchQueue.main.async {
-            self.discoveredPeers = self.discoveredPeers.filter { $0.value.lastSeen > cutoff }
+    private func advertise() {
+        guard running, let peripheral, peripheral.state == .poweredOn, !peripheral.isAdvertising else { return }
+        let write = CBMutableCharacteristic(
+            type: Constants.writeCharacteristic, properties: [.write], value: nil, permissions: [.writeable])
+        let notify = CBMutableCharacteristic(
+            type: Constants.notifyCharacteristic, properties: [.notify], value: nil, permissions: [.readable])
+        let service = CBMutableService(type: Constants.service, primary: true)
+        service.characteristics = [write, notify]
+        peripheral.removeAllServices()
+        peripheral.add(service)
+        self.notify = notify
+        peripheral.startAdvertising([CBAdvertisementDataServiceUUIDsKey: [Constants.service]])
+    }
+
+    // MARK: Sending
+
+    func room(on link: String) -> Int? {
+        for (id, neighbour) in neighbours where Self.outgoing(id) == link {
+            guard neighbour.write != nil, !neighbour.busy else { return nil }
+            // The size for a single radio write. A larger one is split by iOS
+            // into a slow transfer that many Android phones do not support.
+            return min(neighbour.peripheral.maximumWriteValueLength(for: .withoutResponse), Constants.largestValue)
         }
-        // Clean up incomplete chunk reassembly buffers
-        centralReassembler.pruneStale()
-        peripheralReassembler.pruneStale()
-    }
-
-    // MARK: - Advertising
-
-    /// Starts BLE advertising at the specified power tier.
-    /// iOS doesn't allow direct advertising interval control, but we can
-    /// start/stop advertising to achieve duty cycling in lower tiers.
-    func startAdvertising(tier: AdvertisePowerTier = .balanced) {
-        guard peripheralManager.state == .poweredOn else { return }
-
-        // If already advertising at same tier, skip
-        if isAdvertising && tier == currentAdvertiseTier { return }
-
-        // Stop if changing tier
-        if isAdvertising {
-            stopAdvertising()
+        for (id, visitor) in visitors where Self.incoming(id) == link {
+            return held == nil ? min(visitor.maximumUpdateValueLength, Constants.largestValue) : nil
         }
-
-        currentAdvertiseTier = tier
-
-        let service = CBMutableService(type: Constants.serviceUUID, primary: true)
-
-        let writeChar = CBMutableCharacteristic(
-            type: Constants.charMessageWriteUUID,
-            properties: [.write, .writeWithoutResponse],
-            value: nil,
-            permissions: [.writeable]
-        )
-
-        let notifyChar = CBMutableCharacteristic(
-            type: Constants.charMessageNotifyUUID,
-            properties: [.notify],
-            value: nil,
-            permissions: [.readable]
-        )
-
-        let infoChar = CBMutableCharacteristic(
-            type: Constants.charPeerInfoUUID,
-            properties: [.read],
-            value: localPeerInfoBytes,
-            permissions: [.readable]
-        )
-
-        service.characteristics = [writeChar, notifyChar, infoChar]
-        messageWriteChar = writeChar
-        messageNotifyChar = notifyChar
-        peerInfoChar = infoChar
-        messageService = service
-
-        peripheralManager.add(service)
-        peripheralManager.startAdvertising([
-            CBAdvertisementDataServiceUUIDsKey: [Constants.serviceUUID],
-            CBAdvertisementDataLocalNameKey: "Flare",
-        ])
-
-        DispatchQueue.main.async { self.isAdvertising = true }
-        logger.info("BLE advertising started at tier \(tier.rawValue)")
+        return nil
     }
 
-    func stopAdvertising() {
-        peripheralManager.stopAdvertising()
-        peripheralManager.removeAllServices()
-        DispatchQueue.main.async { self.isAdvertising = false }
-        logger.info("BLE advertising stopped")
-    }
-
-    // MARK: - Connection
-
-    private func connectToPeripheral(_ peripheral: CBPeripheral) {
-        guard connectedPeripherals[peripheral.identifier] == nil else { return }
-        peripheral.delegate = self
-        centralManager.connect(peripheral, options: nil)
-        discoveredPeripherals[peripheral.identifier] = peripheral
-    }
-
-    private func disconnectAll() {
-        for (_, peripheral) in connectedPeripherals {
-            centralManager.cancelPeripheralConnection(peripheral)
+    func send(_ piece: Data, on link: String) {
+        for (id, neighbour) in neighbours where Self.outgoing(id) == link {
+            guard let write = neighbour.write else { return }
+            neighbours[id]?.busy = true
+            expectAnswer(id)
+            neighbour.peripheral.writeValue(piece, for: write, type: .withResponse)
         }
-        connectedPeripherals.removeAll()
-        writeCharacteristics.removeAll()
-        subscribedCentrals.removeAll()
-        peripheralMTUs.removeAll()
-        centralMTUs.removeAll()
+        for (id, visitor) in visitors where Self.incoming(id) == link {
+            push(piece, to: visitor)
+        }
     }
 
-    // MARK: - Distance Estimation
-
-    static func estimateDistance(rssi: Int) -> Float {
-        let txPower: Float = -59.0 // Assumed TX power at 1 meter
-        let pathLossExponent: Float = 2.7
-        let ratio = (txPower - Float(rssi)) / (10.0 * pathLossExponent)
-        return powf(10.0, ratio)
+    private func push(_ piece: Data, to visitor: CBCentral) {
+        guard let notify, let peripheral else { return }
+        if !peripheral.updateValue(piece, for: notify, onSubscribedCentrals: [visitor]) {
+            held = (piece, visitor)
+        }
     }
 }
 
-// MARK: - CBCentralManagerDelegate
+// MARK: - We connect to other phones
 
-extension BLEManager: CBCentralManagerDelegate {
+extension BLEManager: CBCentralManagerDelegate, CBPeripheralDelegate {
     func centralManagerDidUpdateState(_ central: CBCentralManager) {
-        logger.info("Central state: \(central.state.rawValue)")
+        listener?.problemChanged(Self.problem(central.state))
         if central.state == .poweredOn {
-            startScanning(tier: currentScanTier)
+            for neighbour in neighbours.values where neighbour.write == nil {
+                neighbour.peripheral.delegate = self
+                central.connect(neighbour.peripheral)
+            }
+            scan()
+        } else {
+            dropAll()
+        }
+    }
+
+    private static func problem(_ state: CBManagerState) -> RadioProblem? {
+        switch state {
+        case .poweredOff: return .off
+        case .unauthorized: return .notAllowed
+        case .unsupported: return .missing
+        // The radio is ready, or it says more in a moment.
+        case .poweredOn, .resetting, .unknown: return nil
+        @unknown default: return nil
         }
     }
 
     func centralManager(_ central: CBCentralManager, willRestoreState dict: [String: Any]) {
-        if let peripherals = dict[CBCentralManagerRestoredStatePeripheralsKey] as? [CBPeripheral] {
-            for peripheral in peripherals {
-                peripheral.delegate = self
-                connectedPeripherals[peripheral.identifier] = peripheral
-            }
+        let restored = dict[CBCentralManagerRestoredStatePeripheralsKey] as? [CBPeripheral] ?? []
+        for device in restored {
+            neighbours[device.identifier] = Neighbour(peripheral: device, since: Date())
         }
     }
 
     func centralManager(
-        _ central: CBCentralManager,
-        didDiscover peripheral: CBPeripheral,
-        advertisementData: [String: Any],
-        rssi RSSI: NSNumber
+        _ central: CBCentralManager, didDiscover device: CBPeripheral,
+        advertisementData: [String: Any], rssi: NSNumber
     ) {
-        let identifier = peripheral.identifier.uuidString
-        let rssiValue = RSSI.intValue
-        let distance = Self.estimateDistance(rssi: rssiValue)
-        let name = advertisementData[CBAdvertisementDataLocalNameKey] as? String
+        listener?.found()
+        connect(device)
+    }
 
-        let peer = MeshPeer(
-            deviceId: identifier,
-            displayName: name,
-            rssi: rssiValue,
-            estimatedDistance: distance,
-            isConnected: connectedPeripherals[peripheral.identifier] != nil,
-            lastSeen: Date()
-        )
+    func centralManager(_ central: CBCentralManager, didConnect device: CBPeripheral) {
+        // One limit for all steps until the link is ready.
+        expectAnswer(device.identifier)
+        device.discoverServices([Constants.service])
+    }
 
-        DispatchQueue.main.async {
-            self.discoveredPeers[identifier] = peer
+    func centralManager(_ central: CBCentralManager, didFailToConnect device: CBPeripheral, error: Error?) {
+        forget(device)
+    }
+
+    func centralManager(
+        _ central: CBCentralManager, didDisconnectPeripheral device: CBPeripheral, error: Error?
+    ) {
+        forget(device)
+        // It may come back into range soon.
+        if running { connect(device) }
+    }
+
+    private func forget(_ device: CBPeripheral) {
+        guard let neighbour = neighbours.removeValue(forKey: device.identifier) else { return }
+        guard neighbour.write != nil else { return }
+        // This may be the link that we kept. Then we need another address again.
+        if ignored[device.identifier] == nil { ignored.removeAll() }
+        listener?.closed(Self.outgoing(device.identifier))
+    }
+
+    func peripheral(_ device: CBPeripheral, didDiscoverServices error: Error?) {
+        guard let service = device.services?.first(where: { $0.uuid == Constants.service }) else {
+            central?.cancelPeripheralConnection(device)
+            return
         }
-
-        // Auto-connect to discovered Flare peers
-        connectToPeripheral(peripheral)
+        device.discoverCharacteristics(
+            [Constants.writeCharacteristic, Constants.notifyCharacteristic], for: service)
     }
 
-    func centralManager(_ central: CBCentralManager, didConnect peripheral: CBPeripheral) {
-        let id = peripheral.identifier.uuidString
-        connectedPeripherals[peripheral.identifier] = peripheral
-
-        // Capture MTU from CoreBluetooth (negotiated automatically on iOS)
-        let maxWrite = peripheral.maximumWriteValueLength(for: .withResponse)
-        let capped = min(maxWrite, Constants.maxCharacteristicValueLength)
-        peripheralMTUs[peripheral.identifier] = capped
-        logger.info("Connected to \(id.prefix(8)) (MTU: \(capped))")
-
-        connectionEvents.send(BLEConnectionEvent(identifier: id, connected: true))
-        peripheral.discoverServices([Constants.serviceUUID])
-    }
-
-    func centralManager(_ central: CBCentralManager, didDisconnectPeripheral peripheral: CBPeripheral, error: Error?) {
-        let id = peripheral.identifier.uuidString
-        connectedPeripherals.removeValue(forKey: peripheral.identifier)
-        writeCharacteristics.removeValue(forKey: peripheral.identifier)
-        peerInfoCharacteristics.removeValue(forKey: peripheral.identifier)
-        peripheralMTUs.removeValue(forKey: peripheral.identifier)
-        logger.info("Disconnected from \(id.prefix(8))")
-
-        connectionEvents.send(BLEConnectionEvent(identifier: id, connected: false))
-
-        // Auto-reconnect
-        if discoveredPeripherals[peripheral.identifier] != nil {
-            centralManager.connect(peripheral, options: nil)
+    func peripheral(_ device: CBPeripheral, didDiscoverCharacteristicsFor service: CBService, error: Error?) {
+        guard let notify = service.characteristics?.first(where: { $0.uuid == Constants.notifyCharacteristic })
+        else {
+            central?.cancelPeripheralConnection(device)
+            return
         }
+        device.setNotifyValue(true, for: notify)
     }
 
-    func centralManager(_ central: CBCentralManager, didFailToConnect peripheral: CBPeripheral, error: Error?) {
-        logger.error("Failed to connect to \(peripheral.identifier.uuidString): \(error?.localizedDescription ?? "unknown")")
+    func peripheral(
+        _ device: CBPeripheral, didUpdateNotificationStateFor characteristic: CBCharacteristic, error: Error?
+    ) {
+        let write = characteristic.service?.characteristics?
+            .first { $0.uuid == Constants.writeCharacteristic }
+        guard error == nil, characteristic.isNotifying, let write, neighbours[device.identifier] != nil,
+              listener?.opened(Self.outgoing(device.identifier), kind: .bluetooth) == true
+        else {
+            central?.cancelPeripheralConnection(device)
+            return
+        }
+        neighbours[device.identifier]?.write = write
+        neighbours[device.identifier]?.question = nil
+        listener?.ready()
+    }
+
+    func peripheral(_ device: CBPeripheral, didModifyServices invalidatedServices: [CBService]) {
+        central?.cancelPeripheralConnection(device)
+    }
+
+    func peripheral(_ device: CBPeripheral, didUpdateValueFor characteristic: CBCharacteristic, error: Error?) {
+        guard let piece = characteristic.value, neighbours[device.identifier]?.write != nil else { return }
+        listener?.received(piece, on: Self.outgoing(device.identifier))
+    }
+
+    func peripheral(_ device: CBPeripheral, didWriteValueFor characteristic: CBCharacteristic, error: Error?) {
+        neighbours[device.identifier]?.busy = false
+        neighbours[device.identifier]?.question = nil
+        if let error {
+            log.error("write failed: \(error.localizedDescription)")
+            listener?.failed(Self.outgoing(device.identifier))
+        }
+        listener?.ready()
     }
 }
 
-// MARK: - CBPeripheralDelegate
-
-extension BLEManager: CBPeripheralDelegate {
-    func peripheral(_ peripheral: CBPeripheral, didDiscoverServices error: Error?) {
-        guard let services = peripheral.services else { return }
-        for service in services where service.uuid == Constants.serviceUUID {
-            peripheral.discoverCharacteristics([
-                Constants.charMessageWriteUUID,
-                Constants.charMessageNotifyUUID,
-                Constants.charPeerInfoUUID,
-            ], for: service)
-        }
-    }
-
-    func peripheral(_ peripheral: CBPeripheral, didDiscoverCharacteristicsFor service: CBService, error: Error?) {
-        guard let characteristics = service.characteristics else { return }
-
-        for char in characteristics {
-            switch char.uuid {
-            case Constants.charMessageWriteUUID:
-                writeCharacteristics[peripheral.identifier] = char
-
-            case Constants.charMessageNotifyUUID:
-                peripheral.setNotifyValue(true, for: char)
-
-            case Constants.charPeerInfoUUID:
-                peripheral.readValue(for: char)
-                peerInfoCharacteristics[peripheral.identifier] = char
-
-            default:
-                break
-            }
-        }
-    }
-
-    func peripheral(_ peripheral: CBPeripheral, didUpdateValueFor characteristic: CBCharacteristic, error: Error?) {
-        guard let data = characteristic.value, !data.isEmpty else { return }
-        let id = peripheral.identifier.uuidString
-
-        switch characteristic.uuid {
-        case Constants.charMessageNotifyUUID, Constants.charMessageWriteUUID:
-            logger.debug("BLE_RECV_CENTRAL: \(data.count) bytes from \(id.prefix(8))")
-            if let reassembled = centralReassembler.onDataReceived(data) {
-                logger.info("BLE_RECV_CENTRAL: complete message \(reassembled.count) bytes from \(id.prefix(8))")
-                incomingMessages.send(IncomingBLEMessage(fromIdentifier: id, data: reassembled))
-            }
-
-        case Constants.charPeerInfoUUID:
-            logger.debug("Received peer info from \(id.prefix(8))")
-
-        default:
-            break
-        }
-    }
-
-    func peripheral(_ peripheral: CBPeripheral, didWriteValueFor characteristic: CBCharacteristic, error: Error?) {
-        if let error = error {
-            logger.error("Write failed to \(peripheral.identifier.uuidString): \(error.localizedDescription)")
-        }
-    }
-}
-
-// MARK: - CBPeripheralManagerDelegate
+// MARK: - Other phones connect to us
 
 extension BLEManager: CBPeripheralManagerDelegate {
     func peripheralManagerDidUpdateState(_ peripheral: CBPeripheralManager) {
-        logger.info("Peripheral state: \(peripheral.state.rawValue)")
-        if peripheral.state == .poweredOn {
-            startAdvertising(tier: currentAdvertiseTier)
-        }
+        if peripheral.state == .poweredOn { advertise() }
     }
 
     func peripheralManager(_ peripheral: CBPeripheralManager, willRestoreState dict: [String: Any]) {
-        // CoreBluetooth state restoration
+        // The service is made again when Bluetooth is on. Phones connect again.
+        peripheral.stopAdvertising()
+    }
+
+    func peripheralManagerDidStartAdvertising(_ peripheral: CBPeripheralManager, error: Error?) {
+        if let error { log.error("cannot advertise: \(error.localizedDescription)") }
+    }
+
+    func peripheralManager(
+        _ peripheral: CBPeripheralManager, central visitor: CBCentral,
+        didSubscribeTo characteristic: CBCharacteristic
+    ) {
+        guard listener?.opened(Self.incoming(visitor.identifier), kind: .bluetooth) == true else { return }
+        visitors[visitor.identifier] = visitor
+        listener?.ready()
+    }
+
+    func peripheralManager(
+        _ peripheral: CBPeripheralManager, central visitor: CBCentral,
+        didUnsubscribeFrom characteristic: CBCharacteristic
+    ) {
+        guard visitors.removeValue(forKey: visitor.identifier) != nil else { return }
+        if held?.visitor.identifier == visitor.identifier { held = nil }
+        listener?.closed(Self.incoming(visitor.identifier))
+        listener?.ready()
     }
 
     func peripheralManager(_ peripheral: CBPeripheralManager, didReceiveWrite requests: [CBATTRequest]) {
-        for request in requests {
-            if request.characteristic.uuid == Constants.charMessageWriteUUID,
-               let data = request.value {
-                let id = request.central.identifier.uuidString
-                logger.debug("BLE_RECV_PERIPHERAL: write \(data.count) bytes from \(id.prefix(8))")
-                if let reassembled = peripheralReassembler.onDataReceived(data) {
-                    logger.info("BLE_RECV_PERIPHERAL: complete message \(reassembled.count) bytes from \(id.prefix(8))")
-                    incomingMessages.send(IncomingBLEMessage(fromIdentifier: id, data: reassembled))
-                }
+        for request in requests where visitors[request.central.identifier] != nil {
+            if let piece = request.value {
+                listener?.received(piece, on: Self.incoming(request.central.identifier))
             }
-            peripheral.respond(to: request, withResult: .success)
         }
+        // iOS wants one answer for the whole group.
+        if let first = requests.first { peripheral.respond(to: first, withResult: .success) }
     }
 
-    func peripheralManager(_ peripheral: CBPeripheralManager, didReceiveRead request: CBATTRequest) {
-        if request.characteristic.uuid == Constants.charPeerInfoUUID {
-            request.value = localPeerInfoBytes
-            peripheral.respond(to: request, withResult: .success)
-        } else {
-            peripheral.respond(to: request, withResult: .attributeNotFound)
+    func peripheralManagerIsReady(toUpdateSubscribers peripheral: CBPeripheralManager) {
+        if let (piece, visitor) = held {
+            held = nil
+            push(piece, to: visitor)
         }
-    }
-
-    func peripheralManager(_ peripheral: CBPeripheralManager, central: CBCentral, didSubscribeTo characteristic: CBCharacteristic) {
-        let id = central.identifier.uuidString
-        subscribedCentrals.append(central)
-
-        // CBCentral.maximumUpdateValueLength gives the usable characteristic value size
-        let maxUpdate = central.maximumUpdateValueLength
-        let capped = min(maxUpdate, Constants.maxCharacteristicValueLength)
-        centralMTUs[central.identifier] = capped
-        logger.info("Central subscribed: \(id.prefix(8)) (MTU: \(capped))")
-
-        connectionEvents.send(BLEConnectionEvent(identifier: id, connected: true))
-    }
-
-    func peripheralManager(_ peripheral: CBPeripheralManager, central: CBCentral, didUnsubscribeFrom characteristic: CBCharacteristic) {
-        let id = central.identifier.uuidString
-        subscribedCentrals.removeAll { $0.identifier == central.identifier }
-        centralMTUs.removeValue(forKey: central.identifier)
-        logger.info("Central unsubscribed: \(id.prefix(8))")
-        connectionEvents.send(BLEConnectionEvent(identifier: id, connected: false))
+        listener?.ready()
     }
 }

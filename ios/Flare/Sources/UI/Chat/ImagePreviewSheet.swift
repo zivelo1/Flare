@@ -1,43 +1,33 @@
 import SwiftUI
 
-/// Preview sheet for a captured image before sending.
 struct ImagePreviewSheet: View {
-    let image: UIImage
-    let onSend: () -> Void
-    let onCancel: () -> Void
+    let photo: UIImage
+    let send: (Data) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var small: Data?
+    @State private var failed = false
 
     var body: some View {
         VStack(spacing: 16) {
-            HStack {
-                Button(action: onCancel) {
-                    Text("Cancel")
-                        .foregroundStyle(Color(.label))
-                }
-
-                Spacer()
-
-                Text("Preview")
-                    .font(.headline)
-
-                Spacer()
-
-                Button(action: onSend) {
-                    Text("Send")
-                        .fontWeight(.semibold)
-                        .foregroundStyle(Constants.flareOrange)
-                }
+            Image(uiImage: small.flatMap(UIImage.init(data:)) ?? photo)
+                .resizable().scaledToFit()
+                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .frame(maxHeight: .infinity)
+            Text(failed ? "This photo cannot be made small enough." : "Flare makes photos small and removes the place where you took them.")
+                .font(.footnote).foregroundStyle(.secondary).multilineTextAlignment(.center)
+            Button("Send photo") {
+                if let small { send(small) }
+                dismiss()
             }
-            .padding(.horizontal)
-            .padding(.top, 16)
-
-            Image(uiImage: image)
-                .resizable()
-                .scaledToFit()
-                .clipShape(RoundedRectangle(cornerRadius: 16))
-                .padding(.horizontal)
-
-            Spacer()
+            .buttonStyle(MainButtonStyle()).disabled(small == nil)
+            Button("Cancel") { dismiss() }.buttonStyle(QuietButtonStyle())
         }
-        .background(Color(.systemBackground))
+        .padding(20)
+        .background(Color.page.ignoresSafeArea())
+        .task {
+            let photo = photo
+            small = await Task.detached { Media.compress(photo, limit: Int(maxMediaBytes())) }.value
+            failed = small == nil
+        }
     }
 }

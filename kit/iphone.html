@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<!-- No script and no internet: this page must work from a USB stick on any phone. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install Flare on an iPhone</title>
+<style>
+:root { --page:#EEF1F7; --card:#fff; --ink:#10172B; --soft:#4A5470; --flare:#BF3F0E; --line:#D5DCE8; }
+@media (prefers-color-scheme: dark) { :root { --page:#0C1222; --card:#182138; --ink:#EEF1F7; --soft:#AAB4CC; --flare:#FF8F66; --line:#2B3653; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--page); color:var(--ink); font:17px/1.5 system-ui, sans-serif; }
+header { background:linear-gradient(#10172B, #34305E 98px, #0A0F1E 98px); color:#fff; text-align:center; padding:28px 16px 20px; }
+header svg { width:96px; height:96px; }
+nav { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:14px; }
+nav a { color:#10172B; background:#FF6B35; border-radius:14px; padding:9px 15px; text-decoration:none; font-weight:600; }
+main { max-width:760px; margin:0 auto; padding:16px; }
+section { padding-top:20px; }
+h1 { font-size:1.9rem; line-height:1.2; margin:0 0 4px; }
+h2 { font-size:1.2rem; margin:28px 0 10px; }
+p { margin:0 0 10px; color:var(--soft); }
+ol { list-style:none; margin:0; padding:0; counter-reset:step; }
+li { counter-increment:step; display:flex; gap:14px; align-items:center; background:var(--card); border-radius:20px; padding:14px; margin-bottom:8px; }
+li svg { flex:none; width:84px; height:84px; }
+li div::before { content:counter(step) ". "; font-weight:700; color:var(--flare); }
+.note { background:var(--card); border-radius:20px; padding:14px 18px; border-inline-start:5px solid #FF6B35; color:var(--ink); }
+code { word-break:break-all; font-size:.88em; }
+hr { border:0; border-top:1px solid var(--line); margin:36px 0 0; }
+</style>
+</head>
+<body>
+<header>
+  <svg viewBox="24 16 60 72" aria-hidden="true"><defs><radialGradient id="glow"><stop offset="0" stop-color="#FF6B35" stop-opacity=".9"/><stop offset="1" stop-color="#FF6B35" stop-opacity="0"/></radialGradient></defs><circle cx="54" cy="46" r="30" fill="url(#glow)"/><circle cx="54" cy="46" r="6.5" fill="#fff"/><path d="M42 72h24M45 78h18M48 84h12" stroke="#FF6B35" stroke-width="2.4" stroke-linecap="round"/></svg>
+  <nav><a href="#en" lang="en">English</a><a href="#he" lang="he">עברית</a><a href="#fa" lang="fa">فارسی</a><a href="#ar" lang="ar">العربية</a><a href="#es" lang="es">Español</a><a href="#ru" lang="ru">Русский</a><a href="#zh" lang="zh-CN">中文</a><a href="#ko" lang="ko">한국어</a></nav>
+</header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="cable" viewBox="0 0 100 100"><rect x="4" y="34" width="36" height="26" rx="3" fill="#10172B"/><rect x="7" y="37" width="30" height="20" fill="#C9D1E1"/><path d="M0 62h44v3q0 3-3 3H3q-3 0-3-3z" fill="#8892AC"/><rect x="54" y="6" width="40" height="78" rx="9" fill="#10172B"/><rect x="57" y="10" width="34" height="70" rx="6" fill="#EEF1F7"/><path d="M74 84v4q0 6-6 6H50q-6 0-6-6V70" stroke="#FF6B35" stroke-width="4" fill="none"/></symbol>
+  <symbol id="account" viewBox="0 0 100 100"><circle cx="50" cy="34" r="16" fill="#FF6B35"/><path d="M20 84q0-28 30-28t30 28z" fill="#FF6B35"/></symbol>
+  <symbol id="drag" viewBox="0 0 100 100"><rect x="8" y="14" width="84" height="66" rx="8" fill="#10172B"/><rect x="13" y="24" width="74" height="50" rx="3" fill="#EEF1F7"/><path d="M38 32h16l8 8v26H38z" fill="#FF6B35"/><path d="M70 44v18m-7-7 7 7 7-7" stroke="#10172B" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="switch" viewBox="0 0 100 100"><rect x="30" y="6" width="40" height="78" rx="9" fill="#10172B"/><rect x="33" y="10" width="34" height="70" rx="6" fill="#EEF1F7"/><rect x="37" y="36" width="26" height="14" rx="7" fill="#0E7C6B"/><circle cx="56" cy="43" r="5" fill="#fff"/></symbol>
+  <symbol id="open" viewBox="0 0 100 100"><rect x="30" y="6" width="40" height="78" rx="9" fill="#10172B"/><rect x="33" y="10" width="34" height="45" rx="6" fill="#34305E"/><rect x="33" y="55" width="34" height="25" rx="6" fill="#0A0F1E"/><circle cx="50" cy="36" r="12" fill="#FF6B35" opacity=".45"/><circle cx="50" cy="36" r="5" fill="#fff"/><path d="M43 62h14M46 68h8" stroke="#FF6B35" stroke-width="2.5" stroke-linecap="round"/></symbol>
+  <symbol id="week" viewBox="0 0 100 100"><rect x="14" y="20" width="72" height="64" rx="8" fill="#10172B"/><rect x="19" y="36" width="62" height="43" rx="3" fill="#EEF1F7"/><path d="M32 12v14M68 12v14" stroke="#8892AC" stroke-width="6" stroke-linecap="round"/><path d="M41 46h18l-11 26" stroke="#FF6B35" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+<main>
+<section id="en" lang="en">
+  <h1>Install Flare on an iPhone</h1>
+  <p>iOS 16 or newer.</p>
+  <p class="note"><b>Read this first.</b> Apple does not let an iPhone install an app from a USB stick or from AirDrop. You need a computer, a cable, an Apple account and internet. With a free Apple account, the app stops after 7 days. Then you must connect the iPhone to the computer again, and the computer needs internet again. If the internet is off for longer, Flare stops on this iPhone. If you need a phone that works for weeks without a computer or internet, use an Android phone.</p>
+  <h2>With a Windows computer or a Mac</h2>
+  <ol>
+    <li><svg aria-hidden="true"><use href="#account"/></svg><div>Install a program that can sign iPhone apps on the computer, for example <span dir="ltr">Sideloadly (sideloadly.io)</span> or <span dir="ltr">AltStore (altstore.io)</span>. The Flare project does not make these programs and has not checked them. They ask for your Apple account. Make a new Apple account only for this, and do not use your main one.</div></li>
+    <li><svg aria-hidden="true"><use href="#cable"/></svg><div>Connect the iPhone with a cable. On the iPhone, tap “Trust”.</div></li>
+    <li><svg aria-hidden="true"><use href="#drag"/></svg><div>Open <b dir="ltr">Flare-@VERSION@.ipa</b> in that program, enter the new Apple account, and start.</div></li>
+    <li><svg aria-hidden="true"><use href="#switch"/></svg><div>On the iPhone, open Settings, then General, then “VPN &amp; Device Management”. Tap the account, then “Trust”. If the iPhone asks for Developer Mode: open Settings, then “Privacy &amp; Security”, switch “Developer Mode” on, and restart.</div></li>
+    <li><svg aria-hidden="true"><use href="#open"/></svg><div>Open Flare. Allow Bluetooth and the local network.</div></li>
+    <li><svg aria-hidden="true"><use href="#week"/></svg><div>Before 7 days pass, connect the iPhone and do step 3 again. Do not delete Flare first: your messages stay on the iPhone.</div></li>
+  </ol>
+  <p class="note">No independent expert has checked the security of Flare yet. Do not trust it with your life.</p>
+  <hr>
+</section>
+<section id="he" lang="he" dir="rtl">
+  <h1>התקנת Flare באייפון</h1>
+  <p>iOS 16 ומעלה.</p>
+  <p class="note"><b>קראו את זה קודם.</b> Apple לא מאפשרת לאייפון להתקין אפליקציה מדיסק און קי או מ-AirDrop. צריך מחשב, כבל, חשבון Apple ואינטרנט. עם חשבון Apple חינמי האפליקציה מפסיקה לעבוד אחרי 7 ימים, ואז צריך לחבר שוב את האייפון למחשב, ושוב צריך אינטרנט במחשב. אם האינטרנט מנותק ליותר זמן, Flare תפסיק לעבוד באייפון הזה. אם צריך טלפון שיעבוד שבועות בלי מחשב ובלי אינטרנט, עדיף טלפון אנדרואיד.</p>
+  <h2>עם מחשב Windows או Mac</h2>
+  <ol>
+    <li><svg aria-hidden="true"><use href="#account"/></svg><div>מתקינים במחשב תוכנה שיודעת לחתום על אפליקציות לאייפון, למשל <span dir="ltr">Sideloadly (sideloadly.io)</span> או <span dir="ltr">AltStore (altstore.io)</span>. פרויקט Flare לא יצר את התוכנות האלה ולא בדק אותן. הן מבקשות את חשבון ה-Apple שלכם. פתחו חשבון Apple חדש רק בשביל זה, ואל תשתמשו בחשבון הראשי.</div></li>
+    <li><svg aria-hidden="true"><use href="#cable"/></svg><div>מחברים את האייפון בכבל. באייפון מאשרים שאתם סומכים על המחשב (Trust).</div></li>
+    <li><svg aria-hidden="true"><use href="#drag"/></svg><div>פותחים את <b dir="ltr">Flare-@VERSION@.ipa</b> בתוכנה, מזינים את חשבון ה-Apple החדש ומתחילים.</div></li>
+    <li><svg aria-hidden="true"><use href="#switch"/></svg><div>באייפון פותחים ״הגדרות״, ״כללי״, ואז את המסך של VPN וניהול המכשיר <span dir="ltr">(VPN &amp; Device Management)</span>. מקישים על החשבון ומאשרים אותו (Trust). אם האייפון מבקש מצב מפתח <span dir="ltr">(Developer Mode)</span>: ״הגדרות״, ״פרטיות ואבטחה״, מפעילים אותו ומאתחלים.</div></li>
+    <li><svg aria-hidden="true"><use href="#open"/></svg><div>פותחים את Flare ומאשרים בלוטות׳ ורשת מקומית.</div></li>
+    <li><svg aria-hidden="true"><use href="#week"/></svg><div>לפני שעוברים 7 ימים, מחברים את האייפון וחוזרים על שלב 3. לא מוחקים קודם את Flare: ההודעות נשארות באייפון.</div></li>
+  </ol>
+  <p class="note">אף מומחה עצמאי עוד לא בדק את האבטחה של Flare. אל תפקידו בידיה את חייכם.</p>
+  <hr>
+</section>
+<section id="fa" lang="fa" dir="rtl">
+  <h1>نصب Flare روی آیفون</h1>
+  <p>iOS 16 یا جدیدتر.</p>
+  <p class="note"><b>اول این را بخوانید.</b> اپل اجازه نمی‌دهد آیفون برنامه‌ای را از فلش USB یا AirDrop نصب کند. به کامپیوتر، کابل، حساب اپل و اینترنت نیاز دارید. با حساب رایگان اپل، برنامه بعد از ۷ روز از کار می‌افتد. آن وقت باید آیفون را دوباره به کامپیوتر وصل کنید و کامپیوتر باز هم اینترنت لازم دارد. اگر اینترنت مدت بیشتری قطع باشد، Flare روی این آیفون از کار می‌افتد. اگر گوشی‌ای می‌خواهید که هفته‌ها بدون کامپیوتر و اینترنت کار کند، از گوشی اندروید استفاده کنید.</p>
+  <h2>با کامپیوتر ویندوز یا مک</h2>
+  <ol>
+    <li><svg aria-hidden="true"><use href="#account"/></svg><div>روی کامپیوتر برنامه‌ای نصب کنید که بتواند برنامه‌های آیفون را امضا کند، مثلاً <span dir="ltr">Sideloadly (sideloadly.io)</span> یا <span dir="ltr">AltStore (altstore.io)</span>. پروژهٔ Flare این برنامه‌ها را نساخته و بررسی نکرده است. آن‌ها حساب اپل شما را می‌خواهند. فقط برای این کار یک حساب اپل تازه بسازید و از حساب اصلی خود استفاده نکنید.</div></li>
+    <li><svg aria-hidden="true"><use href="#cable"/></svg><div>آیفون را با کابل وصل کنید. روی آیفون «Trust» را بزنید.</div></li>
+    <li><svg aria-hidden="true"><use href="#drag"/></svg><div><b dir="ltr">Flare-@VERSION@.ipa</b> را در آن برنامه باز کنید، حساب اپل تازه را وارد کنید و شروع کنید.</div></li>
+    <li><svg aria-hidden="true"><use href="#switch"/></svg><div>روی آیفون به <span dir="ltr">Settings › General › VPN &amp; Device Management</span> بروید. روی حساب و بعد «Trust» بزنید. اگر آیفون Developer Mode خواست: به <span dir="ltr">Settings › Privacy &amp; Security</span> بروید، آن را روشن کنید و گوشی را دوباره راه‌اندازی کنید.</div></li>
+    <li><svg aria-hidden="true"><use href="#open"/></svg><div>Flare را باز کنید. بلوتوث و شبکهٔ محلی را مجاز کنید.</div></li>
+    <li><svg aria-hidden="true"><use href="#week"/></svg><div>پیش از گذشتن ۷ روز، آیفون را وصل کنید و مرحلهٔ ۳ را تکرار کنید. اول Flare را حذف نکنید: پیام‌های شما روی آیفون می‌مانند.</div></li>
+  </ol>
+  <p class="note">هنوز هیچ متخصص مستقلی امنیت Flare را بررسی نکرده است. جان خود را به آن نسپارید.</p>
+  <hr>
+</section>
+<section id="ar" lang="ar" dir="rtl">
+  <h1>تثبيت Flare على آيفون</h1>
+  <p>iOS 16 أو أحدث.</p>
+  <p class="note"><b>اقرأ هذا أولًا.</b> لا تسمح Apple للآيفون بتثبيت تطبيق من ذاكرة USB أو من AirDrop. تحتاج إلى حاسوب وكابل وحساب Apple وإنترنت. مع حساب Apple مجاني يتوقف التطبيق بعد 7 أيام، ثم عليك توصيل الآيفون بالحاسوب من جديد، ويحتاج الحاسوب إلى الإنترنت مرة أخرى. إذا انقطع الإنترنت مدة أطول، يتوقف Flare على هذا الآيفون. إذا كنت تحتاج إلى هاتف يعمل أسابيع بلا حاسوب ولا إنترنت، فاستخدم هاتف أندرويد.</p>
+  <h2>مع حاسوب ويندوز أو ماك</h2>
+  <ol>
+    <li><svg aria-hidden="true"><use href="#account"/></svg><div>ثبّت على الحاسوب برنامجًا يستطيع توقيع تطبيقات الآيفون، مثل <span dir="ltr">Sideloadly (sideloadly.io)</span> أو <span dir="ltr">AltStore (altstore.io)</span>. مشروع Flare لم يصنع هذه البرامج ولم يفحصها. وهي تطلب حساب Apple الخاص بك. أنشئ حساب Apple جديدًا لهذا الغرض فقط، ولا تستخدم حسابك الرئيسي.</div></li>
+    <li><svg aria-hidden="true"><use href="#cable"/></svg><div>وصّل الآيفون بالكابل. على الآيفون، وافق على الثقة بالحاسوب (Trust).</div></li>
+    <li><svg aria-hidden="true"><use href="#drag"/></svg><div>افتح <b dir="ltr">Flare-@VERSION@.ipa</b> في ذلك البرنامج، وأدخل حساب Apple الجديد، وابدأ.</div></li>
+    <li><svg aria-hidden="true"><use href="#switch"/></svg><div>على الآيفون، افتح «الإعدادات» ثم «عام» ثم شاشة VPN وإدارة الجهاز <span dir="ltr">(VPN &amp; Device Management)</span>. اضغط على الحساب ثم وافق على الثقة به (Trust). إذا طلب الآيفون وضع المطور <span dir="ltr">(Developer Mode)</span>: افتح «الإعدادات» ثم «الخصوصية والأمن»، وشغّله، ثم أعد التشغيل.</div></li>
+    <li><svg aria-hidden="true"><use href="#open"/></svg><div>افتح Flare واسمح بالبلوتوث والشبكة المحلية.</div></li>
+    <li><svg aria-hidden="true"><use href="#week"/></svg><div>قبل مرور 7 أيام، وصّل الآيفون وكرّر الخطوة 3. لا تحذف Flare أولًا: تبقى رسائلك على الآيفون.</div></li>
+  </ol>
+  <p class="note">لم يفحص أي خبير مستقل أمان Flare بعد. لا تأتمنه على حياتك.</p>
+  <hr>
+</section>
+<section id="es" lang="es">
+  <h1>Instalar Flare en un iPhone</h1>
+  <p>iOS 16 o posterior.</p>
+  <p class="note"><b>Lee esto primero.</b> Apple no permite que un iPhone instale una app desde una memoria USB ni desde AirDrop. Necesitas un ordenador, un cable, una cuenta de Apple e internet. Con una cuenta de Apple gratuita, la app deja de funcionar a los 7 días. Entonces hay que conectar otra vez el iPhone al ordenador, y el ordenador necesita internet de nuevo. Si internet falta más tiempo, Flare deja de funcionar en este iPhone. Si necesitas un teléfono que funcione semanas sin ordenador ni internet, usa un teléfono Android.</p>
+  <h2>Con un ordenador Windows o un Mac</h2>
+  <ol>
+    <li><svg aria-hidden="true"><use href="#account"/></svg><div>Instala en el ordenador un programa que pueda firmar apps de iPhone, por ejemplo <span dir="ltr">Sideloadly (sideloadly.io)</span> o <span dir="ltr">AltStore (altstore.io)</span>. El proyecto Flare no hace estos programas y no los ha revisado. Piden tu cuenta de Apple. Crea una cuenta de Apple nueva solo para esto y no uses la principal.</div></li>
+    <li><svg aria-hidden="true"><use href="#cable"/></svg><div>Conecta el iPhone con un cable. En el iPhone, toca «Confiar».</div></li>
+    <li><svg aria-hidden="true"><use href="#drag"/></svg><div>Abre <b dir="ltr">Flare-@VERSION@.ipa</b> en ese programa, introduce la nueva cuenta de Apple y empieza.</div></li>
+    <li><svg aria-hidden="true"><use href="#switch"/></svg><div>En el iPhone, abre Ajustes, luego General y luego «VPN y gestión de dispositivos» (VPN &amp; Device Management). Toca la cuenta y confía en ella. Si el iPhone pide el modo de desarrollador (Developer Mode): abre Ajustes, luego «Privacidad y seguridad», actívalo y reinicia.</div></li>
+    <li><svg aria-hidden="true"><use href="#open"/></svg><div>Abre Flare. Permite el Bluetooth y la red local.</div></li>
+    <li><svg aria-hidden="true"><use href="#week"/></svg><div>Antes de que pasen 7 días, conecta el iPhone y repite el paso 3. No borres Flare antes: tus mensajes se quedan en el iPhone.</div></li>
+  </ol>
+  <p class="note">Ningún experto independiente ha revisado todavía la seguridad de Flare. No le confíes tu vida.</p>
+  <hr>
+</section>
+<section id="ru" lang="ru">
+  <h1>Установка Flare на iPhone</h1>
+  <p>iOS 16 или новее.</p>
+  <p class="note"><b>Сначала прочитайте это.</b> Apple не разрешает iPhone устанавливать приложения с USB-флешки или через AirDrop. Нужны компьютер, кабель, учётная запись Apple и интернет. С бесплатной учётной записью Apple приложение перестаёт работать через 7 дней. Тогда iPhone нужно снова подключить к компьютеру, и компьютеру снова нужен интернет. Если интернета нет дольше, Flare на этом iPhone перестанет работать. Если нужен телефон, который неделями работает без компьютера и интернета, возьмите телефон на Android.</p>
+  <h2>С компьютером Windows или Mac</h2>
+  <ol>
+    <li><svg aria-hidden="true"><use href="#account"/></svg><div>Установите на компьютер программу, которая умеет подписывать приложения для iPhone, например <span dir="ltr">Sideloadly (sideloadly.io)</span> или <span dir="ltr">AltStore (altstore.io)</span>. Проект Flare не создаёт эти программы и не проверял их. Они просят вашу учётную запись Apple. Создайте новую учётную запись Apple только для этого и не используйте основную.</div></li>
+    <li><svg aria-hidden="true"><use href="#cable"/></svg><div>Подключите iPhone кабелем. На iPhone нажмите «Доверять».</div></li>
+    <li><svg aria-hidden="true"><use href="#drag"/></svg><div>Откройте <b dir="ltr">Flare-@VERSION@.ipa</b> в этой программе, введите новую учётную запись Apple и начните.</div></li>
+    <li><svg aria-hidden="true"><use href="#switch"/></svg><div>На iPhone откройте «Настройки», затем «Основные», затем «VPN и управление устройством» (VPN &amp; Device Management). Нажмите на учётную запись и подтвердите доверие. Если iPhone просит режим разработчика (Developer Mode): откройте «Настройки», затем «Конфиденциальность и безопасность», включите его и перезагрузите iPhone.</div></li>
+    <li><svg aria-hidden="true"><use href="#open"/></svg><div>Откройте Flare. Разрешите Bluetooth и локальную сеть.</div></li>
+    <li><svg aria-hidden="true"><use href="#week"/></svg><div>Пока не прошло 7 дней, подключите iPhone и повторите шаг 3. Не удаляйте перед этим Flare: сообщения останутся на iPhone.</div></li>
+  </ol>
+  <p class="note">Ни один независимый эксперт ещё не проверял безопасность Flare. Не доверяйте ему свою жизнь.</p>
+  <hr>
+</section>
+<section id="zh" lang="zh-CN">
+  <h1>在 iPhone 上安装 Flare</h1>
+  <p>需要 iOS 16 或更新版本。</p>
+  <p class="note"><b>请先阅读。</b>Apple 不允许 iPhone 从 U 盘或通过“隔空投送”（AirDrop）安装应用。你需要电脑、数据线、Apple 账户和互联网。使用免费的 Apple 账户时，应用会在 7 天后停止工作，需要再次把 iPhone 连接到电脑，而且电脑需要再次联网。如果断网时间更长，这部 iPhone 上的 Flare 会停止工作。如果你需要一部在没有电脑和互联网的情况下能用几周的手机，请使用 Android 手机。</p>
+  <h2>使用 Windows 电脑或 Mac</h2>
+  <ol>
+    <li><svg aria-hidden="true"><use href="#account"/></svg><div>在电脑上安装一个可以为 iPhone 应用签名的程序，例如 <span dir="ltr">Sideloadly (sideloadly.io)</span> 或 <span dir="ltr">AltStore (altstore.io)</span>。这些程序不是 Flare 项目制作的，我们也没有检查过。它们会要求你的 Apple 账户。请专门为此新建一个 Apple 账户，不要使用你的主账户。</div></li>
+    <li><svg aria-hidden="true"><use href="#cable"/></svg><div>用数据线连接 iPhone。在 iPhone 上点按“信任”。</div></li>
+    <li><svg aria-hidden="true"><use href="#drag"/></svg><div>在该程序中打开 <b dir="ltr">Flare-@VERSION@.ipa</b>，输入新的 Apple 账户，然后开始。</div></li>
+    <li><svg aria-hidden="true"><use href="#switch"/></svg><div>在 iPhone 上打开“设置”，再打开“通用”，再打开“VPN 与设备管理”（VPN &amp; Device Management）。点按该账户，然后点按“信任”。如果 iPhone 要求开发者模式（Developer Mode）：打开“设置”，再打开“隐私与安全性”，开启它并重新启动。</div></li>
+    <li><svg aria-hidden="true"><use href="#open"/></svg><div>打开 Flare，并允许使用蓝牙和本地网络。</div></li>
+    <li><svg aria-hidden="true"><use href="#week"/></svg><div>在 7 天之内，连接 iPhone 并重复第 3 步。不要先删除 Flare：你的消息会保留在 iPhone 上。</div></li>
+  </ol>
+  <p class="note">还没有独立专家检查过 Flare 的安全性。不要把性命托付给它。</p>
+  <hr>
+</section>
+<section id="ko" lang="ko">
+  <h1>iPhone에 Flare 설치</h1>
+  <p>iOS 16 이상.</p>
+  <p class="note"><b>먼저 읽어 주세요.</b> Apple은 iPhone이 USB 메모리나 AirDrop에서 앱을 설치하는 것을 허용하지 않습니다. 컴퓨터, 케이블, Apple 계정, 인터넷이 필요합니다. 무료 Apple 계정을 쓰면 앱이 7일 뒤에 멈춥니다. 그러면 iPhone을 컴퓨터에 다시 연결해야 하고, 컴퓨터에 인터넷이 다시 필요합니다. 인터넷이 더 오래 끊기면 이 iPhone에서 Flare가 멈춥니다. 컴퓨터와 인터넷 없이 몇 주 동안 쓸 휴대폰이 필요하면 Android 휴대폰을 사용하세요.</p>
+  <h2>Windows 컴퓨터나 Mac으로</h2>
+  <ol>
+    <li><svg aria-hidden="true"><use href="#account"/></svg><div>컴퓨터에 iPhone 앱에 서명할 수 있는 프로그램을 설치하세요. 예: <span dir="ltr">Sideloadly (sideloadly.io)</span>, <span dir="ltr">AltStore (altstore.io)</span>. 이 프로그램들은 Flare 프로젝트가 만들지 않았고 점검하지도 않았습니다. 프로그램이 Apple 계정을 요구합니다. 이 용도로만 새 Apple 계정을 만들고, 주로 쓰는 계정은 사용하지 마세요.</div></li>
+    <li><svg aria-hidden="true"><use href="#cable"/></svg><div>iPhone을 케이블로 연결하세요. iPhone에서 ‘신뢰’를 누르세요.</div></li>
+    <li><svg aria-hidden="true"><use href="#drag"/></svg><div>그 프로그램에서 <b dir="ltr">Flare-@VERSION@.ipa</b> 파일을 열고, 새 Apple 계정을 입력한 다음 시작하세요.</div></li>
+    <li><svg aria-hidden="true"><use href="#switch"/></svg><div>iPhone에서 ‘설정’, ‘일반’, ‘VPN 및 기기 관리’(VPN &amp; Device Management)를 차례로 여세요. 계정을 누르고 ‘신뢰’를 누르세요. iPhone이 개발자 모드(Developer Mode)를 요구하면 ‘설정’, ‘개인정보 보호 및 보안’에서 켜고 다시 시작하세요.</div></li>
+    <li><svg aria-hidden="true"><use href="#open"/></svg><div>Flare를 열고 블루투스와 로컬 네트워크를 허용하세요.</div></li>
+    <li><svg aria-hidden="true"><use href="#week"/></svg><div>7일이 지나기 전에 iPhone을 연결하고 3단계를 다시 하세요. 먼저 Flare를 삭제하지 마세요. 메시지는 iPhone에 남아 있습니다.</div></li>
+  </ol>
+  <p class="note">아직 독립 전문가가 Flare의 보안을 점검하지 않았습니다. 생명을 맡기지 마세요.</p>
+  <hr>
+</section>
+<section id="helpers" lang="en">
+  <h2>For helpers: with a Mac and Xcode</h2>
+  <p>Xcode is Apple’s own program, so nobody else gets your Apple account. Get the source code from github.com/zivelo1/Flare, and follow “iPhone” in docs/DEVELOPMENT_SETUP.md. The limit of 7 days is the same.</p>
+  <h2>For organisers</h2>
+  <p>A paid Apple developer account (99 US dollars a year) removes the limit of 7 days. For a time without internet, this is the only way for iPhones: sign before the internet goes off. It can sign Flare for up to 100 iPhones that you register, for one year. Apple then knows who you are, and Apple can stop the app.</p>
+  <h2>For helpers: is this the real file?</h2>
+  <p>Flare @VERSION@. SHA-256 of the app file:<br><code>@SHA256@</code></p>
+  <p>Compare the number with github.com/zivelo1/Flare, or with a kit from another person you trust. The number in this page proves nothing alone: somebody who changes the app can change the page too. A copy that a friend sends from the app itself (“Give Flare to a friend”) has another number.</p>
+  <p>Flare is free software under the GPL, version 3 (see LICENSE.txt). It contains libsignal, under the AGPL, version 3. Source code: github.com/zivelo1/Flare</p>
+</section>
+</main>
+</body>
+</html>

@@ -1,18 +1,9 @@
-## Summary
+## What changes, and why
 
-Brief description of what this PR does.
+## How I tested it
 
-## Changes
-
--
-
-## Testing
-
-- [ ] `cargo test` passes (193+ tests)
-- [ ] `./gradlew assembleDebug` builds successfully
-- [ ] Tested on physical device (if UI change)
-- [ ] New strings added to all translation files (if applicable)
-
-## Related Issues
-
-Closes #
+- [ ] `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings` and `cargo test` pass
+- [ ] The app builds without warnings, and I tried it on real phones if it changes Bluetooth
+- [ ] New texts are in all languages
+- [ ] The documents are still true
+- [ ] No secrets, names or personal data in the code, pictures or logs

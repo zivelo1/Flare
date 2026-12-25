@@ -30,6 +30,8 @@ import java.nio.CharBuffer
 import java.nio.charset.CodingErrorAction
 import java.util.concurrent.atomic.AtomicLong
 import java.util.concurrent.ConcurrentHashMap
+import android.os.Build
+import androidx.annotation.RequiresApi
 import java.util.concurrent.atomic.AtomicBoolean
 
 // This is a helper for safely working with byte buffers returned from the Rust code.
@@ -826,60 +828,6 @@ internal interface UniffiForeignFutureCompleteVoid : com.sun.jna.Callback {
 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // A JNA Library to expose the extern-C FFI definitions.
 // This is an implementation detail which will be called internally by the public API.
 
@@ -903,172 +851,118 @@ internal interface UniffiLib : Library {
     ): Pointer
     fun uniffi_flare_core_fn_free_flarenode(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
-    fun uniffi_flare_core_fn_constructor_flarenode_new(`dbPath`: RustBuffer.ByValue,`passphrase`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    fun uniffi_flare_core_fn_constructor_flarenode_open(`path`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Pointer
-    fun uniffi_flare_core_fn_method_flarenode_active_search_count(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
+    fun uniffi_flare_core_fn_method_flarenode_accept_request(`ptr`: Pointer,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    fun uniffi_flare_core_fn_method_flarenode_add_contact(`ptr`: Pointer,`link`: RustBuffer.ByValue,`inPerson`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_flare_core_fn_method_flarenode_add_group_member(`ptr`: Pointer,`groupId`: RustBuffer.ByValue,`contactId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    fun uniffi_flare_core_fn_method_flarenode_cancel_search(`ptr`: Pointer,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    fun uniffi_flare_core_fn_method_flarenode_contact(`ptr`: Pointer,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_flare_core_fn_method_flarenode_contact_requests(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_flare_core_fn_method_flarenode_contacts(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_flare_core_fn_method_flarenode_conversations(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_flare_core_fn_method_flarenode_create_group(`ptr`: Pointer,`name`: RustBuffer.ByValue,`memberIds`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_flare_core_fn_method_flarenode_data_moved(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    fun uniffi_flare_core_fn_method_flarenode_decline_request(`ptr`: Pointer,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    fun uniffi_flare_core_fn_method_flarenode_delete_contact(`ptr`: Pointer,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    fun uniffi_flare_core_fn_method_flarenode_delete_conversation(`ptr`: Pointer,`conversationId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    fun uniffi_flare_core_fn_method_flarenode_delete_group(`ptr`: Pointer,`groupId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    fun uniffi_flare_core_fn_method_flarenode_extra_links(`ptr`: Pointer,`links`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_flare_core_fn_method_flarenode_group(`ptr`: Pointer,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_flare_core_fn_method_flarenode_groups(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_flare_core_fn_method_flarenode_leave_group(`ptr`: Pointer,`groupId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    fun uniffi_flare_core_fn_method_flarenode_link_connected(`ptr`: Pointer,`link`: RustBuffer.ByValue,`kind`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Byte
+    fun uniffi_flare_core_fn_method_flarenode_link_disconnected(`ptr`: Pointer,`link`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    fun uniffi_flare_core_fn_method_flarenode_link_send_failed(`ptr`: Pointer,`link`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    fun uniffi_flare_core_fn_method_flarenode_links_waiting(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_flare_core_fn_method_flarenode_mark_read(`ptr`: Pointer,`conversationId`: RustBuffer.ByValue,`tellSenders`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    fun uniffi_flare_core_fn_method_flarenode_message(`ptr`: Pointer,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_flare_core_fn_method_flarenode_messages(`ptr`: Pointer,`conversationId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_flare_core_fn_method_flarenode_my_id(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_flare_core_fn_method_flarenode_my_invite(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_flare_core_fn_method_flarenode_my_name(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_flare_core_fn_method_flarenode_next_piece(`ptr`: Pointer,`link`: RustBuffer.ByValue,`mtu`: Int,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_flare_core_fn_method_flarenode_peer_discovered(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    fun uniffi_flare_core_fn_method_flarenode_power_plan(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_flare_core_fn_method_flarenode_preview_invite(`ptr`: Pointer,`link`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_flare_core_fn_method_flarenode_receive(`ptr`: Pointer,`link`: RustBuffer.ByValue,`piece`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    fun uniffi_flare_core_fn_method_flarenode_remove_group_member(`ptr`: Pointer,`groupId`: RustBuffer.ByValue,`memberId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    fun uniffi_flare_core_fn_method_flarenode_rename_contact(`ptr`: Pointer,`id`: RustBuffer.ByValue,`name`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    fun uniffi_flare_core_fn_method_flarenode_reset_invites(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    fun uniffi_flare_core_fn_method_flarenode_safety_number(`ptr`: Pointer,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_flare_core_fn_method_flarenode_search_phone(`ptr`: Pointer,`myNumber`: RustBuffer.ByValue,`theirNumber`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_flare_core_fn_method_flarenode_search_phrase(`ptr`: Pointer,`phrase`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_flare_core_fn_method_flarenode_searches(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_flare_core_fn_method_flarenode_send_media(`ptr`: Pointer,`conversationId`: RustBuffer.ByValue,`kind`: RustBuffer.ByValue,`data`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_flare_core_fn_method_flarenode_send_text(`ptr`: Pointer,`conversationId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_flare_core_fn_method_flarenode_set_battery(`ptr`: Pointer,`percent`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    fun uniffi_flare_core_fn_method_flarenode_set_battery_saver(`ptr`: Pointer,`on`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    fun uniffi_flare_core_fn_method_flarenode_set_my_name(`ptr`: Pointer,`name`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    fun uniffi_flare_core_fn_method_flarenode_set_verified(`ptr`: Pointer,`id`: RustBuffer.ByValue,`verified`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    fun uniffi_flare_core_fn_method_flarenode_stats(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_flare_core_fn_method_flarenode_take_events(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_flare_core_fn_method_flarenode_tick(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    fun uniffi_flare_core_fn_func_broadcast_conversation(uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_flare_core_fn_func_hash_lock_code(`code`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    fun uniffi_flare_core_fn_func_max_group_members(uniffi_out_err: UniffiRustCallStatus, 
     ): Int
-    fun uniffi_flare_core_fn_method_flarenode_add_contact(`ptr`: Pointer,`contact`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    fun uniffi_flare_core_fn_method_flarenode_add_group_member(`ptr`: Pointer,`groupId`: RustBuffer.ByValue,`deviceId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    fun uniffi_flare_core_fn_method_flarenode_add_trusted_developer_key(`ptr`: Pointer,`publicKey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    fun uniffi_flare_core_fn_method_flarenode_build_broadcast_message(`ptr`: Pointer,`plaintextPayload`: RustBuffer.ByValue,`contentType`: Byte,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    fun uniffi_flare_core_fn_method_flarenode_build_group_messages(`ptr`: Pointer,`groupId`: RustBuffer.ByValue,`encryptedPayloads`: RustBuffer.ByValue,`memberDeviceIds`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    fun uniffi_flare_core_fn_method_flarenode_build_mesh_message(`ptr`: Pointer,`recipientDeviceId`: RustBuffer.ByValue,`encryptedPayload`: RustBuffer.ByValue,`contentType`: Byte,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    fun uniffi_flare_core_fn_method_flarenode_build_rendezvous_broadcasts(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    fun uniffi_flare_core_fn_method_flarenode_cancel_search(`ptr`: Pointer,`tokenHex`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    fun uniffi_flare_core_fn_method_flarenode_check_duress_passphrase(`ptr`: Pointer,`passphrase`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Byte
-    fun uniffi_flare_core_fn_method_flarenode_clear_duress_passphrase(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    fun uniffi_flare_core_fn_method_flarenode_compress(`ptr`: Pointer,`data`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    fun uniffi_flare_core_fn_method_flarenode_create_delivery_ack(`ptr`: Pointer,`originalMessageId`: RustBuffer.ByValue,`senderDeviceId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    fun uniffi_flare_core_fn_method_flarenode_create_encrypted_message(`ptr`: Pointer,`recipientDeviceId`: RustBuffer.ByValue,`recipientAgreementKey`: RustBuffer.ByValue,`plaintext`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    fun uniffi_flare_core_fn_method_flarenode_create_group(`ptr`: Pointer,`groupId`: RustBuffer.ByValue,`groupName`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    fun uniffi_flare_core_fn_method_flarenode_create_read_receipt(`ptr`: Pointer,`originalMessageId`: RustBuffer.ByValue,`senderDeviceId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    fun uniffi_flare_core_fn_method_flarenode_create_sender_key(`ptr`: Pointer,`groupId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    fun uniffi_flare_core_fn_method_flarenode_decompress(`ptr`: Pointer,`data`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    fun uniffi_flare_core_fn_method_flarenode_decrypt_group_sender_key(`ptr`: Pointer,`groupId`: RustBuffer.ByValue,`senderDeviceId`: RustBuffer.ByValue,`encryptedBytes`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    fun uniffi_flare_core_fn_method_flarenode_decrypt_incoming_message(`ptr`: Pointer,`senderDeviceId`: RustBuffer.ByValue,`senderAgreementKey`: RustBuffer.ByValue,`encryptedData`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    fun uniffi_flare_core_fn_method_flarenode_delete_contact(`ptr`: Pointer,`deviceId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Byte
-    fun uniffi_flare_core_fn_method_flarenode_encrypt_group_sender_key(`ptr`: Pointer,`groupId`: RustBuffer.ByValue,`plaintext`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    fun uniffi_flare_core_fn_method_flarenode_export_neighborhood_bitmap(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    fun uniffi_flare_core_fn_method_flarenode_get_device_id(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    fun uniffi_flare_core_fn_method_flarenode_get_group_members(`ptr`: Pointer,`groupId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    fun uniffi_flare_core_fn_method_flarenode_get_mesh_status(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    fun uniffi_flare_core_fn_method_flarenode_get_messages_for_conversation(`ptr`: Pointer,`conversationId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    fun uniffi_flare_core_fn_method_flarenode_get_messages_for_peer(`ptr`: Pointer,`deviceId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    fun uniffi_flare_core_fn_method_flarenode_get_peer_info_bytes(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    fun uniffi_flare_core_fn_method_flarenode_get_pending_outbound(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    fun uniffi_flare_core_fn_method_flarenode_get_public_identity(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    fun uniffi_flare_core_fn_method_flarenode_get_safety_number(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    fun uniffi_flare_core_fn_method_flarenode_get_store_stats(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    fun uniffi_flare_core_fn_method_flarenode_has_duress_passphrase(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
-    ): Byte
-    fun uniffi_flare_core_fn_method_flarenode_import_phone_contacts(`ptr`: Pointer,`myPhone`: RustBuffer.ByValue,`contacts`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    fun uniffi_flare_core_fn_func_max_media_bytes(uniffi_out_err: UniffiRustCallStatus, 
     ): Int
-    fun uniffi_flare_core_fn_method_flarenode_invalidate_group_keys(`ptr`: Pointer,`groupId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    fun uniffi_flare_core_fn_method_flarenode_list_contacts(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    fun uniffi_flare_core_fn_method_flarenode_list_groups(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    fun uniffi_flare_core_fn_method_flarenode_notify_peer_connected(`ptr`: Pointer,`deviceId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    fun uniffi_flare_core_fn_method_flarenode_parse_mesh_message(`ptr`: Pointer,`rawData`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    fun uniffi_flare_core_fn_method_flarenode_power_current_tier(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    fun uniffi_flare_core_fn_method_flarenode_power_evaluate(`ptr`: Pointer,`nowSecs`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    fun uniffi_flare_core_fn_method_flarenode_power_on_data_activity(`ptr`: Pointer,`nowSecs`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    fun uniffi_flare_core_fn_method_flarenode_power_on_peer_discovered(`ptr`: Pointer,`nowSecs`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    fun uniffi_flare_core_fn_method_flarenode_power_set_battery_saver(`ptr`: Pointer,`enabled`: Byte,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    fun uniffi_flare_core_fn_method_flarenode_power_set_has_pending_outbound(`ptr`: Pointer,`hasPending`: Byte,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    fun uniffi_flare_core_fn_method_flarenode_power_update_battery(`ptr`: Pointer,`percent`: Byte,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    fun uniffi_flare_core_fn_method_flarenode_power_update_connected_peers(`ptr`: Pointer,`count`: Int,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    fun uniffi_flare_core_fn_method_flarenode_prepare_for_relay(`ptr`: Pointer,`rawMessage`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    fun uniffi_flare_core_fn_method_flarenode_process_remote_neighborhood(`ptr`: Pointer,`remoteBitmap`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    fun uniffi_flare_core_fn_method_flarenode_process_remote_neighborhood_for_peer(`ptr`: Pointer,`peerDeviceId`: RustBuffer.ByValue,`remoteBitmap`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    fun uniffi_flare_core_fn_method_flarenode_process_rendezvous_message(`ptr`: Pointer,`rawPayload`: RustBuffer.ByValue,`contentType`: Byte,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    fun uniffi_flare_core_fn_method_flarenode_process_rendezvous_request(`ptr`: Pointer,`rawPayload`: RustBuffer.ByValue,`senderDeviceId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    fun uniffi_flare_core_fn_method_flarenode_process_sender_key_distribution(`ptr`: Pointer,`distributionBytes`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    fun uniffi_flare_core_fn_method_flarenode_prune_expired_messages(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
+    fun uniffi_flare_core_fn_func_min_phrase_chars(uniffi_out_err: UniffiRustCallStatus, 
     ): Int
-    fun uniffi_flare_core_fn_method_flarenode_queue_outbound_message(`ptr`: Pointer,`messageId`: RustBuffer.ByValue,`recipientDeviceId`: RustBuffer.ByValue,`encryptedPayload`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    fun uniffi_flare_core_fn_method_flarenode_recommend_transfer_strategy(`ptr`: Pointer,`contentType`: Byte,`payloadBytes`: Int,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    fun uniffi_flare_core_fn_method_flarenode_record_neighborhood_peer(`ptr`: Pointer,`shortId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    fun uniffi_flare_core_fn_method_flarenode_register_my_phone(`ptr`: Pointer,`phoneNumber`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    fun uniffi_flare_core_fn_method_flarenode_remove_from_outbox(`ptr`: Pointer,`messageId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    fun uniffi_flare_core_fn_method_flarenode_remove_group_member(`ptr`: Pointer,`groupId`: RustBuffer.ByValue,`deviceId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    fun uniffi_flare_core_fn_method_flarenode_route_incoming(`ptr`: Pointer,`rawMessage`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    fun uniffi_flare_core_fn_method_flarenode_set_duress_passphrase(`ptr`: Pointer,`passphrase`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    fun uniffi_flare_core_fn_method_flarenode_start_passphrase_search(`ptr`: Pointer,`passphrase`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    fun uniffi_flare_core_fn_method_flarenode_start_phone_search(`ptr`: Pointer,`myPhone`: RustBuffer.ByValue,`theirPhone`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    fun uniffi_flare_core_fn_method_flarenode_store_chat_message(`ptr`: Pointer,`message`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    fun uniffi_flare_core_fn_method_flarenode_trusted_developer_key_count(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
-    ): Int
-    fun uniffi_flare_core_fn_method_flarenode_update_contact_display_name(`ptr`: Pointer,`deviceId`: RustBuffer.ByValue,`displayName`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    fun uniffi_flare_core_fn_func_verify_lock_code(`code`: RustBuffer.ByValue,`stored`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Byte
-    fun uniffi_flare_core_fn_method_flarenode_update_delivery_status(`ptr`: Pointer,`messageId`: RustBuffer.ByValue,`status`: Byte,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    fun uniffi_flare_core_fn_method_flarenode_verify_apk_signature(`ptr`: Pointer,`apkHash`: RustBuffer.ByValue,`signatureBytes`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    fun uniffi_flare_core_fn_method_flarenode_wifi_direct_complete_transfer(`ptr`: Pointer,`transferIdHex`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Byte
-    fun uniffi_flare_core_fn_method_flarenode_wifi_direct_connection_changed(`ptr`: Pointer,`state`: RustBuffer.ByValue,`peerDeviceId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
-    fun uniffi_flare_core_fn_method_flarenode_wifi_direct_enqueue(`ptr`: Pointer,`transferIdHex`: RustBuffer.ByValue,`recipientDeviceId`: RustBuffer.ByValue,`payload`: RustBuffer.ByValue,`contentType`: Byte,`nowSecs`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): Byte
-    fun uniffi_flare_core_fn_method_flarenode_wifi_direct_fail_transfer(`ptr`: Pointer,`transferIdHex`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Byte
-    fun uniffi_flare_core_fn_method_flarenode_wifi_direct_has_pending(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
-    ): Byte
-    fun uniffi_flare_core_fn_method_flarenode_wifi_direct_most_needed_peer(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    fun uniffi_flare_core_fn_method_flarenode_wifi_direct_next_transfer(`ptr`: Pointer,`peerDeviceId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    fun uniffi_flare_core_fn_method_flarenode_wifi_direct_prune_expired(`ptr`: Pointer,`nowSecs`: Long,uniffi_out_err: UniffiRustCallStatus, 
-    ): Int
-    fun uniffi_flare_core_fn_method_flarenode_wifi_direct_stats(`ptr`: Pointer,uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    fun uniffi_flare_core_fn_func_check_duress_passphrase(`dbPath`: RustBuffer.ByValue,`passphrase`: RustBuffer.ByValue,`checkPassphrase`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Byte
-    fun uniffi_flare_core_fn_func_get_protocol_version(uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
-    fun uniffi_flare_core_fn_func_get_service_identifier(uniffi_out_err: UniffiRustCallStatus, 
-    ): RustBuffer.ByValue
     fun ffi_flare_core_rustbuffer_alloc(`size`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     fun ffi_flare_core_rustbuffer_from_bytes(`bytes`: ForeignBytes.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -1181,171 +1075,117 @@ internal interface UniffiLib : Library {
     ): Unit
     fun ffi_flare_core_rust_future_complete_void(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
-    fun uniffi_flare_core_checksum_func_check_duress_passphrase(
+    fun uniffi_flare_core_checksum_func_broadcast_conversation(
     ): Short
-    fun uniffi_flare_core_checksum_func_get_protocol_version(
+    fun uniffi_flare_core_checksum_func_hash_lock_code(
     ): Short
-    fun uniffi_flare_core_checksum_func_get_service_identifier(
+    fun uniffi_flare_core_checksum_func_max_group_members(
     ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_active_search_count(
+    fun uniffi_flare_core_checksum_func_max_media_bytes(
+    ): Short
+    fun uniffi_flare_core_checksum_func_min_phrase_chars(
+    ): Short
+    fun uniffi_flare_core_checksum_func_verify_lock_code(
+    ): Short
+    fun uniffi_flare_core_checksum_method_flarenode_accept_request(
     ): Short
     fun uniffi_flare_core_checksum_method_flarenode_add_contact(
     ): Short
     fun uniffi_flare_core_checksum_method_flarenode_add_group_member(
     ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_add_trusted_developer_key(
-    ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_build_broadcast_message(
-    ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_build_group_messages(
-    ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_build_mesh_message(
-    ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_build_rendezvous_broadcasts(
-    ): Short
     fun uniffi_flare_core_checksum_method_flarenode_cancel_search(
     ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_check_duress_passphrase(
+    fun uniffi_flare_core_checksum_method_flarenode_contact(
     ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_clear_duress_passphrase(
+    fun uniffi_flare_core_checksum_method_flarenode_contact_requests(
     ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_compress(
+    fun uniffi_flare_core_checksum_method_flarenode_contacts(
     ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_create_delivery_ack(
-    ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_create_encrypted_message(
+    fun uniffi_flare_core_checksum_method_flarenode_conversations(
     ): Short
     fun uniffi_flare_core_checksum_method_flarenode_create_group(
     ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_create_read_receipt(
+    fun uniffi_flare_core_checksum_method_flarenode_data_moved(
     ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_create_sender_key(
-    ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_decompress(
-    ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_decrypt_group_sender_key(
-    ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_decrypt_incoming_message(
+    fun uniffi_flare_core_checksum_method_flarenode_decline_request(
     ): Short
     fun uniffi_flare_core_checksum_method_flarenode_delete_contact(
     ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_encrypt_group_sender_key(
+    fun uniffi_flare_core_checksum_method_flarenode_delete_conversation(
     ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_export_neighborhood_bitmap(
+    fun uniffi_flare_core_checksum_method_flarenode_delete_group(
     ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_get_device_id(
+    fun uniffi_flare_core_checksum_method_flarenode_extra_links(
     ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_get_group_members(
+    fun uniffi_flare_core_checksum_method_flarenode_group(
     ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_get_mesh_status(
+    fun uniffi_flare_core_checksum_method_flarenode_groups(
     ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_get_messages_for_conversation(
+    fun uniffi_flare_core_checksum_method_flarenode_leave_group(
     ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_get_messages_for_peer(
+    fun uniffi_flare_core_checksum_method_flarenode_link_connected(
     ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_get_peer_info_bytes(
+    fun uniffi_flare_core_checksum_method_flarenode_link_disconnected(
     ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_get_pending_outbound(
+    fun uniffi_flare_core_checksum_method_flarenode_link_send_failed(
     ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_get_public_identity(
+    fun uniffi_flare_core_checksum_method_flarenode_links_waiting(
     ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_get_safety_number(
+    fun uniffi_flare_core_checksum_method_flarenode_mark_read(
     ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_get_store_stats(
+    fun uniffi_flare_core_checksum_method_flarenode_message(
     ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_has_duress_passphrase(
+    fun uniffi_flare_core_checksum_method_flarenode_messages(
     ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_import_phone_contacts(
+    fun uniffi_flare_core_checksum_method_flarenode_my_id(
     ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_invalidate_group_keys(
+    fun uniffi_flare_core_checksum_method_flarenode_my_invite(
     ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_list_contacts(
+    fun uniffi_flare_core_checksum_method_flarenode_my_name(
     ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_list_groups(
+    fun uniffi_flare_core_checksum_method_flarenode_next_piece(
     ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_notify_peer_connected(
+    fun uniffi_flare_core_checksum_method_flarenode_peer_discovered(
     ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_parse_mesh_message(
+    fun uniffi_flare_core_checksum_method_flarenode_power_plan(
     ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_power_current_tier(
+    fun uniffi_flare_core_checksum_method_flarenode_preview_invite(
     ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_power_evaluate(
-    ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_power_on_data_activity(
-    ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_power_on_peer_discovered(
-    ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_power_set_battery_saver(
-    ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_power_set_has_pending_outbound(
-    ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_power_update_battery(
-    ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_power_update_connected_peers(
-    ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_prepare_for_relay(
-    ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_process_remote_neighborhood(
-    ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_process_remote_neighborhood_for_peer(
-    ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_process_rendezvous_message(
-    ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_process_rendezvous_request(
-    ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_process_sender_key_distribution(
-    ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_prune_expired_messages(
-    ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_queue_outbound_message(
-    ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_recommend_transfer_strategy(
-    ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_record_neighborhood_peer(
-    ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_register_my_phone(
-    ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_remove_from_outbox(
+    fun uniffi_flare_core_checksum_method_flarenode_receive(
     ): Short
     fun uniffi_flare_core_checksum_method_flarenode_remove_group_member(
     ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_route_incoming(
+    fun uniffi_flare_core_checksum_method_flarenode_rename_contact(
     ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_set_duress_passphrase(
+    fun uniffi_flare_core_checksum_method_flarenode_reset_invites(
     ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_start_passphrase_search(
+    fun uniffi_flare_core_checksum_method_flarenode_safety_number(
     ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_start_phone_search(
+    fun uniffi_flare_core_checksum_method_flarenode_search_phone(
     ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_store_chat_message(
+    fun uniffi_flare_core_checksum_method_flarenode_search_phrase(
     ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_trusted_developer_key_count(
+    fun uniffi_flare_core_checksum_method_flarenode_searches(
     ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_update_contact_display_name(
+    fun uniffi_flare_core_checksum_method_flarenode_send_media(
     ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_update_delivery_status(
+    fun uniffi_flare_core_checksum_method_flarenode_send_text(
     ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_verify_apk_signature(
+    fun uniffi_flare_core_checksum_method_flarenode_set_battery(
     ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_wifi_direct_complete_transfer(
+    fun uniffi_flare_core_checksum_method_flarenode_set_battery_saver(
     ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_wifi_direct_connection_changed(
+    fun uniffi_flare_core_checksum_method_flarenode_set_my_name(
     ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_wifi_direct_enqueue(
+    fun uniffi_flare_core_checksum_method_flarenode_set_verified(
     ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_wifi_direct_fail_transfer(
+    fun uniffi_flare_core_checksum_method_flarenode_stats(
     ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_wifi_direct_has_pending(
+    fun uniffi_flare_core_checksum_method_flarenode_take_events(
     ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_wifi_direct_most_needed_peer(
+    fun uniffi_flare_core_checksum_method_flarenode_tick(
     ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_wifi_direct_next_transfer(
-    ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_wifi_direct_prune_expired(
-    ): Short
-    fun uniffi_flare_core_checksum_method_flarenode_wifi_direct_stats(
-    ): Short
-    fun uniffi_flare_core_checksum_constructor_flarenode_new(
+    fun uniffi_flare_core_checksum_constructor_flarenode_open(
     ): Short
     fun ffi_flare_core_uniffi_contract_version(
     ): Int
@@ -1364,253 +1204,172 @@ private fun uniffiCheckContractApiVersion(lib: UniffiLib) {
 
 @Suppress("UNUSED_PARAMETER")
 private fun uniffiCheckApiChecksums(lib: UniffiLib) {
-    if (lib.uniffi_flare_core_checksum_func_check_duress_passphrase() != 36699.toShort()) {
+    if (lib.uniffi_flare_core_checksum_func_broadcast_conversation() != 55757.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_func_get_protocol_version() != 26623.toShort()) {
+    if (lib.uniffi_flare_core_checksum_func_hash_lock_code() != 13949.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_func_get_service_identifier() != 5467.toShort()) {
+    if (lib.uniffi_flare_core_checksum_func_max_group_members() != 33623.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_active_search_count() != 8081.toShort()) {
+    if (lib.uniffi_flare_core_checksum_func_max_media_bytes() != 1876.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_add_contact() != 55877.toShort()) {
+    if (lib.uniffi_flare_core_checksum_func_min_phrase_chars() != 54889.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_add_group_member() != 61468.toShort()) {
+    if (lib.uniffi_flare_core_checksum_func_verify_lock_code() != 25836.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_add_trusted_developer_key() != 54447.toShort()) {
+    if (lib.uniffi_flare_core_checksum_method_flarenode_accept_request() != 20764.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_build_broadcast_message() != 54817.toShort()) {
+    if (lib.uniffi_flare_core_checksum_method_flarenode_add_contact() != 4400.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_build_group_messages() != 30329.toShort()) {
+    if (lib.uniffi_flare_core_checksum_method_flarenode_add_group_member() != 46585.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_build_mesh_message() != 58071.toShort()) {
+    if (lib.uniffi_flare_core_checksum_method_flarenode_cancel_search() != 53200.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_build_rendezvous_broadcasts() != 43389.toShort()) {
+    if (lib.uniffi_flare_core_checksum_method_flarenode_contact() != 7479.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_cancel_search() != 26441.toShort()) {
+    if (lib.uniffi_flare_core_checksum_method_flarenode_contact_requests() != 2331.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_check_duress_passphrase() != 47522.toShort()) {
+    if (lib.uniffi_flare_core_checksum_method_flarenode_contacts() != 4282.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_clear_duress_passphrase() != 25691.toShort()) {
+    if (lib.uniffi_flare_core_checksum_method_flarenode_conversations() != 57576.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_compress() != 29073.toShort()) {
+    if (lib.uniffi_flare_core_checksum_method_flarenode_create_group() != 54266.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_create_delivery_ack() != 63712.toShort()) {
+    if (lib.uniffi_flare_core_checksum_method_flarenode_data_moved() != 29135.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_create_encrypted_message() != 50436.toShort()) {
+    if (lib.uniffi_flare_core_checksum_method_flarenode_decline_request() != 52779.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_create_group() != 18809.toShort()) {
+    if (lib.uniffi_flare_core_checksum_method_flarenode_delete_contact() != 25253.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_create_read_receipt() != 53109.toShort()) {
+    if (lib.uniffi_flare_core_checksum_method_flarenode_delete_conversation() != 42994.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_create_sender_key() != 12646.toShort()) {
+    if (lib.uniffi_flare_core_checksum_method_flarenode_delete_group() != 11492.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_decompress() != 38164.toShort()) {
+    if (lib.uniffi_flare_core_checksum_method_flarenode_extra_links() != 13249.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_decrypt_group_sender_key() != 53817.toShort()) {
+    if (lib.uniffi_flare_core_checksum_method_flarenode_group() != 35775.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_decrypt_incoming_message() != 50281.toShort()) {
+    if (lib.uniffi_flare_core_checksum_method_flarenode_groups() != 35119.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_delete_contact() != 34780.toShort()) {
+    if (lib.uniffi_flare_core_checksum_method_flarenode_leave_group() != 59089.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_encrypt_group_sender_key() != 61848.toShort()) {
+    if (lib.uniffi_flare_core_checksum_method_flarenode_link_connected() != 63145.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_export_neighborhood_bitmap() != 57134.toShort()) {
+    if (lib.uniffi_flare_core_checksum_method_flarenode_link_disconnected() != 50230.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_get_device_id() != 38610.toShort()) {
+    if (lib.uniffi_flare_core_checksum_method_flarenode_link_send_failed() != 23967.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_get_group_members() != 3280.toShort()) {
+    if (lib.uniffi_flare_core_checksum_method_flarenode_links_waiting() != 65470.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_get_mesh_status() != 6066.toShort()) {
+    if (lib.uniffi_flare_core_checksum_method_flarenode_mark_read() != 41629.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_get_messages_for_conversation() != 39829.toShort()) {
+    if (lib.uniffi_flare_core_checksum_method_flarenode_message() != 19466.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_get_messages_for_peer() != 47951.toShort()) {
+    if (lib.uniffi_flare_core_checksum_method_flarenode_messages() != 9810.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_get_peer_info_bytes() != 62599.toShort()) {
+    if (lib.uniffi_flare_core_checksum_method_flarenode_my_id() != 23772.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_get_pending_outbound() != 29070.toShort()) {
+    if (lib.uniffi_flare_core_checksum_method_flarenode_my_invite() != 18255.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_get_public_identity() != 28752.toShort()) {
+    if (lib.uniffi_flare_core_checksum_method_flarenode_my_name() != 63772.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_get_safety_number() != 16812.toShort()) {
+    if (lib.uniffi_flare_core_checksum_method_flarenode_next_piece() != 2010.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_get_store_stats() != 14279.toShort()) {
+    if (lib.uniffi_flare_core_checksum_method_flarenode_peer_discovered() != 24854.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_has_duress_passphrase() != 5490.toShort()) {
+    if (lib.uniffi_flare_core_checksum_method_flarenode_power_plan() != 7117.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_import_phone_contacts() != 9747.toShort()) {
+    if (lib.uniffi_flare_core_checksum_method_flarenode_preview_invite() != 60733.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_invalidate_group_keys() != 58497.toShort()) {
+    if (lib.uniffi_flare_core_checksum_method_flarenode_receive() != 11566.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_list_contacts() != 45212.toShort()) {
+    if (lib.uniffi_flare_core_checksum_method_flarenode_remove_group_member() != 21754.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_list_groups() != 43920.toShort()) {
+    if (lib.uniffi_flare_core_checksum_method_flarenode_rename_contact() != 20431.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_notify_peer_connected() != 413.toShort()) {
+    if (lib.uniffi_flare_core_checksum_method_flarenode_reset_invites() != 40946.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_parse_mesh_message() != 29282.toShort()) {
+    if (lib.uniffi_flare_core_checksum_method_flarenode_safety_number() != 55639.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_power_current_tier() != 53456.toShort()) {
+    if (lib.uniffi_flare_core_checksum_method_flarenode_search_phone() != 13223.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_power_evaluate() != 4834.toShort()) {
+    if (lib.uniffi_flare_core_checksum_method_flarenode_search_phrase() != 15859.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_power_on_data_activity() != 31190.toShort()) {
+    if (lib.uniffi_flare_core_checksum_method_flarenode_searches() != 25169.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_power_on_peer_discovered() != 14625.toShort()) {
+    if (lib.uniffi_flare_core_checksum_method_flarenode_send_media() != 27875.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_power_set_battery_saver() != 26040.toShort()) {
+    if (lib.uniffi_flare_core_checksum_method_flarenode_send_text() != 62432.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_power_set_has_pending_outbound() != 7775.toShort()) {
+    if (lib.uniffi_flare_core_checksum_method_flarenode_set_battery() != 46328.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_power_update_battery() != 60632.toShort()) {
+    if (lib.uniffi_flare_core_checksum_method_flarenode_set_battery_saver() != 54920.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_power_update_connected_peers() != 40960.toShort()) {
+    if (lib.uniffi_flare_core_checksum_method_flarenode_set_my_name() != 36302.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_prepare_for_relay() != 35136.toShort()) {
+    if (lib.uniffi_flare_core_checksum_method_flarenode_set_verified() != 54047.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_process_remote_neighborhood() != 58979.toShort()) {
+    if (lib.uniffi_flare_core_checksum_method_flarenode_stats() != 52736.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_process_remote_neighborhood_for_peer() != 2356.toShort()) {
+    if (lib.uniffi_flare_core_checksum_method_flarenode_take_events() != 4138.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_process_rendezvous_message() != 35635.toShort()) {
+    if (lib.uniffi_flare_core_checksum_method_flarenode_tick() != 47151.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_process_rendezvous_request() != 65192.toShort()) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_process_sender_key_distribution() != 7780.toShort()) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_prune_expired_messages() != 54958.toShort()) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_queue_outbound_message() != 14460.toShort()) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_recommend_transfer_strategy() != 27100.toShort()) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_record_neighborhood_peer() != 61640.toShort()) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_register_my_phone() != 27914.toShort()) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_remove_from_outbox() != 5188.toShort()) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_remove_group_member() != 43399.toShort()) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_route_incoming() != 54046.toShort()) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_set_duress_passphrase() != 12496.toShort()) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_start_passphrase_search() != 47233.toShort()) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_start_phone_search() != 15834.toShort()) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_store_chat_message() != 48119.toShort()) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_trusted_developer_key_count() != 38597.toShort()) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_update_contact_display_name() != 14839.toShort()) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_update_delivery_status() != 16495.toShort()) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_verify_apk_signature() != 9893.toShort()) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_wifi_direct_complete_transfer() != 53619.toShort()) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_wifi_direct_connection_changed() != 12798.toShort()) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_wifi_direct_enqueue() != 63306.toShort()) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_wifi_direct_fail_transfer() != 55284.toShort()) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_wifi_direct_has_pending() != 20788.toShort()) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_wifi_direct_most_needed_peer() != 47634.toShort()) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_wifi_direct_next_transfer() != 4215.toShort()) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_wifi_direct_prune_expired() != 28914.toShort()) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if (lib.uniffi_flare_core_checksum_method_flarenode_wifi_direct_stats() != 42621.toShort()) {
-        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
-    }
-    if (lib.uniffi_flare_core_checksum_constructor_flarenode_new() != 12965.toShort()) {
+    if (lib.uniffi_flare_core_checksum_constructor_flarenode_open() != 61518.toShort()) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
 }
@@ -1726,29 +1485,6 @@ public object FfiConverterULong: FfiConverter<ULong, Long> {
 
     override fun write(value: ULong, buf: ByteBuffer) {
         buf.putLong(value.toLong())
-    }
-}
-
-/**
- * @suppress
- */
-public object FfiConverterLong: FfiConverter<Long, Long> {
-    override fun lift(value: Long): Long {
-        return value
-    }
-
-    override fun read(buf: ByteBuffer): Long {
-        return buf.getLong()
-    }
-
-    override fun lower(value: Long): Long {
-        return value
-    }
-
-    override fun allocationSize(value: Long) = 8UL
-
-    override fun write(value: Long, buf: ByteBuffer) {
-        buf.putLong(value)
     }
 }
 
@@ -1988,494 +1724,162 @@ private class UniffiJnaCleanable(
 // using Android or not.
 // There are further runtime checks to chose the correct implementation
 // of the cleaner.
+
+
 private fun UniffiCleaner.Companion.create(): UniffiCleaner =
-    try {
-        // For safety's sake: if the library hasn't been run in android_cleaner = true
-        // mode, but is being run on Android, then we still need to think about
-        // Android API versions.
-        // So we check if java.lang.ref.Cleaner is there, and use that…
-        java.lang.Class.forName("java.lang.ref.Cleaner")
-        JavaLangRefCleaner()
-    } catch (e: ClassNotFoundException) {
-        // … otherwise, fallback to the JNA cleaner.
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+        AndroidSystemCleaner()
+    } else {
         UniffiJnaCleaner()
     }
 
-private class JavaLangRefCleaner : UniffiCleaner {
-    val cleaner = java.lang.ref.Cleaner.create()
+// The SystemCleaner, available from API Level 33.
+// Some API Level 33 OSes do not support using it, so we require API Level 34.
+@RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+private class AndroidSystemCleaner : UniffiCleaner {
+    val cleaner = android.system.SystemCleaner.cleaner()
 
     override fun register(value: Any, cleanUpTask: Runnable): UniffiCleaner.Cleanable =
-        JavaLangRefCleanable(cleaner.register(value, cleanUpTask))
+        AndroidSystemCleanable(cleaner.register(value, cleanUpTask))
 }
 
-private class JavaLangRefCleanable(
-    val cleanable: java.lang.ref.Cleaner.Cleanable
+@RequiresApi(Build.VERSION_CODES.UPSIDE_DOWN_CAKE)
+private class AndroidSystemCleanable(
+    private val cleanable: java.lang.ref.Cleaner.Cleanable,
 ) : UniffiCleaner.Cleanable {
     override fun clean() = cleanable.clean()
 }
-/**
- * The main interface for mobile apps. Wraps identity, crypto, routing, and storage.
- * Thread-safe via internal Mutex guards.
- */
 public interface FlareNodeInterface {
     
-    /**
-     * Returns the number of active rendezvous searches.
-     */
-    fun `activeSearchCount`(): kotlin.UInt
-    
-    /**
-     * Adds or updates a contact.
-     */
-    fun `addContact`(`contact`: FfiContact)
-    
-    /**
-     * Adds a member to a group.
-     */
-    fun `addGroupMember`(`groupId`: kotlin.String, `deviceId`: kotlin.String)
-    
-    /**
-     * Adds a trusted developer public key (32 bytes).
-     * On first install, the installing APK's developer key is trusted (TOFU).
-     */
-    fun `addTrustedDeveloperKey`(`publicKey`: kotlin.ByteArray)
-    
-    /**
-     * Builds a broadcast mesh message (sent to all peers).
-     * The payload is NOT encrypted — broadcasts are signed but readable by all.
-     * content_type: same as build_mesh_message.
-     */
-    fun `buildBroadcastMessage`(`plaintextPayload`: kotlin.ByteArray, `contentType`: kotlin.UByte): FfiMeshMessage
-    
-    /**
-     * Sends a group message by encrypting it individually for each member.
-     * Returns the serialized mesh messages (one per member, excluding self).
-     */
-    fun `buildGroupMessages`(`groupId`: kotlin.String, `encryptedPayloads`: List<kotlin.ByteArray>, `memberDeviceIds`: List<kotlin.String>): List<FfiMeshMessage>
-    
-    /**
-     * Builds a mesh message ready for BLE transmission.
-     * content_type: 1=Text, 2=VoiceMessage, 3=Image, 4=KeyExchange, 5=Acknowledgment, 6=ReadReceipt
-     */
-    fun `buildMeshMessage`(`recipientDeviceId`: kotlin.String, `encryptedPayload`: kotlin.ByteArray, `contentType`: kotlin.UByte): FfiMeshMessage
-    
-    /**
-     * Builds broadcast messages for all active rendezvous searches.
-     * Call this periodically (e.g., every 30 seconds) to re-broadcast.
-     */
-    fun `buildRendezvousBroadcasts`(): List<kotlin.ByteArray>
-    
-    /**
-     * Cancels an active rendezvous search by token hex string.
-     */
-    fun `cancelSearch`(`tokenHex`: kotlin.String)
-    
-    /**
-     * Checks whether the given passphrase is the duress passphrase.
-     * The mobile app should call this BEFORE opening the main database.
-     * If true, the app should open the decoy database instead.
-     */
-    fun `checkDuressPassphrase`(`passphrase`: kotlin.String): kotlin.Boolean
-    
-    /**
-     * Removes the duress passphrase configuration.
-     */
-    fun `clearDuressPassphrase`()
-    
-    /**
-     * Compresses a payload for efficient BLE transmission.
-     * Compression is already integrated into encrypt/decrypt, but this
-     * is exposed for direct use (e.g., compressing non-encrypted data).
-     */
-    fun `compress`(`data`: kotlin.ByteArray): kotlin.ByteArray
-    
-    /**
-     * Creates a delivery acknowledgment for a received message.
-     * Returns serialized mesh message bytes ready for BLE transmission.
-     */
-    fun `createDeliveryAck`(`originalMessageId`: kotlin.String, `senderDeviceId`: kotlin.String): kotlin.ByteArray
-    
-    /**
-     * Encrypts a plaintext message for a specific recipient.
-     * Returns the encrypted payload bytes.
-     */
-    fun `createEncryptedMessage`(`recipientDeviceId`: kotlin.String, `recipientAgreementKey`: kotlin.ByteArray, `plaintext`: kotlin.String): kotlin.ByteArray
-    
-    /**
-     * Creates a new group.
-     */
-    fun `createGroup`(`groupId`: kotlin.String, `groupName`: kotlin.String)
-    
-    /**
-     * Creates a read receipt for a message the user has viewed.
-     * Returns serialized mesh message bytes ready for BLE transmission.
-     */
-    fun `createReadReceipt`(`originalMessageId`: kotlin.String, `senderDeviceId`: kotlin.String): kotlin.ByteArray
-    
-    /**
-     * Creates a sender key for a group and returns the distribution bytes.
-     * The distribution bytes should be sent to each group member via
-     * their existing pairwise DH channel (one-time per member).
-     */
-    fun `createSenderKey`(`groupId`: kotlin.String): kotlin.ByteArray
-    
-    /**
-     * Decompresses a payload that was compressed with `compress`.
-     */
-    fun `decompress`(`data`: kotlin.ByteArray): kotlin.ByteArray
-    
-    /**
-     * Decrypts a group message using the sender's key.
-     * Returns the plaintext string, or None if decryption fails.
-     */
-    fun `decryptGroupSenderKey`(`groupId`: kotlin.String, `senderDeviceId`: kotlin.String, `encryptedBytes`: kotlin.ByteArray): kotlin.String?
-    
-    /**
-     * Decrypts an incoming encrypted message from a sender.
-     * Returns the plaintext string, or None if decryption fails.
-     */
-    fun `decryptIncomingMessage`(`senderDeviceId`: kotlin.String, `senderAgreementKey`: kotlin.ByteArray, `encryptedData`: kotlin.ByteArray): kotlin.String?
-    
-    /**
-     * Deletes a contact and all associated data (conversation, messages).
-     * Returns true if the contact was found and deleted, false if not found.
-     */
-    fun `deleteContact`(`deviceId`: kotlin.String): kotlin.Boolean
-    
-    /**
-     * Encrypts a plaintext message for a group using sender keys.
-     * Returns serialized SenderKeyMessage bytes.
-     * The group must have been set up via `create_sender_key` first.
-     */
-    fun `encryptGroupSenderKey`(`groupId`: kotlin.String, `plaintext`: kotlin.String): kotlin.ByteArray
-    
-    /**
-     * Exports the neighborhood filter bitmap for exchange with a remote peer.
-     */
-    fun `exportNeighborhoodBitmap`(): kotlin.ByteArray
-    
-    /**
-     * Returns the device ID as a hex string.
-     */
-    fun `getDeviceId`(): kotlin.String
-    
-    /**
-     * Gets all member device IDs for a group.
-     */
-    fun `getGroupMembers`(`groupId`: kotlin.String): List<kotlin.String>
-    
-    /**
-     * Returns current mesh network status.
-     */
-    fun `getMeshStatus`(): FfiMeshStatus
-    
-    /**
-     * Gets all messages for a conversation, ordered by creation time.
-     */
-    fun `getMessagesForConversation`(`conversationId`: kotlin.String): List<FfiChatMessage>
-    
-    /**
-     * Gets stored messages that should be forwarded to a specific peer.
-     */
-    fun `getMessagesForPeer`(`deviceId`: kotlin.String): List<kotlin.ByteArray>
-    
-    /**
-     * Returns serialized peer info bytes for BLE advertising.
-     * Contains: protocol_version (1) + device_id short (4) = 5 bytes
-     */
-    fun `getPeerInfoBytes`(): kotlin.ByteArray
+    fun `acceptRequest`(`id`: kotlin.String)
     
-    /**
-     * Gets all pending outbound messages.
-     */
-    fun `getPendingOutbound`(): List<FfiChatMessage>
-    
-    /**
-     * Returns the public identity (safe to share).
-     */
-    fun `getPublicIdentity`(): FfiPublicIdentity
+    fun `addContact`(`link`: kotlin.String, `inPerson`: kotlin.Boolean): Contact
     
-    /**
-     * Returns the safety number for contact verification.
-     */
-    fun `getSafetyNumber`(): kotlin.String
-    
-    /**
-     * Returns detailed store statistics.
-     */
-    fun `getStoreStats`(): FfiStoreStats
+    fun `addGroupMember`(`groupId`: kotlin.String, `contactId`: kotlin.String)
     
-    /**
-     * Returns true if a duress passphrase has been configured.
-     */
-    fun `hasDuressPassphrase`(): kotlin.Boolean
+    fun `cancelSearch`(`id`: kotlin.String)
     
-    /**
-     * Imports phone contacts and pre-computes bilateral rendezvous tokens.
-     * The user's own phone number must be registered first via register_my_phone.
-     * Returns the number of tokens generated.
-     */
-    fun `importPhoneContacts`(`myPhone`: kotlin.String, `contacts`: List<kotlin.String>): kotlin.UInt
+    fun `contact`(`id`: kotlin.String): Contact
     
-    /**
-     * Invalidates all sender keys for a group (call on membership change).
-     */
-    fun `invalidateGroupKeys`(`groupId`: kotlin.String)
+    fun `contactRequests`(): List<Contact>
     
-    /**
-     * Lists all contacts.
-     */
-    fun `listContacts`(): List<FfiContact>
+    fun `contacts`(): List<Contact>
     
-    /**
-     * Lists all groups.
-     */
-    fun `listGroups`(): List<FfiGroup>
+    fun `conversations`(): List<Conversation>
     
-    /**
-     * Notifies the router that a peer has connected.
-     */
-    fun `notifyPeerConnected`(`deviceId`: kotlin.String)
+    fun `createGroup`(`name`: kotlin.String, `memberIds`: List<kotlin.String>): GroupInfo
     
-    /**
-     * Parses a raw mesh message received from BLE.
-     */
-    fun `parseMeshMessage`(`rawData`: kotlin.ByteArray): FfiMeshMessage?
+    fun `dataMoved`()
     
-    /**
-     * Returns the current power tier without re-evaluating.
-     */
-    fun `powerCurrentTier`(): kotlin.String
+    fun `declineRequest`(`id`: kotlin.String)
     
-    /**
-     * Evaluates the current state and returns the recommended power tier.
-     * Call this periodically (e.g., every scan cycle) from the mobile layer.
-     */
-    fun `powerEvaluate`(`nowSecs`: kotlin.Long): FfiPowerTierRecommendation
+    fun `deleteContact`(`id`: kotlin.String)
     
-    /**
-     * Notifies the power manager that data was sent or received.
-     * Call this on every incoming/outgoing message to trigger High tier promotion.
-     */
-    fun `powerOnDataActivity`(`nowSecs`: kotlin.Long)
+    fun `deleteConversation`(`conversationId`: kotlin.String)
     
-    /**
-     * Notifies the power manager that a peer was discovered via BLE scan.
-     */
-    fun `powerOnPeerDiscovered`(`nowSecs`: kotlin.Long)
+    fun `deleteGroup`(`groupId`: kotlin.String)
     
     /**
-     * Sets whether the user has enabled battery saver mode.
+     * Phones change their Bluetooth address, so an app can open a second link
+     * to the same phone. Give the links that the app opened, the oldest first.
+     * The result is the ones that it should close.
      */
-    fun `powerSetBatterySaver`(`enabled`: kotlin.Boolean)
+    fun `extraLinks`(`links`: List<kotlin.String>): List<kotlin.String>
     
-    /**
-     * Updates whether there are pending outbound messages.
-     */
-    fun `powerSetHasPendingOutbound`(`hasPending`: kotlin.Boolean)
+    fun `group`(`id`: kotlin.String): GroupInfo
     
-    /**
-     * Updates the battery percentage in the power manager.
-     */
-    fun `powerUpdateBattery`(`percent`: kotlin.UByte)
+    fun `groups`(): List<GroupInfo>
     
-    /**
-     * Updates the connected peer count in the power manager.
-     */
-    fun `powerUpdateConnectedPeers`(`count`: kotlin.UInt)
+    fun `leaveGroup`(`groupId`: kotlin.String)
     
     /**
-     * Prepares a raw mesh message for relay by incrementing its hop count.
-     * Returns the updated serialized message, or an error if hop limit is reached.
+     * False if too many links are open; the app should close this one.
      */
-    fun `prepareForRelay`(`rawMessage`: kotlin.ByteArray): kotlin.ByteArray
+    fun `linkConnected`(`link`: kotlin.String, `kind`: LinkType): kotlin.Boolean
     
-    /**
-     * Processes a remote peer's neighborhood bitmap.
-     * Returns the encounter type as a string: "local", "bridge", or "intermediate".
-     * If "bridge", stored messages have their TTL automatically extended.
-     */
-    fun `processRemoteNeighborhood`(`remoteBitmap`: kotlin.ByteArray): kotlin.String
+    fun `linkDisconnected`(`link`: kotlin.String)
     
-    /**
-     * Processes a remote peer's neighborhood bitmap and tags the peer
-     * for neighborhood-aware routing. Bridge peers will be prioritized
-     * in future routing decisions.
-     */
-    fun `processRemoteNeighborhoodForPeer`(`peerDeviceId`: kotlin.String, `remoteBitmap`: kotlin.ByteArray): kotlin.String
+    fun `linkSendFailed`(`link`: kotlin.String)
     
     /**
-     * Processes an incoming RouteRequest or RouteReply message.
-     * For RouteRequest: checks if token matches, generates reply if so.
-     * For RouteReply: decrypts discovered contact identity.
-     * Returns: (discovered_contact, reply_bytes_to_send)
+     * Links that have something to send.
      */
-    fun `processRendezvousMessage`(`rawPayload`: kotlin.ByteArray, `contentType`: kotlin.UByte): FfiDiscoveredContact?
+    fun `linksWaiting`(): List<kotlin.String>
     
-    /**
-     * Processes a RouteRequest and returns reply bytes to send back, if matched.
-     */
-    fun `processRendezvousRequest`(`rawPayload`: kotlin.ByteArray, `senderDeviceId`: kotlin.String): kotlin.ByteArray?
+    fun `markRead`(`conversationId`: kotlin.String, `tellSenders`: kotlin.Boolean)
     
-    /**
-     * Processes a received sender key distribution from another group member.
-     * Call this when receiving a key distribution via pairwise DH channel.
-     */
-    fun `processSenderKeyDistribution`(`distributionBytes`: kotlin.ByteArray)
+    fun `message`(`id`: kotlin.String): ChatMessage
     
     /**
-     * Prunes expired messages from the routing store.
+     * `data` is empty in this list. `message` gives a photo or a sound.
      */
-    fun `pruneExpiredMessages`(): kotlin.UInt
+    fun `messages`(`conversationId`: kotlin.String): List<ChatMessage>
     
-    /**
-     * Queues an outbound message for delivery.
-     */
-    fun `queueOutboundMessage`(`messageId`: kotlin.String, `recipientDeviceId`: kotlin.String, `encryptedPayload`: kotlin.ByteArray)
+    fun `myId`(): kotlin.String
     
     /**
-     * Returns the recommended transfer strategy for a message based on
-     * content type and payload size. The platform layer uses this to decide
-     * whether to send via BLE mesh relay or queue for Wi-Fi Direct.
-     *
-     * `content_type`: same codes as build_mesh_message (0x01=Text, 0x02=Voice, etc.)
-     * `payload_bytes`: size of the encrypted payload in bytes.
+     * The text for your QR code and your invite link.
      */
-    fun `recommendTransferStrategy`(`contentType`: kotlin.UByte, `payloadBytes`: kotlin.UInt): FfiTransferRecommendation
+    fun `myInvite`(): kotlin.String
     
-    /**
-     * Records a peer's short ID (4 bytes) in the neighborhood filter.
-     * Call this whenever a peer is discovered via BLE scan.
-     */
-    fun `recordNeighborhoodPeer`(`shortId`: kotlin.ByteArray)
+    fun `myName`(): kotlin.String
     
     /**
-     * Registers the user's phone number for incoming rendezvous searches.
-     * Stores a hash of the phone number (never the number itself).
+     * The next bytes to send on a link, at most `mtu` long. Ask again when the
+     * radio has sent them, also if you expect nothing more: this tells the core
+     * that the message is out.
      */
-    fun `registerMyPhone`(`phoneNumber`: kotlin.String)
+    fun `nextPiece`(`link`: kotlin.String, `mtu`: kotlin.UInt): kotlin.ByteArray?
     
-    /**
-     * Removes a delivered message from the outbox.
-     */
-    fun `removeFromOutbox`(`messageId`: kotlin.String)
+    fun `peerDiscovered`()
     
-    /**
-     * Removes a member from a group.
-     */
-    fun `removeGroupMember`(`groupId`: kotlin.String, `deviceId`: kotlin.String)
+    fun `powerPlan`(): PowerPlan
     
     /**
-     * Routes an incoming mesh message and returns the routing decision.
-     * Route guard validation (TTL inflation, hop count monotonicity) is applied
-     * automatically by the router.
+     * Reads an invite without adding the person, so the app can ask first.
      */
-    fun `routeIncoming`(`rawMessage`: kotlin.ByteArray): FfiRouteDecision
+    fun `previewInvite`(`link`: kotlin.String): InvitePreview
     
-    /**
-     * Sets a duress passphrase. When entered at login, a decoy database is opened
-     * with innocent data while the real database stays hidden.
-     */
-    fun `setDuressPassphrase`(`passphrase`: kotlin.String)
+    fun `receive`(`link`: kotlin.String, `piece`: kotlin.ByteArray)
     
-    /**
-     * Starts a shared-phrase rendezvous search.
-     * Returns the token hex string and a serialized broadcast RouteRequest message.
-     */
-    fun `startPassphraseSearch`(`passphrase`: kotlin.String): kotlin.ByteArray
+    fun `removeGroupMember`(`groupId`: kotlin.String, `memberId`: kotlin.String)
     
-    /**
-     * Starts a phone-number rendezvous search.
-     * Returns serialized broadcast RouteRequest message.
-     */
-    fun `startPhoneSearch`(`myPhone`: kotlin.String, `theirPhone`: kotlin.String): kotlin.ByteArray
+    fun `renameContact`(`id`: kotlin.String, `name`: kotlin.String)
     
-    /**
-     * Stores a chat message locally.
-     */
-    fun `storeChatMessage`(`message`: FfiChatMessage)
+    fun `resetInvites`()
     
-    /**
-     * Returns the number of trusted developer keys.
-     */
-    fun `trustedDeveloperKeyCount`(): kotlin.UInt
+    fun `safetyNumber`(`id`: kotlin.String): kotlin.String
     
-    /**
-     * Updates the display name of an existing contact.
-     * Returns true if the contact was found and updated, false if not found.
-     */
-    fun `updateContactDisplayName`(`deviceId`: kotlin.String, `displayName`: kotlin.String): kotlin.Boolean
+    fun `searchPhone`(`myNumber`: kotlin.String, `theirNumber`: kotlin.String): Search
     
-    /**
-     * Updates the delivery status of a stored message.
-     */
-    fun `updateDeliveryStatus`(`messageId`: kotlin.String, `status`: kotlin.UByte)
+    fun `searchPhrase`(`phrase`: kotlin.String): Search
     
-    /**
-     * Verifies an APK against its signature using the trusted developer key store.
-     * `apk_hash`: SHA-256 hash of the APK file (32 bytes).
-     * `signature_bytes`: Serialized ApkSignature.
-     */
-    fun `verifyApkSignature`(`apkHash`: kotlin.ByteArray, `signatureBytes`: kotlin.ByteArray): FfiApkVerifyResult
+    fun `searches`(): List<Search>
     
-    /**
-     * Marks a Wi-Fi Direct transfer as completed.
-     */
-    fun `wifiDirectCompleteTransfer`(`transferIdHex`: kotlin.String): kotlin.Boolean
+    fun `sendMedia`(`conversationId`: kotlin.String, `kind`: MediaType, `data`: kotlin.ByteArray): ChatMessage
     
-    /**
-     * Notifies the Rust core that Wi-Fi Direct connection state changed.
-     * `state`: "disconnected", "connecting", "connected", "failed"
-     */
-    fun `wifiDirectConnectionChanged`(`state`: kotlin.String, `peerDeviceId`: kotlin.String?)
+    fun `sendText`(`conversationId`: kotlin.String, `text`: kotlin.String): ChatMessage
     
-    /**
-     * Queues a payload for Wi-Fi Direct transfer to a peer.
-     * Returns false if the queue is full or payload exceeds max size.
-     * `transfer_id_hex`: 32-byte message ID as hex string.
-     * `recipient_device_id`: peer's device ID as hex string.
-     */
-    fun `wifiDirectEnqueue`(`transferIdHex`: kotlin.String, `recipientDeviceId`: kotlin.String, `payload`: kotlin.ByteArray, `contentType`: kotlin.UByte, `nowSecs`: kotlin.ULong): kotlin.Boolean
+    fun `setBattery`(`percent`: kotlin.UByte)
     
-    /**
-     * Marks a Wi-Fi Direct transfer as failed. Retries up to 3 times before dropping.
-     */
-    fun `wifiDirectFailTransfer`(`transferIdHex`: kotlin.String): kotlin.Boolean
+    fun `setBatterySaver`(`on`: kotlin.Boolean)
     
-    /**
-     * Returns true if there are pending Wi-Fi Direct transfers.
-     */
-    fun `wifiDirectHasPending`(): kotlin.Boolean
+    fun `setMyName`(`name`: kotlin.String)
     
-    /**
-     * Returns the device ID of the peer with the most pending transfers.
-     * The platform layer uses this to know which peer to initiate Wi-Fi Direct with.
-     */
-    fun `wifiDirectMostNeededPeer`(): kotlin.String?
+    fun `setVerified`(`id`: kotlin.String, `verified`: kotlin.Boolean)
     
-    /**
-     * Returns the next pending transfer for a connected Wi-Fi Direct peer.
-     * Returns None if no transfers are pending for this peer.
-     */
-    fun `wifiDirectNextTransfer`(`peerDeviceId`: kotlin.String): kotlin.ByteArray?
+    fun `stats`(): MeshStats
     
-    /**
-     * Prunes expired Wi-Fi Direct transfers. Returns count removed.
-     */
-    fun `wifiDirectPruneExpired`(`nowSecs`: kotlin.ULong): kotlin.UInt
+    fun `takeEvents`(): List<FlareEvent>
     
     /**
-     * Returns Wi-Fi Direct transfer queue statistics.
+     * Call this once a minute and when the app starts.
      */
-    fun `wifiDirectStats`(): FfiWifiDirectStats
+    fun `tick`()
     
     companion object
 }
 
-/**
- * The main interface for mobile apps. Wraps identity, crypto, routing, and storage.
- * Thread-safe via internal Mutex guards.
- */
 open class FlareNode: Disposable, AutoCloseable, FlareNodeInterface {
 
     constructor(pointer: Pointer) {
@@ -2493,17 +1897,6 @@ open class FlareNode: Disposable, AutoCloseable, FlareNodeInterface {
         this.pointer = null
         this.cleanable = UniffiLib.CLEANER.register(this, UniffiCleanAction(pointer))
     }
-    /**
-     * Creates or loads a FlareNode. On first run, generates a new identity.
-     * On subsequent runs, loads the existing identity from the encrypted database.
-     */
-    constructor(`dbPath`: kotlin.String, `passphrase`: kotlin.String) :
-        this(
-    uniffiRustCallWithError(FlareException) { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_constructor_flarenode_new(
-        FfiConverterString.lower(`dbPath`),FfiConverterString.lower(`passphrase`),_status)
-}
-    )
 
     protected val pointer: Pointer?
     protected val cleanable: UniffiCleaner.Cleanable
@@ -2569,14 +1962,24 @@ open class FlareNode: Disposable, AutoCloseable, FlareNodeInterface {
     }
 
     
-    /**
-     * Returns the number of active rendezvous searches.
-     */override fun `activeSearchCount`(): kotlin.UInt {
-            return FfiConverterUInt.lift(
+    @Throws(FlareException::class)override fun `acceptRequest`(`id`: kotlin.String)
+        = 
     callWithPointer {
-    uniffiRustCall() { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_active_search_count(
-        it, _status)
+    uniffiRustCallWithError(FlareException) { _status ->
+    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_accept_request(
+        it, FfiConverterString.lower(`id`),_status)
+}
+    }
+    
+    
+
+    
+    @Throws(FlareException::class)override fun `addContact`(`link`: kotlin.String, `inPerson`: kotlin.Boolean): Contact {
+            return FfiConverterTypeContact.lift(
+    callWithPointer {
+    uniffiRustCallWithError(FlareException) { _status ->
+    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_add_contact(
+        it, FfiConverterString.lower(`link`),FfiConverterBoolean.lower(`inPerson`),_status)
 }
     }
     )
@@ -2584,147 +1987,36 @@ open class FlareNode: Disposable, AutoCloseable, FlareNodeInterface {
     
 
     
-    /**
-     * Adds or updates a contact.
-     */
-    @Throws(FlareException::class)override fun `addContact`(`contact`: FfiContact)
-        = 
-    callWithPointer {
-    uniffiRustCallWithError(FlareException) { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_add_contact(
-        it, FfiConverterTypeFfiContact.lower(`contact`),_status)
-}
-    }
-    
-    
-
-    
-    /**
-     * Adds a member to a group.
-     */
-    @Throws(FlareException::class)override fun `addGroupMember`(`groupId`: kotlin.String, `deviceId`: kotlin.String)
+    @Throws(FlareException::class)override fun `addGroupMember`(`groupId`: kotlin.String, `contactId`: kotlin.String)
         = 
     callWithPointer {
     uniffiRustCallWithError(FlareException) { _status ->
     UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_add_group_member(
-        it, FfiConverterString.lower(`groupId`),FfiConverterString.lower(`deviceId`),_status)
+        it, FfiConverterString.lower(`groupId`),FfiConverterString.lower(`contactId`),_status)
 }
     }
     
     
 
     
-    /**
-     * Adds a trusted developer public key (32 bytes).
-     * On first install, the installing APK's developer key is trusted (TOFU).
-     */
-    @Throws(FlareException::class)override fun `addTrustedDeveloperKey`(`publicKey`: kotlin.ByteArray)
-        = 
-    callWithPointer {
-    uniffiRustCallWithError(FlareException) { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_add_trusted_developer_key(
-        it, FfiConverterByteArray.lower(`publicKey`),_status)
-}
-    }
-    
-    
-
-    
-    /**
-     * Builds a broadcast mesh message (sent to all peers).
-     * The payload is NOT encrypted — broadcasts are signed but readable by all.
-     * content_type: same as build_mesh_message.
-     */
-    @Throws(FlareException::class)override fun `buildBroadcastMessage`(`plaintextPayload`: kotlin.ByteArray, `contentType`: kotlin.UByte): FfiMeshMessage {
-            return FfiConverterTypeFfiMeshMessage.lift(
-    callWithPointer {
-    uniffiRustCallWithError(FlareException) { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_build_broadcast_message(
-        it, FfiConverterByteArray.lower(`plaintextPayload`),FfiConverterUByte.lower(`contentType`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Sends a group message by encrypting it individually for each member.
-     * Returns the serialized mesh messages (one per member, excluding self).
-     */
-    @Throws(FlareException::class)override fun `buildGroupMessages`(`groupId`: kotlin.String, `encryptedPayloads`: List<kotlin.ByteArray>, `memberDeviceIds`: List<kotlin.String>): List<FfiMeshMessage> {
-            return FfiConverterSequenceTypeFfiMeshMessage.lift(
-    callWithPointer {
-    uniffiRustCallWithError(FlareException) { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_build_group_messages(
-        it, FfiConverterString.lower(`groupId`),FfiConverterSequenceByteArray.lower(`encryptedPayloads`),FfiConverterSequenceString.lower(`memberDeviceIds`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Builds a mesh message ready for BLE transmission.
-     * content_type: 1=Text, 2=VoiceMessage, 3=Image, 4=KeyExchange, 5=Acknowledgment, 6=ReadReceipt
-     */
-    @Throws(FlareException::class)override fun `buildMeshMessage`(`recipientDeviceId`: kotlin.String, `encryptedPayload`: kotlin.ByteArray, `contentType`: kotlin.UByte): FfiMeshMessage {
-            return FfiConverterTypeFfiMeshMessage.lift(
-    callWithPointer {
-    uniffiRustCallWithError(FlareException) { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_build_mesh_message(
-        it, FfiConverterString.lower(`recipientDeviceId`),FfiConverterByteArray.lower(`encryptedPayload`),FfiConverterUByte.lower(`contentType`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Builds broadcast messages for all active rendezvous searches.
-     * Call this periodically (e.g., every 30 seconds) to re-broadcast.
-     */
-    @Throws(FlareException::class)override fun `buildRendezvousBroadcasts`(): List<kotlin.ByteArray> {
-            return FfiConverterSequenceByteArray.lift(
-    callWithPointer {
-    uniffiRustCallWithError(FlareException) { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_build_rendezvous_broadcasts(
-        it, _status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Cancels an active rendezvous search by token hex string.
-     */
-    @Throws(FlareException::class)override fun `cancelSearch`(`tokenHex`: kotlin.String)
+    @Throws(FlareException::class)override fun `cancelSearch`(`id`: kotlin.String)
         = 
     callWithPointer {
     uniffiRustCallWithError(FlareException) { _status ->
     UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_cancel_search(
-        it, FfiConverterString.lower(`tokenHex`),_status)
+        it, FfiConverterString.lower(`id`),_status)
 }
     }
     
     
 
     
-    /**
-     * Checks whether the given passphrase is the duress passphrase.
-     * The mobile app should call this BEFORE opening the main database.
-     * If true, the app should open the decoy database instead.
-     */
-    @Throws(FlareException::class)override fun `checkDuressPassphrase`(`passphrase`: kotlin.String): kotlin.Boolean {
-            return FfiConverterBoolean.lift(
+    @Throws(FlareException::class)override fun `contact`(`id`: kotlin.String): Contact {
+            return FfiConverterTypeContact.lift(
     callWithPointer {
     uniffiRustCallWithError(FlareException) { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_check_duress_passphrase(
-        it, FfiConverterString.lower(`passphrase`),_status)
+    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_contact(
+        it, FfiConverterString.lower(`id`),_status)
 }
     }
     )
@@ -2732,48 +2024,25 @@ open class FlareNode: Disposable, AutoCloseable, FlareNodeInterface {
     
 
     
-    /**
-     * Removes the duress passphrase configuration.
-     */
-    @Throws(FlareException::class)override fun `clearDuressPassphrase`()
-        = 
+    @Throws(FlareException::class)override fun `contactRequests`(): List<Contact> {
+            return FfiConverterSequenceTypeContact.lift(
     callWithPointer {
     uniffiRustCallWithError(FlareException) { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_clear_duress_passphrase(
+    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_contact_requests(
         it, _status)
 }
     }
-    
-    
-
-    
-    /**
-     * Compresses a payload for efficient BLE transmission.
-     * Compression is already integrated into encrypt/decrypt, but this
-     * is exposed for direct use (e.g., compressing non-encrypted data).
-     */override fun `compress`(`data`: kotlin.ByteArray): kotlin.ByteArray {
-            return FfiConverterByteArray.lift(
-    callWithPointer {
-    uniffiRustCall() { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_compress(
-        it, FfiConverterByteArray.lower(`data`),_status)
-}
-    }
     )
     }
     
 
     
-    /**
-     * Creates a delivery acknowledgment for a received message.
-     * Returns serialized mesh message bytes ready for BLE transmission.
-     */
-    @Throws(FlareException::class)override fun `createDeliveryAck`(`originalMessageId`: kotlin.String, `senderDeviceId`: kotlin.String): kotlin.ByteArray {
-            return FfiConverterByteArray.lift(
+    @Throws(FlareException::class)override fun `contacts`(): List<Contact> {
+            return FfiConverterSequenceTypeContact.lift(
     callWithPointer {
     uniffiRustCallWithError(FlareException) { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_create_delivery_ack(
-        it, FfiConverterString.lower(`originalMessageId`),FfiConverterString.lower(`senderDeviceId`),_status)
+    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_contacts(
+        it, _status)
 }
     }
     )
@@ -2781,16 +2050,12 @@ open class FlareNode: Disposable, AutoCloseable, FlareNodeInterface {
     
 
     
-    /**
-     * Encrypts a plaintext message for a specific recipient.
-     * Returns the encrypted payload bytes.
-     */
-    @Throws(FlareException::class)override fun `createEncryptedMessage`(`recipientDeviceId`: kotlin.String, `recipientAgreementKey`: kotlin.ByteArray, `plaintext`: kotlin.String): kotlin.ByteArray {
-            return FfiConverterByteArray.lift(
+    @Throws(FlareException::class)override fun `conversations`(): List<Conversation> {
+            return FfiConverterSequenceTypeConversation.lift(
     callWithPointer {
     uniffiRustCallWithError(FlareException) { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_create_encrypted_message(
-        it, FfiConverterString.lower(`recipientDeviceId`),FfiConverterByteArray.lower(`recipientAgreementKey`),FfiConverterString.lower(`plaintext`),_status)
+    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_conversations(
+        it, _status)
 }
     }
     )
@@ -2798,194 +2063,113 @@ open class FlareNode: Disposable, AutoCloseable, FlareNodeInterface {
     
 
     
-    /**
-     * Creates a new group.
-     */
-    @Throws(FlareException::class)override fun `createGroup`(`groupId`: kotlin.String, `groupName`: kotlin.String)
-        = 
+    @Throws(FlareException::class)override fun `createGroup`(`name`: kotlin.String, `memberIds`: List<kotlin.String>): GroupInfo {
+            return FfiConverterTypeGroupInfo.lift(
     callWithPointer {
     uniffiRustCallWithError(FlareException) { _status ->
     UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_create_group(
-        it, FfiConverterString.lower(`groupId`),FfiConverterString.lower(`groupName`),_status)
-}
-    }
-    
-    
-
-    
-    /**
-     * Creates a read receipt for a message the user has viewed.
-     * Returns serialized mesh message bytes ready for BLE transmission.
-     */
-    @Throws(FlareException::class)override fun `createReadReceipt`(`originalMessageId`: kotlin.String, `senderDeviceId`: kotlin.String): kotlin.ByteArray {
-            return FfiConverterByteArray.lift(
-    callWithPointer {
-    uniffiRustCallWithError(FlareException) { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_create_read_receipt(
-        it, FfiConverterString.lower(`originalMessageId`),FfiConverterString.lower(`senderDeviceId`),_status)
+        it, FfiConverterString.lower(`name`),FfiConverterSequenceString.lower(`memberIds`),_status)
 }
     }
     )
     }
     
 
-    
-    /**
-     * Creates a sender key for a group and returns the distribution bytes.
-     * The distribution bytes should be sent to each group member via
-     * their existing pairwise DH channel (one-time per member).
-     */
-    @Throws(FlareException::class)override fun `createSenderKey`(`groupId`: kotlin.String): kotlin.ByteArray {
-            return FfiConverterByteArray.lift(
+    override fun `dataMoved`()
+        = 
     callWithPointer {
-    uniffiRustCallWithError(FlareException) { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_create_sender_key(
-        it, FfiConverterString.lower(`groupId`),_status)
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_data_moved(
+        it, _status)
 }
     }
-    )
-    }
+    
     
 
     
-    /**
-     * Decompresses a payload that was compressed with `compress`.
-     */
-    @Throws(FlareException::class)override fun `decompress`(`data`: kotlin.ByteArray): kotlin.ByteArray {
-            return FfiConverterByteArray.lift(
+    @Throws(FlareException::class)override fun `declineRequest`(`id`: kotlin.String)
+        = 
     callWithPointer {
     uniffiRustCallWithError(FlareException) { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_decompress(
-        it, FfiConverterByteArray.lower(`data`),_status)
+    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_decline_request(
+        it, FfiConverterString.lower(`id`),_status)
 }
     }
-    )
-    }
+    
     
 
     
-    /**
-     * Decrypts a group message using the sender's key.
-     * Returns the plaintext string, or None if decryption fails.
-     */
-    @Throws(FlareException::class)override fun `decryptGroupSenderKey`(`groupId`: kotlin.String, `senderDeviceId`: kotlin.String, `encryptedBytes`: kotlin.ByteArray): kotlin.String? {
-            return FfiConverterOptionalString.lift(
-    callWithPointer {
-    uniffiRustCallWithError(FlareException) { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_decrypt_group_sender_key(
-        it, FfiConverterString.lower(`groupId`),FfiConverterString.lower(`senderDeviceId`),FfiConverterByteArray.lower(`encryptedBytes`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Decrypts an incoming encrypted message from a sender.
-     * Returns the plaintext string, or None if decryption fails.
-     */
-    @Throws(FlareException::class)override fun `decryptIncomingMessage`(`senderDeviceId`: kotlin.String, `senderAgreementKey`: kotlin.ByteArray, `encryptedData`: kotlin.ByteArray): kotlin.String? {
-            return FfiConverterOptionalString.lift(
-    callWithPointer {
-    uniffiRustCallWithError(FlareException) { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_decrypt_incoming_message(
-        it, FfiConverterString.lower(`senderDeviceId`),FfiConverterByteArray.lower(`senderAgreementKey`),FfiConverterByteArray.lower(`encryptedData`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Deletes a contact and all associated data (conversation, messages).
-     * Returns true if the contact was found and deleted, false if not found.
-     */
-    @Throws(FlareException::class)override fun `deleteContact`(`deviceId`: kotlin.String): kotlin.Boolean {
-            return FfiConverterBoolean.lift(
+    @Throws(FlareException::class)override fun `deleteContact`(`id`: kotlin.String)
+        = 
     callWithPointer {
     uniffiRustCallWithError(FlareException) { _status ->
     UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_delete_contact(
-        it, FfiConverterString.lower(`deviceId`),_status)
+        it, FfiConverterString.lower(`id`),_status)
 }
     }
-    )
-    }
+    
     
 
     
-    /**
-     * Encrypts a plaintext message for a group using sender keys.
-     * Returns serialized SenderKeyMessage bytes.
-     * The group must have been set up via `create_sender_key` first.
-     */
-    @Throws(FlareException::class)override fun `encryptGroupSenderKey`(`groupId`: kotlin.String, `plaintext`: kotlin.String): kotlin.ByteArray {
-            return FfiConverterByteArray.lift(
+    @Throws(FlareException::class)override fun `deleteConversation`(`conversationId`: kotlin.String)
+        = 
     callWithPointer {
     uniffiRustCallWithError(FlareException) { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_encrypt_group_sender_key(
-        it, FfiConverterString.lower(`groupId`),FfiConverterString.lower(`plaintext`),_status)
+    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_delete_conversation(
+        it, FfiConverterString.lower(`conversationId`),_status)
 }
     }
-    )
-    }
+    
     
 
     
-    /**
-     * Exports the neighborhood filter bitmap for exchange with a remote peer.
-     */override fun `exportNeighborhoodBitmap`(): kotlin.ByteArray {
-            return FfiConverterByteArray.lift(
-    callWithPointer {
-    uniffiRustCall() { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_export_neighborhood_bitmap(
-        it, _status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Returns the device ID as a hex string.
-     */override fun `getDeviceId`(): kotlin.String {
-            return FfiConverterString.lift(
-    callWithPointer {
-    uniffiRustCall() { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_get_device_id(
-        it, _status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Gets all member device IDs for a group.
-     */
-    @Throws(FlareException::class)override fun `getGroupMembers`(`groupId`: kotlin.String): List<kotlin.String> {
-            return FfiConverterSequenceString.lift(
+    @Throws(FlareException::class)override fun `deleteGroup`(`groupId`: kotlin.String)
+        = 
     callWithPointer {
     uniffiRustCallWithError(FlareException) { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_get_group_members(
+    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_delete_group(
         it, FfiConverterString.lower(`groupId`),_status)
 }
     }
+    
+    
+
+    
+    /**
+     * Phones change their Bluetooth address, so an app can open a second link
+     * to the same phone. Give the links that the app opened, the oldest first.
+     * The result is the ones that it should close.
+     */override fun `extraLinks`(`links`: List<kotlin.String>): List<kotlin.String> {
+            return FfiConverterSequenceString.lift(
+    callWithPointer {
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_extra_links(
+        it, FfiConverterSequenceString.lower(`links`),_status)
+}
+    }
     )
     }
     
 
     
-    /**
-     * Returns current mesh network status.
-     */override fun `getMeshStatus`(): FfiMeshStatus {
-            return FfiConverterTypeFfiMeshStatus.lift(
+    @Throws(FlareException::class)override fun `group`(`id`: kotlin.String): GroupInfo {
+            return FfiConverterTypeGroupInfo.lift(
     callWithPointer {
-    uniffiRustCall() { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_get_mesh_status(
+    uniffiRustCallWithError(FlareException) { _status ->
+    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_group(
+        it, FfiConverterString.lower(`id`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    @Throws(FlareException::class)override fun `groups`(): List<GroupInfo> {
+            return FfiConverterSequenceTypeGroupInfo.lift(
+    callWithPointer {
+    uniffiRustCallWithError(FlareException) { _status ->
+    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_groups(
         it, _status)
 }
     }
@@ -2994,14 +2178,103 @@ open class FlareNode: Disposable, AutoCloseable, FlareNodeInterface {
     
 
     
-    /**
-     * Gets all messages for a conversation, ordered by creation time.
-     */
-    @Throws(FlareException::class)override fun `getMessagesForConversation`(`conversationId`: kotlin.String): List<FfiChatMessage> {
-            return FfiConverterSequenceTypeFfiChatMessage.lift(
+    @Throws(FlareException::class)override fun `leaveGroup`(`groupId`: kotlin.String)
+        = 
     callWithPointer {
     uniffiRustCallWithError(FlareException) { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_get_messages_for_conversation(
+    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_leave_group(
+        it, FfiConverterString.lower(`groupId`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * False if too many links are open; the app should close this one.
+     */override fun `linkConnected`(`link`: kotlin.String, `kind`: LinkType): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    callWithPointer {
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_link_connected(
+        it, FfiConverterString.lower(`link`),FfiConverterTypeLinkType.lower(`kind`),_status)
+}
+    }
+    )
+    }
+    
+
+    override fun `linkDisconnected`(`link`: kotlin.String)
+        = 
+    callWithPointer {
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_link_disconnected(
+        it, FfiConverterString.lower(`link`),_status)
+}
+    }
+    
+    
+
+    override fun `linkSendFailed`(`link`: kotlin.String)
+        = 
+    callWithPointer {
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_link_send_failed(
+        it, FfiConverterString.lower(`link`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Links that have something to send.
+     */override fun `linksWaiting`(): List<kotlin.String> {
+            return FfiConverterSequenceString.lift(
+    callWithPointer {
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_links_waiting(
+        it, _status)
+}
+    }
+    )
+    }
+    
+
+    
+    @Throws(FlareException::class)override fun `markRead`(`conversationId`: kotlin.String, `tellSenders`: kotlin.Boolean)
+        = 
+    callWithPointer {
+    uniffiRustCallWithError(FlareException) { _status ->
+    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_mark_read(
+        it, FfiConverterString.lower(`conversationId`),FfiConverterBoolean.lower(`tellSenders`),_status)
+}
+    }
+    
+    
+
+    
+    @Throws(FlareException::class)override fun `message`(`id`: kotlin.String): ChatMessage {
+            return FfiConverterTypeChatMessage.lift(
+    callWithPointer {
+    uniffiRustCallWithError(FlareException) { _status ->
+    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_message(
+        it, FfiConverterString.lower(`id`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * `data` is empty in this list. `message` gives a photo or a sound.
+     */
+    @Throws(FlareException::class)override fun `messages`(`conversationId`: kotlin.String): List<ChatMessage> {
+            return FfiConverterSequenceTypeChatMessage.lift(
+    callWithPointer {
+    uniffiRustCallWithError(FlareException) { _status ->
+    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_messages(
         it, FfiConverterString.lower(`conversationId`),_status)
 }
     }
@@ -3009,77 +2282,11 @@ open class FlareNode: Disposable, AutoCloseable, FlareNodeInterface {
     }
     
 
-    
-    /**
-     * Gets stored messages that should be forwarded to a specific peer.
-     */override fun `getMessagesForPeer`(`deviceId`: kotlin.String): List<kotlin.ByteArray> {
-            return FfiConverterSequenceByteArray.lift(
-    callWithPointer {
-    uniffiRustCall() { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_get_messages_for_peer(
-        it, FfiConverterString.lower(`deviceId`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Returns serialized peer info bytes for BLE advertising.
-     * Contains: protocol_version (1) + device_id short (4) = 5 bytes
-     */override fun `getPeerInfoBytes`(): kotlin.ByteArray {
-            return FfiConverterByteArray.lift(
-    callWithPointer {
-    uniffiRustCall() { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_get_peer_info_bytes(
-        it, _status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Gets all pending outbound messages.
-     */
-    @Throws(FlareException::class)override fun `getPendingOutbound`(): List<FfiChatMessage> {
-            return FfiConverterSequenceTypeFfiChatMessage.lift(
-    callWithPointer {
-    uniffiRustCallWithError(FlareException) { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_get_pending_outbound(
-        it, _status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Returns the public identity (safe to share).
-     */
-    @Throws(FlareException::class)override fun `getPublicIdentity`(): FfiPublicIdentity {
-            return FfiConverterTypeFfiPublicIdentity.lift(
-    callWithPointer {
-    uniffiRustCallWithError(FlareException) { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_get_public_identity(
-        it, _status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Returns the safety number for contact verification.
-     */override fun `getSafetyNumber`(): kotlin.String {
+    override fun `myId`(): kotlin.String {
             return FfiConverterString.lift(
     callWithPointer {
     uniffiRustCall() { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_get_safety_number(
+    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_my_id(
         it, _status)
 }
     }
@@ -3089,137 +2296,26 @@ open class FlareNode: Disposable, AutoCloseable, FlareNodeInterface {
 
     
     /**
-     * Returns detailed store statistics.
-     */override fun `getStoreStats`(): FfiStoreStats {
-            return FfiConverterTypeFfiStoreStats.lift(
-    callWithPointer {
-    uniffiRustCall() { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_get_store_stats(
-        it, _status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Returns true if a duress passphrase has been configured.
+     * The text for your QR code and your invite link.
      */
-    @Throws(FlareException::class)override fun `hasDuressPassphrase`(): kotlin.Boolean {
-            return FfiConverterBoolean.lift(
-    callWithPointer {
-    uniffiRustCallWithError(FlareException) { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_has_duress_passphrase(
-        it, _status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Imports phone contacts and pre-computes bilateral rendezvous tokens.
-     * The user's own phone number must be registered first via register_my_phone.
-     * Returns the number of tokens generated.
-     */
-    @Throws(FlareException::class)override fun `importPhoneContacts`(`myPhone`: kotlin.String, `contacts`: List<kotlin.String>): kotlin.UInt {
-            return FfiConverterUInt.lift(
-    callWithPointer {
-    uniffiRustCallWithError(FlareException) { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_import_phone_contacts(
-        it, FfiConverterString.lower(`myPhone`),FfiConverterSequenceString.lower(`contacts`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Invalidates all sender keys for a group (call on membership change).
-     */override fun `invalidateGroupKeys`(`groupId`: kotlin.String)
-        = 
-    callWithPointer {
-    uniffiRustCall() { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_invalidate_group_keys(
-        it, FfiConverterString.lower(`groupId`),_status)
-}
-    }
-    
-    
-
-    
-    /**
-     * Lists all contacts.
-     */
-    @Throws(FlareException::class)override fun `listContacts`(): List<FfiContact> {
-            return FfiConverterSequenceTypeFfiContact.lift(
-    callWithPointer {
-    uniffiRustCallWithError(FlareException) { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_list_contacts(
-        it, _status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Lists all groups.
-     */
-    @Throws(FlareException::class)override fun `listGroups`(): List<FfiGroup> {
-            return FfiConverterSequenceTypeFfiGroup.lift(
-    callWithPointer {
-    uniffiRustCallWithError(FlareException) { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_list_groups(
-        it, _status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Notifies the router that a peer has connected.
-     */override fun `notifyPeerConnected`(`deviceId`: kotlin.String)
-        = 
-    callWithPointer {
-    uniffiRustCall() { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_notify_peer_connected(
-        it, FfiConverterString.lower(`deviceId`),_status)
-}
-    }
-    
-    
-
-    
-    /**
-     * Parses a raw mesh message received from BLE.
-     */
-    @Throws(FlareException::class)override fun `parseMeshMessage`(`rawData`: kotlin.ByteArray): FfiMeshMessage? {
-            return FfiConverterOptionalTypeFfiMeshMessage.lift(
-    callWithPointer {
-    uniffiRustCallWithError(FlareException) { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_parse_mesh_message(
-        it, FfiConverterByteArray.lower(`rawData`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Returns the current power tier without re-evaluating.
-     */override fun `powerCurrentTier`(): kotlin.String {
+    @Throws(FlareException::class)override fun `myInvite`(): kotlin.String {
             return FfiConverterString.lift(
     callWithPointer {
-    uniffiRustCall() { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_power_current_tier(
+    uniffiRustCallWithError(FlareException) { _status ->
+    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_my_invite(
+        it, _status)
+}
+    }
+    )
+    }
+    
+
+    
+    @Throws(FlareException::class)override fun `myName`(): kotlin.String {
+            return FfiConverterString.lift(
+    callWithPointer {
+    uniffiRustCallWithError(FlareException) { _status ->
+    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_my_name(
         it, _status)
 }
     }
@@ -3229,14 +2325,40 @@ open class FlareNode: Disposable, AutoCloseable, FlareNodeInterface {
 
     
     /**
-     * Evaluates the current state and returns the recommended power tier.
-     * Call this periodically (e.g., every scan cycle) from the mobile layer.
-     */override fun `powerEvaluate`(`nowSecs`: kotlin.Long): FfiPowerTierRecommendation {
-            return FfiConverterTypeFfiPowerTierRecommendation.lift(
+     * The next bytes to send on a link, at most `mtu` long. Ask again when the
+     * radio has sent them, also if you expect nothing more: this tells the core
+     * that the message is out.
+     */
+    @Throws(FlareException::class)override fun `nextPiece`(`link`: kotlin.String, `mtu`: kotlin.UInt): kotlin.ByteArray? {
+            return FfiConverterOptionalByteArray.lift(
+    callWithPointer {
+    uniffiRustCallWithError(FlareException) { _status ->
+    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_next_piece(
+        it, FfiConverterString.lower(`link`),FfiConverterUInt.lower(`mtu`),_status)
+}
+    }
+    )
+    }
+    
+
+    override fun `peerDiscovered`()
+        = 
     callWithPointer {
     uniffiRustCall() { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_power_evaluate(
-        it, FfiConverterLong.lower(`nowSecs`),_status)
+    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_peer_discovered(
+        it, _status)
+}
+    }
+    
+    
+
+    
+    @Throws(FlareException::class)override fun `powerPlan`(): PowerPlan {
+            return FfiConverterTypePowerPlan.lift(
+    callWithPointer {
+    uniffiRustCallWithError(FlareException) { _status ->
+    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_power_plan(
+        it, _status)
 }
     }
     )
@@ -3245,199 +2367,209 @@ open class FlareNode: Disposable, AutoCloseable, FlareNodeInterface {
 
     
     /**
-     * Notifies the power manager that data was sent or received.
-     * Call this on every incoming/outgoing message to trigger High tier promotion.
-     */override fun `powerOnDataActivity`(`nowSecs`: kotlin.Long)
+     * Reads an invite without adding the person, so the app can ask first.
+     */
+    @Throws(FlareException::class)override fun `previewInvite`(`link`: kotlin.String): InvitePreview {
+            return FfiConverterTypeInvitePreview.lift(
+    callWithPointer {
+    uniffiRustCallWithError(FlareException) { _status ->
+    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_preview_invite(
+        it, FfiConverterString.lower(`link`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    @Throws(FlareException::class)override fun `receive`(`link`: kotlin.String, `piece`: kotlin.ByteArray)
         = 
     callWithPointer {
-    uniffiRustCall() { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_power_on_data_activity(
-        it, FfiConverterLong.lower(`nowSecs`),_status)
+    uniffiRustCallWithError(FlareException) { _status ->
+    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_receive(
+        it, FfiConverterString.lower(`link`),FfiConverterByteArray.lower(`piece`),_status)
 }
     }
     
     
 
     
-    /**
-     * Notifies the power manager that a peer was discovered via BLE scan.
-     */override fun `powerOnPeerDiscovered`(`nowSecs`: kotlin.Long)
+    @Throws(FlareException::class)override fun `removeGroupMember`(`groupId`: kotlin.String, `memberId`: kotlin.String)
         = 
     callWithPointer {
-    uniffiRustCall() { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_power_on_peer_discovered(
-        it, FfiConverterLong.lower(`nowSecs`),_status)
+    uniffiRustCallWithError(FlareException) { _status ->
+    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_remove_group_member(
+        it, FfiConverterString.lower(`groupId`),FfiConverterString.lower(`memberId`),_status)
 }
     }
     
     
 
     
-    /**
-     * Sets whether the user has enabled battery saver mode.
-     */override fun `powerSetBatterySaver`(`enabled`: kotlin.Boolean)
+    @Throws(FlareException::class)override fun `renameContact`(`id`: kotlin.String, `name`: kotlin.String)
         = 
     callWithPointer {
-    uniffiRustCall() { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_power_set_battery_saver(
-        it, FfiConverterBoolean.lower(`enabled`),_status)
+    uniffiRustCallWithError(FlareException) { _status ->
+    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_rename_contact(
+        it, FfiConverterString.lower(`id`),FfiConverterString.lower(`name`),_status)
 }
     }
     
     
 
     
-    /**
-     * Updates whether there are pending outbound messages.
-     */override fun `powerSetHasPendingOutbound`(`hasPending`: kotlin.Boolean)
+    @Throws(FlareException::class)override fun `resetInvites`()
         = 
     callWithPointer {
-    uniffiRustCall() { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_power_set_has_pending_outbound(
-        it, FfiConverterBoolean.lower(`hasPending`),_status)
+    uniffiRustCallWithError(FlareException) { _status ->
+    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_reset_invites(
+        it, _status)
 }
     }
     
     
 
     
-    /**
-     * Updates the battery percentage in the power manager.
-     */override fun `powerUpdateBattery`(`percent`: kotlin.UByte)
+    @Throws(FlareException::class)override fun `safetyNumber`(`id`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    callWithPointer {
+    uniffiRustCallWithError(FlareException) { _status ->
+    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_safety_number(
+        it, FfiConverterString.lower(`id`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    @Throws(FlareException::class)override fun `searchPhone`(`myNumber`: kotlin.String, `theirNumber`: kotlin.String): Search {
+            return FfiConverterTypeSearch.lift(
+    callWithPointer {
+    uniffiRustCallWithError(FlareException) { _status ->
+    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_search_phone(
+        it, FfiConverterString.lower(`myNumber`),FfiConverterString.lower(`theirNumber`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    @Throws(FlareException::class)override fun `searchPhrase`(`phrase`: kotlin.String): Search {
+            return FfiConverterTypeSearch.lift(
+    callWithPointer {
+    uniffiRustCallWithError(FlareException) { _status ->
+    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_search_phrase(
+        it, FfiConverterString.lower(`phrase`),_status)
+}
+    }
+    )
+    }
+    
+
+    override fun `searches`(): List<Search> {
+            return FfiConverterSequenceTypeSearch.lift(
+    callWithPointer {
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_searches(
+        it, _status)
+}
+    }
+    )
+    }
+    
+
+    
+    @Throws(FlareException::class)override fun `sendMedia`(`conversationId`: kotlin.String, `kind`: MediaType, `data`: kotlin.ByteArray): ChatMessage {
+            return FfiConverterTypeChatMessage.lift(
+    callWithPointer {
+    uniffiRustCallWithError(FlareException) { _status ->
+    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_send_media(
+        it, FfiConverterString.lower(`conversationId`),FfiConverterTypeMediaType.lower(`kind`),FfiConverterByteArray.lower(`data`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    @Throws(FlareException::class)override fun `sendText`(`conversationId`: kotlin.String, `text`: kotlin.String): ChatMessage {
+            return FfiConverterTypeChatMessage.lift(
+    callWithPointer {
+    uniffiRustCallWithError(FlareException) { _status ->
+    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_send_text(
+        it, FfiConverterString.lower(`conversationId`),FfiConverterString.lower(`text`),_status)
+}
+    }
+    )
+    }
+    
+
+    override fun `setBattery`(`percent`: kotlin.UByte)
         = 
     callWithPointer {
     uniffiRustCall() { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_power_update_battery(
+    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_set_battery(
         it, FfiConverterUByte.lower(`percent`),_status)
 }
     }
     
     
 
-    
-    /**
-     * Updates the connected peer count in the power manager.
-     */override fun `powerUpdateConnectedPeers`(`count`: kotlin.UInt)
+    override fun `setBatterySaver`(`on`: kotlin.Boolean)
         = 
     callWithPointer {
     uniffiRustCall() { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_power_update_connected_peers(
-        it, FfiConverterUInt.lower(`count`),_status)
+    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_set_battery_saver(
+        it, FfiConverterBoolean.lower(`on`),_status)
 }
     }
     
     
 
     
-    /**
-     * Prepares a raw mesh message for relay by incrementing its hop count.
-     * Returns the updated serialized message, or an error if hop limit is reached.
-     */
-    @Throws(FlareException::class)override fun `prepareForRelay`(`rawMessage`: kotlin.ByteArray): kotlin.ByteArray {
-            return FfiConverterByteArray.lift(
-    callWithPointer {
-    uniffiRustCallWithError(FlareException) { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_prepare_for_relay(
-        it, FfiConverterByteArray.lower(`rawMessage`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Processes a remote peer's neighborhood bitmap.
-     * Returns the encounter type as a string: "local", "bridge", or "intermediate".
-     * If "bridge", stored messages have their TTL automatically extended.
-     */override fun `processRemoteNeighborhood`(`remoteBitmap`: kotlin.ByteArray): kotlin.String {
-            return FfiConverterString.lift(
-    callWithPointer {
-    uniffiRustCall() { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_process_remote_neighborhood(
-        it, FfiConverterByteArray.lower(`remoteBitmap`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Processes a remote peer's neighborhood bitmap and tags the peer
-     * for neighborhood-aware routing. Bridge peers will be prioritized
-     * in future routing decisions.
-     */override fun `processRemoteNeighborhoodForPeer`(`peerDeviceId`: kotlin.String, `remoteBitmap`: kotlin.ByteArray): kotlin.String {
-            return FfiConverterString.lift(
-    callWithPointer {
-    uniffiRustCall() { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_process_remote_neighborhood_for_peer(
-        it, FfiConverterString.lower(`peerDeviceId`),FfiConverterByteArray.lower(`remoteBitmap`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Processes an incoming RouteRequest or RouteReply message.
-     * For RouteRequest: checks if token matches, generates reply if so.
-     * For RouteReply: decrypts discovered contact identity.
-     * Returns: (discovered_contact, reply_bytes_to_send)
-     */
-    @Throws(FlareException::class)override fun `processRendezvousMessage`(`rawPayload`: kotlin.ByteArray, `contentType`: kotlin.UByte): FfiDiscoveredContact? {
-            return FfiConverterOptionalTypeFfiDiscoveredContact.lift(
-    callWithPointer {
-    uniffiRustCallWithError(FlareException) { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_process_rendezvous_message(
-        it, FfiConverterByteArray.lower(`rawPayload`),FfiConverterUByte.lower(`contentType`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Processes a RouteRequest and returns reply bytes to send back, if matched.
-     */
-    @Throws(FlareException::class)override fun `processRendezvousRequest`(`rawPayload`: kotlin.ByteArray, `senderDeviceId`: kotlin.String): kotlin.ByteArray? {
-            return FfiConverterOptionalByteArray.lift(
-    callWithPointer {
-    uniffiRustCallWithError(FlareException) { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_process_rendezvous_request(
-        it, FfiConverterByteArray.lower(`rawPayload`),FfiConverterString.lower(`senderDeviceId`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Processes a received sender key distribution from another group member.
-     * Call this when receiving a key distribution via pairwise DH channel.
-     */
-    @Throws(FlareException::class)override fun `processSenderKeyDistribution`(`distributionBytes`: kotlin.ByteArray)
+    @Throws(FlareException::class)override fun `setMyName`(`name`: kotlin.String)
         = 
     callWithPointer {
     uniffiRustCallWithError(FlareException) { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_process_sender_key_distribution(
-        it, FfiConverterByteArray.lower(`distributionBytes`),_status)
+    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_set_my_name(
+        it, FfiConverterString.lower(`name`),_status)
 }
     }
     
     
 
     
-    /**
-     * Prunes expired messages from the routing store.
-     */override fun `pruneExpiredMessages`(): kotlin.UInt {
-            return FfiConverterUInt.lift(
+    @Throws(FlareException::class)override fun `setVerified`(`id`: kotlin.String, `verified`: kotlin.Boolean)
+        = 
+    callWithPointer {
+    uniffiRustCallWithError(FlareException) { _status ->
+    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_set_verified(
+        it, FfiConverterString.lower(`id`),FfiConverterBoolean.lower(`verified`),_status)
+}
+    }
+    
+    
+
+    
+    @Throws(FlareException::class)override fun `stats`(): MeshStats {
+            return FfiConverterTypeMeshStats.lift(
+    callWithPointer {
+    uniffiRustCallWithError(FlareException) { _status ->
+    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_stats(
+        it, _status)
+}
+    }
+    )
+    }
+    
+
+    override fun `takeEvents`(): List<FlareEvent> {
+            return FfiConverterSequenceTypeFlareEvent.lift(
     callWithPointer {
     uniffiRustCall() { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_prune_expired_messages(
+    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_take_events(
         it, _status)
 }
     }
@@ -3447,397 +2579,40 @@ open class FlareNode: Disposable, AutoCloseable, FlareNodeInterface {
 
     
     /**
-     * Queues an outbound message for delivery.
+     * Call this once a minute and when the app starts.
      */
-    @Throws(FlareException::class)override fun `queueOutboundMessage`(`messageId`: kotlin.String, `recipientDeviceId`: kotlin.String, `encryptedPayload`: kotlin.ByteArray)
+    @Throws(FlareException::class)override fun `tick`()
         = 
     callWithPointer {
     uniffiRustCallWithError(FlareException) { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_queue_outbound_message(
-        it, FfiConverterString.lower(`messageId`),FfiConverterString.lower(`recipientDeviceId`),FfiConverterByteArray.lower(`encryptedPayload`),_status)
-}
-    }
-    
-    
-
-    
-    /**
-     * Returns the recommended transfer strategy for a message based on
-     * content type and payload size. The platform layer uses this to decide
-     * whether to send via BLE mesh relay or queue for Wi-Fi Direct.
-     *
-     * `content_type`: same codes as build_mesh_message (0x01=Text, 0x02=Voice, etc.)
-     * `payload_bytes`: size of the encrypted payload in bytes.
-     */override fun `recommendTransferStrategy`(`contentType`: kotlin.UByte, `payloadBytes`: kotlin.UInt): FfiTransferRecommendation {
-            return FfiConverterTypeFfiTransferRecommendation.lift(
-    callWithPointer {
-    uniffiRustCall() { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_recommend_transfer_strategy(
-        it, FfiConverterUByte.lower(`contentType`),FfiConverterUInt.lower(`payloadBytes`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Records a peer's short ID (4 bytes) in the neighborhood filter.
-     * Call this whenever a peer is discovered via BLE scan.
-     */override fun `recordNeighborhoodPeer`(`shortId`: kotlin.ByteArray)
-        = 
-    callWithPointer {
-    uniffiRustCall() { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_record_neighborhood_peer(
-        it, FfiConverterByteArray.lower(`shortId`),_status)
-}
-    }
-    
-    
-
-    
-    /**
-     * Registers the user's phone number for incoming rendezvous searches.
-     * Stores a hash of the phone number (never the number itself).
-     */
-    @Throws(FlareException::class)override fun `registerMyPhone`(`phoneNumber`: kotlin.String)
-        = 
-    callWithPointer {
-    uniffiRustCallWithError(FlareException) { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_register_my_phone(
-        it, FfiConverterString.lower(`phoneNumber`),_status)
-}
-    }
-    
-    
-
-    
-    /**
-     * Removes a delivered message from the outbox.
-     */
-    @Throws(FlareException::class)override fun `removeFromOutbox`(`messageId`: kotlin.String)
-        = 
-    callWithPointer {
-    uniffiRustCallWithError(FlareException) { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_remove_from_outbox(
-        it, FfiConverterString.lower(`messageId`),_status)
-}
-    }
-    
-    
-
-    
-    /**
-     * Removes a member from a group.
-     */
-    @Throws(FlareException::class)override fun `removeGroupMember`(`groupId`: kotlin.String, `deviceId`: kotlin.String)
-        = 
-    callWithPointer {
-    uniffiRustCallWithError(FlareException) { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_remove_group_member(
-        it, FfiConverterString.lower(`groupId`),FfiConverterString.lower(`deviceId`),_status)
-}
-    }
-    
-    
-
-    
-    /**
-     * Routes an incoming mesh message and returns the routing decision.
-     * Route guard validation (TTL inflation, hop count monotonicity) is applied
-     * automatically by the router.
-     */override fun `routeIncoming`(`rawMessage`: kotlin.ByteArray): FfiRouteDecision {
-            return FfiConverterTypeFfiRouteDecision.lift(
-    callWithPointer {
-    uniffiRustCall() { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_route_incoming(
-        it, FfiConverterByteArray.lower(`rawMessage`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Sets a duress passphrase. When entered at login, a decoy database is opened
-     * with innocent data while the real database stays hidden.
-     */
-    @Throws(FlareException::class)override fun `setDuressPassphrase`(`passphrase`: kotlin.String)
-        = 
-    callWithPointer {
-    uniffiRustCallWithError(FlareException) { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_set_duress_passphrase(
-        it, FfiConverterString.lower(`passphrase`),_status)
-}
-    }
-    
-    
-
-    
-    /**
-     * Starts a shared-phrase rendezvous search.
-     * Returns the token hex string and a serialized broadcast RouteRequest message.
-     */
-    @Throws(FlareException::class)override fun `startPassphraseSearch`(`passphrase`: kotlin.String): kotlin.ByteArray {
-            return FfiConverterByteArray.lift(
-    callWithPointer {
-    uniffiRustCallWithError(FlareException) { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_start_passphrase_search(
-        it, FfiConverterString.lower(`passphrase`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Starts a phone-number rendezvous search.
-     * Returns serialized broadcast RouteRequest message.
-     */
-    @Throws(FlareException::class)override fun `startPhoneSearch`(`myPhone`: kotlin.String, `theirPhone`: kotlin.String): kotlin.ByteArray {
-            return FfiConverterByteArray.lift(
-    callWithPointer {
-    uniffiRustCallWithError(FlareException) { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_start_phone_search(
-        it, FfiConverterString.lower(`myPhone`),FfiConverterString.lower(`theirPhone`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Stores a chat message locally.
-     */
-    @Throws(FlareException::class)override fun `storeChatMessage`(`message`: FfiChatMessage)
-        = 
-    callWithPointer {
-    uniffiRustCallWithError(FlareException) { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_store_chat_message(
-        it, FfiConverterTypeFfiChatMessage.lower(`message`),_status)
-}
-    }
-    
-    
-
-    
-    /**
-     * Returns the number of trusted developer keys.
-     */override fun `trustedDeveloperKeyCount`(): kotlin.UInt {
-            return FfiConverterUInt.lift(
-    callWithPointer {
-    uniffiRustCall() { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_trusted_developer_key_count(
+    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_tick(
         it, _status)
 }
     }
-    )
-    }
+    
     
 
     
+
+    
+    companion object {
+        
     /**
-     * Updates the display name of an existing contact.
-     * Returns true if the contact was found and updated, false if not found.
+     * Opens the database at `path`, or creates it. `key` is 32 random bytes
+     * from the phone's protected storage.
      */
-    @Throws(FlareException::class)override fun `updateContactDisplayName`(`deviceId`: kotlin.String, `displayName`: kotlin.String): kotlin.Boolean {
-            return FfiConverterBoolean.lift(
-    callWithPointer {
+    @Throws(FlareException::class) fun `open`(`path`: kotlin.String, `key`: kotlin.ByteArray): FlareNode {
+            return FfiConverterTypeFlareNode.lift(
     uniffiRustCallWithError(FlareException) { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_update_contact_display_name(
-        it, FfiConverterString.lower(`deviceId`),FfiConverterString.lower(`displayName`),_status)
+    UniffiLib.INSTANCE.uniffi_flare_core_fn_constructor_flarenode_open(
+        FfiConverterString.lower(`path`),FfiConverterByteArray.lower(`key`),_status)
 }
-    }
     )
     }
     
 
-    
-    /**
-     * Updates the delivery status of a stored message.
-     */
-    @Throws(FlareException::class)override fun `updateDeliveryStatus`(`messageId`: kotlin.String, `status`: kotlin.UByte)
-        = 
-    callWithPointer {
-    uniffiRustCallWithError(FlareException) { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_update_delivery_status(
-        it, FfiConverterString.lower(`messageId`),FfiConverterUByte.lower(`status`),_status)
-}
+        
     }
-    
-    
-
-    
-    /**
-     * Verifies an APK against its signature using the trusted developer key store.
-     * `apk_hash`: SHA-256 hash of the APK file (32 bytes).
-     * `signature_bytes`: Serialized ApkSignature.
-     */
-    @Throws(FlareException::class)override fun `verifyApkSignature`(`apkHash`: kotlin.ByteArray, `signatureBytes`: kotlin.ByteArray): FfiApkVerifyResult {
-            return FfiConverterTypeFfiApkVerifyResult.lift(
-    callWithPointer {
-    uniffiRustCallWithError(FlareException) { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_verify_apk_signature(
-        it, FfiConverterByteArray.lower(`apkHash`),FfiConverterByteArray.lower(`signatureBytes`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Marks a Wi-Fi Direct transfer as completed.
-     */
-    @Throws(FlareException::class)override fun `wifiDirectCompleteTransfer`(`transferIdHex`: kotlin.String): kotlin.Boolean {
-            return FfiConverterBoolean.lift(
-    callWithPointer {
-    uniffiRustCallWithError(FlareException) { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_wifi_direct_complete_transfer(
-        it, FfiConverterString.lower(`transferIdHex`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Notifies the Rust core that Wi-Fi Direct connection state changed.
-     * `state`: "disconnected", "connecting", "connected", "failed"
-     */
-    @Throws(FlareException::class)override fun `wifiDirectConnectionChanged`(`state`: kotlin.String, `peerDeviceId`: kotlin.String?)
-        = 
-    callWithPointer {
-    uniffiRustCallWithError(FlareException) { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_wifi_direct_connection_changed(
-        it, FfiConverterString.lower(`state`),FfiConverterOptionalString.lower(`peerDeviceId`),_status)
-}
-    }
-    
-    
-
-    
-    /**
-     * Queues a payload for Wi-Fi Direct transfer to a peer.
-     * Returns false if the queue is full or payload exceeds max size.
-     * `transfer_id_hex`: 32-byte message ID as hex string.
-     * `recipient_device_id`: peer's device ID as hex string.
-     */
-    @Throws(FlareException::class)override fun `wifiDirectEnqueue`(`transferIdHex`: kotlin.String, `recipientDeviceId`: kotlin.String, `payload`: kotlin.ByteArray, `contentType`: kotlin.UByte, `nowSecs`: kotlin.ULong): kotlin.Boolean {
-            return FfiConverterBoolean.lift(
-    callWithPointer {
-    uniffiRustCallWithError(FlareException) { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_wifi_direct_enqueue(
-        it, FfiConverterString.lower(`transferIdHex`),FfiConverterString.lower(`recipientDeviceId`),FfiConverterByteArray.lower(`payload`),FfiConverterUByte.lower(`contentType`),FfiConverterULong.lower(`nowSecs`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Marks a Wi-Fi Direct transfer as failed. Retries up to 3 times before dropping.
-     */
-    @Throws(FlareException::class)override fun `wifiDirectFailTransfer`(`transferIdHex`: kotlin.String): kotlin.Boolean {
-            return FfiConverterBoolean.lift(
-    callWithPointer {
-    uniffiRustCallWithError(FlareException) { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_wifi_direct_fail_transfer(
-        it, FfiConverterString.lower(`transferIdHex`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Returns true if there are pending Wi-Fi Direct transfers.
-     */override fun `wifiDirectHasPending`(): kotlin.Boolean {
-            return FfiConverterBoolean.lift(
-    callWithPointer {
-    uniffiRustCall() { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_wifi_direct_has_pending(
-        it, _status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Returns the device ID of the peer with the most pending transfers.
-     * The platform layer uses this to know which peer to initiate Wi-Fi Direct with.
-     */override fun `wifiDirectMostNeededPeer`(): kotlin.String? {
-            return FfiConverterOptionalString.lift(
-    callWithPointer {
-    uniffiRustCall() { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_wifi_direct_most_needed_peer(
-        it, _status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Returns the next pending transfer for a connected Wi-Fi Direct peer.
-     * Returns None if no transfers are pending for this peer.
-     */
-    @Throws(FlareException::class)override fun `wifiDirectNextTransfer`(`peerDeviceId`: kotlin.String): kotlin.ByteArray? {
-            return FfiConverterOptionalByteArray.lift(
-    callWithPointer {
-    uniffiRustCallWithError(FlareException) { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_wifi_direct_next_transfer(
-        it, FfiConverterString.lower(`peerDeviceId`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Prunes expired Wi-Fi Direct transfers. Returns count removed.
-     */override fun `wifiDirectPruneExpired`(`nowSecs`: kotlin.ULong): kotlin.UInt {
-            return FfiConverterUInt.lift(
-    callWithPointer {
-    uniffiRustCall() { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_wifi_direct_prune_expired(
-        it, FfiConverterULong.lower(`nowSecs`),_status)
-}
-    }
-    )
-    }
-    
-
-    
-    /**
-     * Returns Wi-Fi Direct transfer queue statistics.
-     */override fun `wifiDirectStats`(): FfiWifiDirectStats {
-            return FfiConverterTypeFfiWifiDirectStats.lift(
-    callWithPointer {
-    uniffiRustCall() { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_method_flarenode_wifi_direct_stats(
-        it, _status)
-}
-    }
-    )
-    }
-    
-
-    
-
-    
-    
-    companion object
     
 }
 
@@ -3871,198 +2646,27 @@ public object FfiConverterTypeFlareNode: FfiConverter<FlareNode, Pointer> {
 
 
 
-data class FfiChatMessage (
-    var `messageId`: kotlin.String, 
+data class ChatMessage (
+    var `id`: kotlin.String, 
     var `conversationId`: kotlin.String, 
-    var `senderDeviceId`: kotlin.String, 
-    var `content`: kotlin.String, 
-    var `timestampMs`: kotlin.Long, 
-    var `isOutgoing`: kotlin.Boolean, 
-    var `deliveryStatus`: kotlin.UByte
-) {
-    
-    companion object
-}
-
-/**
- * @suppress
- */
-public object FfiConverterTypeFfiChatMessage: FfiConverterRustBuffer<FfiChatMessage> {
-    override fun read(buf: ByteBuffer): FfiChatMessage {
-        return FfiChatMessage(
-            FfiConverterString.read(buf),
-            FfiConverterString.read(buf),
-            FfiConverterString.read(buf),
-            FfiConverterString.read(buf),
-            FfiConverterLong.read(buf),
-            FfiConverterBoolean.read(buf),
-            FfiConverterUByte.read(buf),
-        )
-    }
-
-    override fun allocationSize(value: FfiChatMessage) = (
-            FfiConverterString.allocationSize(value.`messageId`) +
-            FfiConverterString.allocationSize(value.`conversationId`) +
-            FfiConverterString.allocationSize(value.`senderDeviceId`) +
-            FfiConverterString.allocationSize(value.`content`) +
-            FfiConverterLong.allocationSize(value.`timestampMs`) +
-            FfiConverterBoolean.allocationSize(value.`isOutgoing`) +
-            FfiConverterUByte.allocationSize(value.`deliveryStatus`)
-    )
-
-    override fun write(value: FfiChatMessage, buf: ByteBuffer) {
-            FfiConverterString.write(value.`messageId`, buf)
-            FfiConverterString.write(value.`conversationId`, buf)
-            FfiConverterString.write(value.`senderDeviceId`, buf)
-            FfiConverterString.write(value.`content`, buf)
-            FfiConverterLong.write(value.`timestampMs`, buf)
-            FfiConverterBoolean.write(value.`isOutgoing`, buf)
-            FfiConverterUByte.write(value.`deliveryStatus`, buf)
-    }
-}
-
-
-
-data class FfiContact (
-    var `deviceId`: kotlin.String, 
-    var `signingPublicKey`: kotlin.ByteArray, 
-    var `agreementPublicKey`: kotlin.ByteArray, 
-    var `displayName`: kotlin.String?, 
-    var `isVerified`: kotlin.Boolean
-) {
-    
-    companion object
-}
-
-/**
- * @suppress
- */
-public object FfiConverterTypeFfiContact: FfiConverterRustBuffer<FfiContact> {
-    override fun read(buf: ByteBuffer): FfiContact {
-        return FfiContact(
-            FfiConverterString.read(buf),
-            FfiConverterByteArray.read(buf),
-            FfiConverterByteArray.read(buf),
-            FfiConverterOptionalString.read(buf),
-            FfiConverterBoolean.read(buf),
-        )
-    }
-
-    override fun allocationSize(value: FfiContact) = (
-            FfiConverterString.allocationSize(value.`deviceId`) +
-            FfiConverterByteArray.allocationSize(value.`signingPublicKey`) +
-            FfiConverterByteArray.allocationSize(value.`agreementPublicKey`) +
-            FfiConverterOptionalString.allocationSize(value.`displayName`) +
-            FfiConverterBoolean.allocationSize(value.`isVerified`)
-    )
-
-    override fun write(value: FfiContact, buf: ByteBuffer) {
-            FfiConverterString.write(value.`deviceId`, buf)
-            FfiConverterByteArray.write(value.`signingPublicKey`, buf)
-            FfiConverterByteArray.write(value.`agreementPublicKey`, buf)
-            FfiConverterOptionalString.write(value.`displayName`, buf)
-            FfiConverterBoolean.write(value.`isVerified`, buf)
-    }
-}
-
-
-
-data class FfiDiscoveredContact (
-    var `deviceId`: kotlin.String, 
-    var `signingPublicKey`: kotlin.ByteArray, 
-    var `agreementPublicKey`: kotlin.ByteArray, 
-    var `discoveryMethod`: kotlin.String
-) {
-    
-    companion object
-}
-
-/**
- * @suppress
- */
-public object FfiConverterTypeFfiDiscoveredContact: FfiConverterRustBuffer<FfiDiscoveredContact> {
-    override fun read(buf: ByteBuffer): FfiDiscoveredContact {
-        return FfiDiscoveredContact(
-            FfiConverterString.read(buf),
-            FfiConverterByteArray.read(buf),
-            FfiConverterByteArray.read(buf),
-            FfiConverterString.read(buf),
-        )
-    }
-
-    override fun allocationSize(value: FfiDiscoveredContact) = (
-            FfiConverterString.allocationSize(value.`deviceId`) +
-            FfiConverterByteArray.allocationSize(value.`signingPublicKey`) +
-            FfiConverterByteArray.allocationSize(value.`agreementPublicKey`) +
-            FfiConverterString.allocationSize(value.`discoveryMethod`)
-    )
-
-    override fun write(value: FfiDiscoveredContact, buf: ByteBuffer) {
-            FfiConverterString.write(value.`deviceId`, buf)
-            FfiConverterByteArray.write(value.`signingPublicKey`, buf)
-            FfiConverterByteArray.write(value.`agreementPublicKey`, buf)
-            FfiConverterString.write(value.`discoveryMethod`, buf)
-    }
-}
-
-
-
-data class FfiGroup (
-    var `groupId`: kotlin.String, 
-    var `groupName`: kotlin.String, 
-    var `createdAt`: kotlin.String, 
-    var `creatorDeviceId`: kotlin.String
-) {
-    
-    companion object
-}
-
-/**
- * @suppress
- */
-public object FfiConverterTypeFfiGroup: FfiConverterRustBuffer<FfiGroup> {
-    override fun read(buf: ByteBuffer): FfiGroup {
-        return FfiGroup(
-            FfiConverterString.read(buf),
-            FfiConverterString.read(buf),
-            FfiConverterString.read(buf),
-            FfiConverterString.read(buf),
-        )
-    }
-
-    override fun allocationSize(value: FfiGroup) = (
-            FfiConverterString.allocationSize(value.`groupId`) +
-            FfiConverterString.allocationSize(value.`groupName`) +
-            FfiConverterString.allocationSize(value.`createdAt`) +
-            FfiConverterString.allocationSize(value.`creatorDeviceId`)
-    )
-
-    override fun write(value: FfiGroup, buf: ByteBuffer) {
-            FfiConverterString.write(value.`groupId`, buf)
-            FfiConverterString.write(value.`groupName`, buf)
-            FfiConverterString.write(value.`createdAt`, buf)
-            FfiConverterString.write(value.`creatorDeviceId`, buf)
-    }
-}
-
-
-
-data class FfiMeshMessage (
-    var `serialized`: kotlin.ByteArray, 
-    var `messageId`: kotlin.String, 
     var `senderId`: kotlin.String, 
-    var `recipientId`: kotlin.String, 
-    var `hopCount`: kotlin.UByte, 
-    var `maxHops`: kotlin.UByte, 
+    var `senderName`: kotlin.String, 
+    var `kind`: MessageKind, 
     /**
-     * Content type: 1=Text, 2=Voice, 3=Image, 4=KeyExchange, 5=ACK, 6=ReadReceipt
+     * The text. Empty for voice and images.
      */
-    var `contentType`: kotlin.UByte, 
+    var `text`: kotlin.String, 
     /**
-     * The encrypted payload bytes from the mesh message envelope.
-     * Pass this to decrypt_incoming_message() — NOT the full serialized frame.
+     * The file. Empty for text, and in lists.
      */
-    var `payload`: kotlin.ByteArray
+    var `data`: kotlin.ByteArray, 
+    var `sentAtMs`: kotlin.ULong, 
+    var `outgoing`: kotlin.Boolean, 
+    var `isRead`: kotlin.Boolean, 
+    /**
+     * Only for messages you sent.
+     */
+    var `status`: MessageStatus?
 ) {
     
     companion object
@@ -4071,50 +2675,67 @@ data class FfiMeshMessage (
 /**
  * @suppress
  */
-public object FfiConverterTypeFfiMeshMessage: FfiConverterRustBuffer<FfiMeshMessage> {
-    override fun read(buf: ByteBuffer): FfiMeshMessage {
-        return FfiMeshMessage(
+public object FfiConverterTypeChatMessage: FfiConverterRustBuffer<ChatMessage> {
+    override fun read(buf: ByteBuffer): ChatMessage {
+        return ChatMessage(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterTypeMessageKind.read(buf),
+            FfiConverterString.read(buf),
             FfiConverterByteArray.read(buf),
-            FfiConverterString.read(buf),
-            FfiConverterString.read(buf),
-            FfiConverterString.read(buf),
-            FfiConverterUByte.read(buf),
-            FfiConverterUByte.read(buf),
-            FfiConverterUByte.read(buf),
-            FfiConverterByteArray.read(buf),
+            FfiConverterULong.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalTypeMessageStatus.read(buf),
         )
     }
 
-    override fun allocationSize(value: FfiMeshMessage) = (
-            FfiConverterByteArray.allocationSize(value.`serialized`) +
-            FfiConverterString.allocationSize(value.`messageId`) +
+    override fun allocationSize(value: ChatMessage) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`conversationId`) +
             FfiConverterString.allocationSize(value.`senderId`) +
-            FfiConverterString.allocationSize(value.`recipientId`) +
-            FfiConverterUByte.allocationSize(value.`hopCount`) +
-            FfiConverterUByte.allocationSize(value.`maxHops`) +
-            FfiConverterUByte.allocationSize(value.`contentType`) +
-            FfiConverterByteArray.allocationSize(value.`payload`)
+            FfiConverterString.allocationSize(value.`senderName`) +
+            FfiConverterTypeMessageKind.allocationSize(value.`kind`) +
+            FfiConverterString.allocationSize(value.`text`) +
+            FfiConverterByteArray.allocationSize(value.`data`) +
+            FfiConverterULong.allocationSize(value.`sentAtMs`) +
+            FfiConverterBoolean.allocationSize(value.`outgoing`) +
+            FfiConverterBoolean.allocationSize(value.`isRead`) +
+            FfiConverterOptionalTypeMessageStatus.allocationSize(value.`status`)
     )
 
-    override fun write(value: FfiMeshMessage, buf: ByteBuffer) {
-            FfiConverterByteArray.write(value.`serialized`, buf)
-            FfiConverterString.write(value.`messageId`, buf)
+    override fun write(value: ChatMessage, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`conversationId`, buf)
             FfiConverterString.write(value.`senderId`, buf)
-            FfiConverterString.write(value.`recipientId`, buf)
-            FfiConverterUByte.write(value.`hopCount`, buf)
-            FfiConverterUByte.write(value.`maxHops`, buf)
-            FfiConverterUByte.write(value.`contentType`, buf)
-            FfiConverterByteArray.write(value.`payload`, buf)
+            FfiConverterString.write(value.`senderName`, buf)
+            FfiConverterTypeMessageKind.write(value.`kind`, buf)
+            FfiConverterString.write(value.`text`, buf)
+            FfiConverterByteArray.write(value.`data`, buf)
+            FfiConverterULong.write(value.`sentAtMs`, buf)
+            FfiConverterBoolean.write(value.`outgoing`, buf)
+            FfiConverterBoolean.write(value.`isRead`, buf)
+            FfiConverterOptionalTypeMessageStatus.write(value.`status`, buf)
     }
 }
 
 
 
-data class FfiMeshStatus (
-    var `connectedPeers`: kotlin.UInt, 
-    var `discoveredPeers`: kotlin.UInt, 
-    var `storedMessages`: kotlin.UInt, 
-    var `messagesRelayed`: kotlin.ULong
+data class Contact (
+    var `id`: kotlin.String, 
+    /**
+     * The name to show: your name for this person, or the name they chose.
+     */
+    var `name`: kotlin.String, 
+    var `profileName`: kotlin.String, 
+    var `verified`: kotlin.Boolean, 
+    /**
+     * The two phones have exchanged keys.
+     */
+    var `ready`: kotlin.Boolean, 
+    var `createdAtMs`: kotlin.ULong
 ) {
     
     companion object
@@ -4123,46 +2744,268 @@ data class FfiMeshStatus (
 /**
  * @suppress
  */
-public object FfiConverterTypeFfiMeshStatus: FfiConverterRustBuffer<FfiMeshStatus> {
-    override fun read(buf: ByteBuffer): FfiMeshStatus {
-        return FfiMeshStatus(
-            FfiConverterUInt.read(buf),
-            FfiConverterUInt.read(buf),
-            FfiConverterUInt.read(buf),
+public object FfiConverterTypeContact: FfiConverterRustBuffer<Contact> {
+    override fun read(buf: ByteBuffer): Contact {
+        return Contact(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
             FfiConverterULong.read(buf),
         )
     }
 
-    override fun allocationSize(value: FfiMeshStatus) = (
-            FfiConverterUInt.allocationSize(value.`connectedPeers`) +
-            FfiConverterUInt.allocationSize(value.`discoveredPeers`) +
-            FfiConverterUInt.allocationSize(value.`storedMessages`) +
-            FfiConverterULong.allocationSize(value.`messagesRelayed`)
+    override fun allocationSize(value: Contact) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterString.allocationSize(value.`profileName`) +
+            FfiConverterBoolean.allocationSize(value.`verified`) +
+            FfiConverterBoolean.allocationSize(value.`ready`) +
+            FfiConverterULong.allocationSize(value.`createdAtMs`)
     )
 
-    override fun write(value: FfiMeshStatus, buf: ByteBuffer) {
-            FfiConverterUInt.write(value.`connectedPeers`, buf)
-            FfiConverterUInt.write(value.`discoveredPeers`, buf)
-            FfiConverterUInt.write(value.`storedMessages`, buf)
-            FfiConverterULong.write(value.`messagesRelayed`, buf)
+    override fun write(value: Contact, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterString.write(value.`profileName`, buf)
+            FfiConverterBoolean.write(value.`verified`, buf)
+            FfiConverterBoolean.write(value.`ready`, buf)
+            FfiConverterULong.write(value.`createdAtMs`, buf)
+    }
+}
+
+
+
+data class Conversation (
+    var `id`: kotlin.String, 
+    var `kind`: ConversationKind, 
+    /**
+     * Empty for the public broadcast: the app uses its own words.
+     */
+    var `title`: kotlin.String, 
+    var `verified`: kotlin.Boolean, 
+    var `ready`: kotlin.Boolean, 
+    var `unread`: kotlin.UInt, 
+    var `lastMessage`: ChatMessage?
+) {
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeConversation: FfiConverterRustBuffer<Conversation> {
+    override fun read(buf: ByteBuffer): Conversation {
+        return Conversation(
+            FfiConverterString.read(buf),
+            FfiConverterTypeConversationKind.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterOptionalTypeChatMessage.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: Conversation) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterTypeConversationKind.allocationSize(value.`kind`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterBoolean.allocationSize(value.`verified`) +
+            FfiConverterBoolean.allocationSize(value.`ready`) +
+            FfiConverterUInt.allocationSize(value.`unread`) +
+            FfiConverterOptionalTypeChatMessage.allocationSize(value.`lastMessage`)
+    )
+
+    override fun write(value: Conversation, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterTypeConversationKind.write(value.`kind`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterBoolean.write(value.`verified`, buf)
+            FfiConverterBoolean.write(value.`ready`, buf)
+            FfiConverterUInt.write(value.`unread`, buf)
+            FfiConverterOptionalTypeChatMessage.write(value.`lastMessage`, buf)
+    }
+}
+
+
+
+data class GroupInfo (
+    var `id`: kotlin.String, 
+    var `name`: kotlin.String, 
+    var `iAmAdmin`: kotlin.Boolean, 
+    var `active`: kotlin.Boolean, 
+    var `members`: List<GroupMember>
+) {
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeGroupInfo: FfiConverterRustBuffer<GroupInfo> {
+    override fun read(buf: ByteBuffer): GroupInfo {
+        return GroupInfo(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceTypeGroupMember.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: GroupInfo) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterBoolean.allocationSize(value.`iAmAdmin`) +
+            FfiConverterBoolean.allocationSize(value.`active`) +
+            FfiConverterSequenceTypeGroupMember.allocationSize(value.`members`)
+    )
+
+    override fun write(value: GroupInfo, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterBoolean.write(value.`iAmAdmin`, buf)
+            FfiConverterBoolean.write(value.`active`, buf)
+            FfiConverterSequenceTypeGroupMember.write(value.`members`, buf)
+    }
+}
+
+
+
+data class GroupMember (
+    var `id`: kotlin.String, 
+    var `name`: kotlin.String
+) {
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeGroupMember: FfiConverterRustBuffer<GroupMember> {
+    override fun read(buf: ByteBuffer): GroupMember {
+        return GroupMember(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: GroupMember) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`name`)
+    )
+
+    override fun write(value: GroupMember, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`name`, buf)
+    }
+}
+
+
+
+data class InvitePreview (
+    var `id`: kotlin.String, 
+    var `name`: kotlin.String, 
+    var `alreadyAContact`: kotlin.Boolean
+) {
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeInvitePreview: FfiConverterRustBuffer<InvitePreview> {
+    override fun read(buf: ByteBuffer): InvitePreview {
+        return InvitePreview(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: InvitePreview) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterBoolean.allocationSize(value.`alreadyAContact`)
+    )
+
+    override fun write(value: InvitePreview, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterBoolean.write(value.`alreadyAContact`, buf)
+    }
+}
+
+
+
+data class MeshStats (
+    var `neighbours`: kotlin.UInt, 
+    var `carriedPackets`: kotlin.UInt, 
+    var `carriedBytes`: kotlin.ULong, 
+    var `undelivered`: kotlin.UInt, 
+    var `refusedPackets`: kotlin.ULong, 
+    /**
+     * The time of this phone and the time of the phones near it do not match,
+     * so they refuse each other's messages.
+     */
+    var `clockMayBeWrong`: kotlin.Boolean
+) {
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeMeshStats: FfiConverterRustBuffer<MeshStats> {
+    override fun read(buf: ByteBuffer): MeshStats {
+        return MeshStats(
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterULong.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterULong.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: MeshStats) = (
+            FfiConverterUInt.allocationSize(value.`neighbours`) +
+            FfiConverterUInt.allocationSize(value.`carriedPackets`) +
+            FfiConverterULong.allocationSize(value.`carriedBytes`) +
+            FfiConverterUInt.allocationSize(value.`undelivered`) +
+            FfiConverterULong.allocationSize(value.`refusedPackets`) +
+            FfiConverterBoolean.allocationSize(value.`clockMayBeWrong`)
+    )
+
+    override fun write(value: MeshStats, buf: ByteBuffer) {
+            FfiConverterUInt.write(value.`neighbours`, buf)
+            FfiConverterUInt.write(value.`carriedPackets`, buf)
+            FfiConverterULong.write(value.`carriedBytes`, buf)
+            FfiConverterUInt.write(value.`undelivered`, buf)
+            FfiConverterULong.write(value.`refusedPackets`, buf)
+            FfiConverterBoolean.write(value.`clockMayBeWrong`, buf)
     }
 }
 
 
 
 /**
- * Power tier recommendation from the adaptive power manager.
+ * What the phone's radio should do now to save battery.
  */
-data class FfiPowerTierRecommendation (
+data class PowerPlan (
     /**
-     * Tier name: "high", "balanced", "low_power", "ultra_low"
+     * "high", "balanced", "low_power" or "ultra_low".
      */
     var `tier`: kotlin.String, 
-    var `scanWindowMs`: kotlin.UInt, 
-    var `scanIntervalMs`: kotlin.UInt, 
-    var `advertiseIntervalMs`: kotlin.UInt, 
-    var `burstScanDurationMs`: kotlin.UInt, 
-    var `burstSleepDurationMs`: kotlin.UInt, 
+    var `burstScanMs`: kotlin.UInt, 
+    var `burstSleepMs`: kotlin.UInt, 
     var `useBurstMode`: kotlin.Boolean
 ) {
     
@@ -4172,46 +3015,37 @@ data class FfiPowerTierRecommendation (
 /**
  * @suppress
  */
-public object FfiConverterTypeFfiPowerTierRecommendation: FfiConverterRustBuffer<FfiPowerTierRecommendation> {
-    override fun read(buf: ByteBuffer): FfiPowerTierRecommendation {
-        return FfiPowerTierRecommendation(
+public object FfiConverterTypePowerPlan: FfiConverterRustBuffer<PowerPlan> {
+    override fun read(buf: ByteBuffer): PowerPlan {
+        return PowerPlan(
             FfiConverterString.read(buf),
-            FfiConverterUInt.read(buf),
-            FfiConverterUInt.read(buf),
-            FfiConverterUInt.read(buf),
             FfiConverterUInt.read(buf),
             FfiConverterUInt.read(buf),
             FfiConverterBoolean.read(buf),
         )
     }
 
-    override fun allocationSize(value: FfiPowerTierRecommendation) = (
+    override fun allocationSize(value: PowerPlan) = (
             FfiConverterString.allocationSize(value.`tier`) +
-            FfiConverterUInt.allocationSize(value.`scanWindowMs`) +
-            FfiConverterUInt.allocationSize(value.`scanIntervalMs`) +
-            FfiConverterUInt.allocationSize(value.`advertiseIntervalMs`) +
-            FfiConverterUInt.allocationSize(value.`burstScanDurationMs`) +
-            FfiConverterUInt.allocationSize(value.`burstSleepDurationMs`) +
+            FfiConverterUInt.allocationSize(value.`burstScanMs`) +
+            FfiConverterUInt.allocationSize(value.`burstSleepMs`) +
             FfiConverterBoolean.allocationSize(value.`useBurstMode`)
     )
 
-    override fun write(value: FfiPowerTierRecommendation, buf: ByteBuffer) {
+    override fun write(value: PowerPlan, buf: ByteBuffer) {
             FfiConverterString.write(value.`tier`, buf)
-            FfiConverterUInt.write(value.`scanWindowMs`, buf)
-            FfiConverterUInt.write(value.`scanIntervalMs`, buf)
-            FfiConverterUInt.write(value.`advertiseIntervalMs`, buf)
-            FfiConverterUInt.write(value.`burstScanDurationMs`, buf)
-            FfiConverterUInt.write(value.`burstSleepDurationMs`, buf)
+            FfiConverterUInt.write(value.`burstScanMs`, buf)
+            FfiConverterUInt.write(value.`burstSleepMs`, buf)
             FfiConverterBoolean.write(value.`useBurstMode`, buf)
     }
 }
 
 
 
-data class FfiPublicIdentity (
-    var `deviceId`: kotlin.String, 
-    var `signingPublicKey`: kotlin.ByteArray, 
-    var `agreementPublicKey`: kotlin.ByteArray
+data class Search (
+    var `id`: kotlin.String, 
+    var `label`: kotlin.String, 
+    var `expiresAtMs`: kotlin.ULong
 ) {
     
     companion object
@@ -4220,192 +3054,36 @@ data class FfiPublicIdentity (
 /**
  * @suppress
  */
-public object FfiConverterTypeFfiPublicIdentity: FfiConverterRustBuffer<FfiPublicIdentity> {
-    override fun read(buf: ByteBuffer): FfiPublicIdentity {
-        return FfiPublicIdentity(
+public object FfiConverterTypeSearch: FfiConverterRustBuffer<Search> {
+    override fun read(buf: ByteBuffer): Search {
+        return Search(
             FfiConverterString.read(buf),
-            FfiConverterByteArray.read(buf),
-            FfiConverterByteArray.read(buf),
-        )
-    }
-
-    override fun allocationSize(value: FfiPublicIdentity) = (
-            FfiConverterString.allocationSize(value.`deviceId`) +
-            FfiConverterByteArray.allocationSize(value.`signingPublicKey`) +
-            FfiConverterByteArray.allocationSize(value.`agreementPublicKey`)
-    )
-
-    override fun write(value: FfiPublicIdentity, buf: ByteBuffer) {
-            FfiConverterString.write(value.`deviceId`, buf)
-            FfiConverterByteArray.write(value.`signingPublicKey`, buf)
-            FfiConverterByteArray.write(value.`agreementPublicKey`, buf)
-    }
-}
-
-
-
-data class FfiStoreStats (
-    var `totalMessages`: kotlin.UInt, 
-    var `ownMessages`: kotlin.UInt, 
-    var `activeRelayMessages`: kotlin.UInt, 
-    var `waitingRelayMessages`: kotlin.UInt, 
-    var `totalBytes`: kotlin.ULong, 
-    var `budgetBytes`: kotlin.ULong
-) {
-    
-    companion object
-}
-
-/**
- * @suppress
- */
-public object FfiConverterTypeFfiStoreStats: FfiConverterRustBuffer<FfiStoreStats> {
-    override fun read(buf: ByteBuffer): FfiStoreStats {
-        return FfiStoreStats(
-            FfiConverterUInt.read(buf),
-            FfiConverterUInt.read(buf),
-            FfiConverterUInt.read(buf),
-            FfiConverterUInt.read(buf),
-            FfiConverterULong.read(buf),
-            FfiConverterULong.read(buf),
-        )
-    }
-
-    override fun allocationSize(value: FfiStoreStats) = (
-            FfiConverterUInt.allocationSize(value.`totalMessages`) +
-            FfiConverterUInt.allocationSize(value.`ownMessages`) +
-            FfiConverterUInt.allocationSize(value.`activeRelayMessages`) +
-            FfiConverterUInt.allocationSize(value.`waitingRelayMessages`) +
-            FfiConverterULong.allocationSize(value.`totalBytes`) +
-            FfiConverterULong.allocationSize(value.`budgetBytes`)
-    )
-
-    override fun write(value: FfiStoreStats, buf: ByteBuffer) {
-            FfiConverterUInt.write(value.`totalMessages`, buf)
-            FfiConverterUInt.write(value.`ownMessages`, buf)
-            FfiConverterUInt.write(value.`activeRelayMessages`, buf)
-            FfiConverterUInt.write(value.`waitingRelayMessages`, buf)
-            FfiConverterULong.write(value.`totalBytes`, buf)
-            FfiConverterULong.write(value.`budgetBytes`, buf)
-    }
-}
-
-
-
-/**
- * Transfer strategy recommendation with details.
- */
-data class FfiTransferRecommendation (
-    /**
-     * The recommended strategy.
-     */
-    var `strategy`: FfiTransferStrategy, 
-    /**
-     * Size tier: "small", "medium", "large".
-     */
-    var `sizeTier`: kotlin.String, 
-    /**
-     * Estimated BLE chunks needed (at 247 byte MTU).
-     */
-    var `estimatedBleChunks`: kotlin.UInt, 
-    /**
-     * Whether the payload exceeds the absolute maximum size.
-     */
-    var `isOversized`: kotlin.Boolean
-) {
-    
-    companion object
-}
-
-/**
- * @suppress
- */
-public object FfiConverterTypeFfiTransferRecommendation: FfiConverterRustBuffer<FfiTransferRecommendation> {
-    override fun read(buf: ByteBuffer): FfiTransferRecommendation {
-        return FfiTransferRecommendation(
-            FfiConverterTypeFfiTransferStrategy.read(buf),
             FfiConverterString.read(buf),
-            FfiConverterUInt.read(buf),
-            FfiConverterBoolean.read(buf),
+            FfiConverterULong.read(buf),
         )
     }
 
-    override fun allocationSize(value: FfiTransferRecommendation) = (
-            FfiConverterTypeFfiTransferStrategy.allocationSize(value.`strategy`) +
-            FfiConverterString.allocationSize(value.`sizeTier`) +
-            FfiConverterUInt.allocationSize(value.`estimatedBleChunks`) +
-            FfiConverterBoolean.allocationSize(value.`isOversized`)
+    override fun allocationSize(value: Search) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`label`) +
+            FfiConverterULong.allocationSize(value.`expiresAtMs`)
     )
 
-    override fun write(value: FfiTransferRecommendation, buf: ByteBuffer) {
-            FfiConverterTypeFfiTransferStrategy.write(value.`strategy`, buf)
-            FfiConverterString.write(value.`sizeTier`, buf)
-            FfiConverterUInt.write(value.`estimatedBleChunks`, buf)
-            FfiConverterBoolean.write(value.`isOversized`, buf)
+    override fun write(value: Search, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`label`, buf)
+            FfiConverterULong.write(value.`expiresAtMs`, buf)
     }
 }
 
 
 
-/**
- * Wi-Fi Direct transfer queue statistics.
- */
-data class FfiWifiDirectStats (
-    var `pendingTransfers`: kotlin.UInt, 
-    var `totalPendingBytes`: kotlin.ULong, 
-    var `completedTransfers`: kotlin.ULong, 
-    var `failedTransfers`: kotlin.ULong, 
-    /**
-     * "disconnected", "connecting", "connected", "failed"
-     */
-    var `connectionState`: kotlin.String
-) {
+
+enum class ConversationKind {
     
-    companion object
-}
-
-/**
- * @suppress
- */
-public object FfiConverterTypeFfiWifiDirectStats: FfiConverterRustBuffer<FfiWifiDirectStats> {
-    override fun read(buf: ByteBuffer): FfiWifiDirectStats {
-        return FfiWifiDirectStats(
-            FfiConverterUInt.read(buf),
-            FfiConverterULong.read(buf),
-            FfiConverterULong.read(buf),
-            FfiConverterULong.read(buf),
-            FfiConverterString.read(buf),
-        )
-    }
-
-    override fun allocationSize(value: FfiWifiDirectStats) = (
-            FfiConverterUInt.allocationSize(value.`pendingTransfers`) +
-            FfiConverterULong.allocationSize(value.`totalPendingBytes`) +
-            FfiConverterULong.allocationSize(value.`completedTransfers`) +
-            FfiConverterULong.allocationSize(value.`failedTransfers`) +
-            FfiConverterString.allocationSize(value.`connectionState`)
-    )
-
-    override fun write(value: FfiWifiDirectStats, buf: ByteBuffer) {
-            FfiConverterUInt.write(value.`pendingTransfers`, buf)
-            FfiConverterULong.write(value.`totalPendingBytes`, buf)
-            FfiConverterULong.write(value.`completedTransfers`, buf)
-            FfiConverterULong.write(value.`failedTransfers`, buf)
-            FfiConverterString.write(value.`connectionState`, buf)
-    }
-}
-
-
-
-/**
- * APK verification result.
- */
-
-enum class FfiApkVerifyResult {
-    
-    VALID,
-    INVALID_SIGNATURE,
-    UNTRUSTED_DEVELOPER;
+    DIRECT,
+    GROUP,
+    BROADCAST;
     companion object
 }
 
@@ -4413,98 +3091,16 @@ enum class FfiApkVerifyResult {
 /**
  * @suppress
  */
-public object FfiConverterTypeFfiApkVerifyResult: FfiConverterRustBuffer<FfiApkVerifyResult> {
+public object FfiConverterTypeConversationKind: FfiConverterRustBuffer<ConversationKind> {
     override fun read(buf: ByteBuffer) = try {
-        FfiApkVerifyResult.values()[buf.getInt() - 1]
+        ConversationKind.values()[buf.getInt() - 1]
     } catch (e: IndexOutOfBoundsException) {
         throw RuntimeException("invalid enum value, something is very wrong!!", e)
     }
 
-    override fun allocationSize(value: FfiApkVerifyResult) = 4UL
+    override fun allocationSize(value: ConversationKind) = 4UL
 
-    override fun write(value: FfiApkVerifyResult, buf: ByteBuffer) {
-        buf.putInt(value.ordinal + 1)
-    }
-}
-
-
-
-
-
-
-enum class FfiRouteDecision {
-    
-    DELIVER_LOCALLY,
-    FORWARD,
-    STORE,
-    DROP_DUPLICATE,
-    DROP_EXPIRED,
-    DROP_HOP_LIMIT,
-    DROP_INVALID_SIGNATURE,
-    DROP_TTL_INFLATION,
-    DROP_HOP_COUNT_DECREASE,
-    DROP_SENDER_RATE_LIMIT,
-    DROP_PARSE_ERROR;
-    companion object
-}
-
-
-/**
- * @suppress
- */
-public object FfiConverterTypeFfiRouteDecision: FfiConverterRustBuffer<FfiRouteDecision> {
-    override fun read(buf: ByteBuffer) = try {
-        FfiRouteDecision.values()[buf.getInt() - 1]
-    } catch (e: IndexOutOfBoundsException) {
-        throw RuntimeException("invalid enum value, something is very wrong!!", e)
-    }
-
-    override fun allocationSize(value: FfiRouteDecision) = 4UL
-
-    override fun write(value: FfiRouteDecision, buf: ByteBuffer) {
-        buf.putInt(value.ordinal + 1)
-    }
-}
-
-
-
-
-
-/**
- * Transfer strategy recommendation for a message.
- */
-
-enum class FfiTransferStrategy {
-    
-    /**
-     * Use BLE mesh relay (Spray-and-Wait).
-     */
-    MESH_RELAY,
-    /**
-     * Prefer direct peer-to-peer (Wi-Fi Direct), fall back to mesh if unavailable.
-     */
-    DIRECT_PREFERRED,
-    /**
-     * Require direct peer-to-peer. Too large for mesh relay.
-     */
-    DIRECT_REQUIRED;
-    companion object
-}
-
-
-/**
- * @suppress
- */
-public object FfiConverterTypeFfiTransferStrategy: FfiConverterRustBuffer<FfiTransferStrategy> {
-    override fun read(buf: ByteBuffer) = try {
-        FfiTransferStrategy.values()[buf.getInt() - 1]
-    } catch (e: IndexOutOfBoundsException) {
-        throw RuntimeException("invalid enum value, something is very wrong!!", e)
-    }
-
-    override fun allocationSize(value: FfiTransferStrategy) = 4UL
-
-    override fun write(value: FfiTransferStrategy, buf: ByteBuffer) {
+    override fun write(value: ConversationKind, buf: ByteBuffer) {
         buf.putInt(value.ordinal + 1)
     }
 }
@@ -4516,56 +3112,33 @@ public object FfiConverterTypeFfiTransferStrategy: FfiConverterRustBuffer<FfiTra
 
 
 /**
- * Error type exposed to mobile platforms via UniFFI.
+ * Error for the apps. The text is for logs; the app shows its own words.
  */
-sealed class FlareException: kotlin.Exception() {
-    
-    class CryptoException(
+sealed class FlareException(message: String): kotlin.Exception(message) {
         
-        val `msg`: kotlin.String
-        ) : FlareException() {
-        override val message
-            get() = "msg=${ `msg` }"
-    }
-    
-    class StorageException(
+    /**
+     * The database cannot be opened with this key, or it is damaged.
+     */
+        class DatabaseLocked(message: String) : FlareException(message)
         
-        val `msg`: kotlin.String
-        ) : FlareException() {
-        override val message
-            get() = "msg=${ `msg` }"
-    }
-    
-    class RoutingException(
+        class Storage(message: String) : FlareException(message)
         
-        val `msg`: kotlin.String
-        ) : FlareException() {
-        override val message
-            get() = "msg=${ `msg` }"
-    }
-    
-    class SerializationException(
+        class Crypto(message: String) : FlareException(message)
         
-        val `msg`: kotlin.String
-        ) : FlareException() {
-        override val message
-            get() = "msg=${ `msg` }"
-    }
-    
-    class InvalidInput(
+    /**
+     * A code, a link or a message that does not follow the format.
+     */
+        class InvalidData(message: String) : FlareException(message)
         
-        val `msg`: kotlin.String
-        ) : FlareException() {
-        override val message
-            get() = "msg=${ `msg` }"
-    }
-    
+    /**
+     * The request is not allowed. The text says why.
+     */
+        class Rejected(message: String) : FlareException(message)
+        
 
     companion object ErrorHandler : UniffiRustCallStatusErrorHandler<FlareException> {
         override fun lift(error_buf: RustBuffer.ByValue): FlareException = FfiConverterTypeFlareError.lift(error_buf)
     }
-
-    
 }
 
 /**
@@ -4574,82 +3147,41 @@ sealed class FlareException: kotlin.Exception() {
 public object FfiConverterTypeFlareError : FfiConverterRustBuffer<FlareException> {
     override fun read(buf: ByteBuffer): FlareException {
         
-
-        return when(buf.getInt()) {
-            1 -> FlareException.CryptoException(
-                FfiConverterString.read(buf),
-                )
-            2 -> FlareException.StorageException(
-                FfiConverterString.read(buf),
-                )
-            3 -> FlareException.RoutingException(
-                FfiConverterString.read(buf),
-                )
-            4 -> FlareException.SerializationException(
-                FfiConverterString.read(buf),
-                )
-            5 -> FlareException.InvalidInput(
-                FfiConverterString.read(buf),
-                )
+            return when(buf.getInt()) {
+            1 -> FlareException.DatabaseLocked(FfiConverterString.read(buf))
+            2 -> FlareException.Storage(FfiConverterString.read(buf))
+            3 -> FlareException.Crypto(FfiConverterString.read(buf))
+            4 -> FlareException.InvalidData(FfiConverterString.read(buf))
+            5 -> FlareException.Rejected(FfiConverterString.read(buf))
             else -> throw RuntimeException("invalid error enum value, something is very wrong!!")
         }
+        
     }
 
     override fun allocationSize(value: FlareException): ULong {
-        return when(value) {
-            is FlareException.CryptoException -> (
-                // Add the size for the Int that specifies the variant plus the size needed for all fields
-                4UL
-                + FfiConverterString.allocationSize(value.`msg`)
-            )
-            is FlareException.StorageException -> (
-                // Add the size for the Int that specifies the variant plus the size needed for all fields
-                4UL
-                + FfiConverterString.allocationSize(value.`msg`)
-            )
-            is FlareException.RoutingException -> (
-                // Add the size for the Int that specifies the variant plus the size needed for all fields
-                4UL
-                + FfiConverterString.allocationSize(value.`msg`)
-            )
-            is FlareException.SerializationException -> (
-                // Add the size for the Int that specifies the variant plus the size needed for all fields
-                4UL
-                + FfiConverterString.allocationSize(value.`msg`)
-            )
-            is FlareException.InvalidInput -> (
-                // Add the size for the Int that specifies the variant plus the size needed for all fields
-                4UL
-                + FfiConverterString.allocationSize(value.`msg`)
-            )
-        }
+        return 4UL
     }
 
     override fun write(value: FlareException, buf: ByteBuffer) {
         when(value) {
-            is FlareException.CryptoException -> {
+            is FlareException.DatabaseLocked -> {
                 buf.putInt(1)
-                FfiConverterString.write(value.`msg`, buf)
                 Unit
             }
-            is FlareException.StorageException -> {
+            is FlareException.Storage -> {
                 buf.putInt(2)
-                FfiConverterString.write(value.`msg`, buf)
                 Unit
             }
-            is FlareException.RoutingException -> {
+            is FlareException.Crypto -> {
                 buf.putInt(3)
-                FfiConverterString.write(value.`msg`, buf)
                 Unit
             }
-            is FlareException.SerializationException -> {
+            is FlareException.InvalidData -> {
                 buf.putInt(4)
-                FfiConverterString.write(value.`msg`, buf)
                 Unit
             }
-            is FlareException.InvalidInput -> {
+            is FlareException.Rejected -> {
                 buf.putInt(5)
-                FfiConverterString.write(value.`msg`, buf)
                 Unit
             }
         }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
@@ -4659,35 +3191,309 @@ public object FfiConverterTypeFlareError : FfiConverterRustBuffer<FlareException
 
 
 
+sealed class FlareEvent {
+    
+    data class MessageReceived(
+        val `conversationId`: kotlin.String, 
+        val `messageId`: kotlin.String) : FlareEvent() {
+        companion object
+    }
+    
+    data class StatusChanged(
+        val `messageId`: kotlin.String, 
+        val `status`: MessageStatus) : FlareEvent() {
+        companion object
+    }
+    
+    data class ContactRequest(
+        val `contactId`: kotlin.String) : FlareEvent() {
+        companion object
+    }
+    
+    data class ContactReady(
+        val `contactId`: kotlin.String) : FlareEvent() {
+        companion object
+    }
+    
+    data class GroupChanged(
+        val `groupId`: kotlin.String) : FlareEvent() {
+        companion object
+    }
+    
+    data class SearchMatched(
+        val `searchId`: kotlin.String, 
+        val `contactId`: kotlin.String) : FlareEvent() {
+        companion object
+    }
+    
+    data class SearchEnded(
+        val `searchId`: kotlin.String) : FlareEvent() {
+        companion object
+    }
+    
+
+    
+    companion object
+}
 
 /**
  * @suppress
  */
-public object FfiConverterOptionalString: FfiConverterRustBuffer<kotlin.String?> {
-    override fun read(buf: ByteBuffer): kotlin.String? {
-        if (buf.get().toInt() == 0) {
-            return null
+public object FfiConverterTypeFlareEvent : FfiConverterRustBuffer<FlareEvent>{
+    override fun read(buf: ByteBuffer): FlareEvent {
+        return when(buf.getInt()) {
+            1 -> FlareEvent.MessageReceived(
+                FfiConverterString.read(buf),
+                FfiConverterString.read(buf),
+                )
+            2 -> FlareEvent.StatusChanged(
+                FfiConverterString.read(buf),
+                FfiConverterTypeMessageStatus.read(buf),
+                )
+            3 -> FlareEvent.ContactRequest(
+                FfiConverterString.read(buf),
+                )
+            4 -> FlareEvent.ContactReady(
+                FfiConverterString.read(buf),
+                )
+            5 -> FlareEvent.GroupChanged(
+                FfiConverterString.read(buf),
+                )
+            6 -> FlareEvent.SearchMatched(
+                FfiConverterString.read(buf),
+                FfiConverterString.read(buf),
+                )
+            7 -> FlareEvent.SearchEnded(
+                FfiConverterString.read(buf),
+                )
+            else -> throw RuntimeException("invalid enum value, something is very wrong!!")
         }
-        return FfiConverterString.read(buf)
     }
 
-    override fun allocationSize(value: kotlin.String?): ULong {
-        if (value == null) {
-            return 1UL
-        } else {
-            return 1UL + FfiConverterString.allocationSize(value)
+    override fun allocationSize(value: FlareEvent) = when(value) {
+        is FlareEvent.MessageReceived -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterString.allocationSize(value.`conversationId`)
+                + FfiConverterString.allocationSize(value.`messageId`)
+            )
+        }
+        is FlareEvent.StatusChanged -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterString.allocationSize(value.`messageId`)
+                + FfiConverterTypeMessageStatus.allocationSize(value.`status`)
+            )
+        }
+        is FlareEvent.ContactRequest -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterString.allocationSize(value.`contactId`)
+            )
+        }
+        is FlareEvent.ContactReady -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterString.allocationSize(value.`contactId`)
+            )
+        }
+        is FlareEvent.GroupChanged -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterString.allocationSize(value.`groupId`)
+            )
+        }
+        is FlareEvent.SearchMatched -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterString.allocationSize(value.`searchId`)
+                + FfiConverterString.allocationSize(value.`contactId`)
+            )
+        }
+        is FlareEvent.SearchEnded -> {
+            // Add the size for the Int that specifies the variant plus the size needed for all fields
+            (
+                4UL
+                + FfiConverterString.allocationSize(value.`searchId`)
+            )
         }
     }
 
-    override fun write(value: kotlin.String?, buf: ByteBuffer) {
-        if (value == null) {
-            buf.put(0)
-        } else {
-            buf.put(1)
-            FfiConverterString.write(value, buf)
-        }
+    override fun write(value: FlareEvent, buf: ByteBuffer) {
+        when(value) {
+            is FlareEvent.MessageReceived -> {
+                buf.putInt(1)
+                FfiConverterString.write(value.`conversationId`, buf)
+                FfiConverterString.write(value.`messageId`, buf)
+                Unit
+            }
+            is FlareEvent.StatusChanged -> {
+                buf.putInt(2)
+                FfiConverterString.write(value.`messageId`, buf)
+                FfiConverterTypeMessageStatus.write(value.`status`, buf)
+                Unit
+            }
+            is FlareEvent.ContactRequest -> {
+                buf.putInt(3)
+                FfiConverterString.write(value.`contactId`, buf)
+                Unit
+            }
+            is FlareEvent.ContactReady -> {
+                buf.putInt(4)
+                FfiConverterString.write(value.`contactId`, buf)
+                Unit
+            }
+            is FlareEvent.GroupChanged -> {
+                buf.putInt(5)
+                FfiConverterString.write(value.`groupId`, buf)
+                Unit
+            }
+            is FlareEvent.SearchMatched -> {
+                buf.putInt(6)
+                FfiConverterString.write(value.`searchId`, buf)
+                FfiConverterString.write(value.`contactId`, buf)
+                Unit
+            }
+            is FlareEvent.SearchEnded -> {
+                buf.putInt(7)
+                FfiConverterString.write(value.`searchId`, buf)
+                Unit
+            }
+        }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
     }
 }
+
+
+
+
+
+
+enum class LinkType {
+    
+    BLUETOOTH,
+    WIFI;
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeLinkType: FfiConverterRustBuffer<LinkType> {
+    override fun read(buf: ByteBuffer) = try {
+        LinkType.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: LinkType) = 4UL
+
+    override fun write(value: LinkType, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
+
+enum class MediaType {
+    
+    VOICE,
+    IMAGE;
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeMediaType: FfiConverterRustBuffer<MediaType> {
+    override fun read(buf: ByteBuffer) = try {
+        MediaType.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: MediaType) = 4UL
+
+    override fun write(value: MediaType, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
+
+enum class MessageKind {
+    
+    TEXT,
+    VOICE,
+    IMAGE;
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeMessageKind: FfiConverterRustBuffer<MessageKind> {
+    override fun read(buf: ByteBuffer) = try {
+        MessageKind.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: MessageKind) = 4UL
+
+    override fun write(value: MessageKind, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
+
+enum class MessageStatus {
+    
+    WAITING,
+    SENT,
+    DELIVERED,
+    READ,
+    FAILED;
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeMessageStatus: FfiConverterRustBuffer<MessageStatus> {
+    override fun read(buf: ByteBuffer) = try {
+        MessageStatus.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: MessageStatus) = 4UL
+
+    override fun write(value: MessageStatus, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
 
 
 
@@ -4727,28 +3533,28 @@ public object FfiConverterOptionalByteArray: FfiConverterRustBuffer<kotlin.ByteA
 /**
  * @suppress
  */
-public object FfiConverterOptionalTypeFfiDiscoveredContact: FfiConverterRustBuffer<FfiDiscoveredContact?> {
-    override fun read(buf: ByteBuffer): FfiDiscoveredContact? {
+public object FfiConverterOptionalTypeChatMessage: FfiConverterRustBuffer<ChatMessage?> {
+    override fun read(buf: ByteBuffer): ChatMessage? {
         if (buf.get().toInt() == 0) {
             return null
         }
-        return FfiConverterTypeFfiDiscoveredContact.read(buf)
+        return FfiConverterTypeChatMessage.read(buf)
     }
 
-    override fun allocationSize(value: FfiDiscoveredContact?): ULong {
+    override fun allocationSize(value: ChatMessage?): ULong {
         if (value == null) {
             return 1UL
         } else {
-            return 1UL + FfiConverterTypeFfiDiscoveredContact.allocationSize(value)
+            return 1UL + FfiConverterTypeChatMessage.allocationSize(value)
         }
     }
 
-    override fun write(value: FfiDiscoveredContact?, buf: ByteBuffer) {
+    override fun write(value: ChatMessage?, buf: ByteBuffer) {
         if (value == null) {
             buf.put(0)
         } else {
             buf.put(1)
-            FfiConverterTypeFfiDiscoveredContact.write(value, buf)
+            FfiConverterTypeChatMessage.write(value, buf)
         }
     }
 }
@@ -4759,28 +3565,28 @@ public object FfiConverterOptionalTypeFfiDiscoveredContact: FfiConverterRustBuff
 /**
  * @suppress
  */
-public object FfiConverterOptionalTypeFfiMeshMessage: FfiConverterRustBuffer<FfiMeshMessage?> {
-    override fun read(buf: ByteBuffer): FfiMeshMessage? {
+public object FfiConverterOptionalTypeMessageStatus: FfiConverterRustBuffer<MessageStatus?> {
+    override fun read(buf: ByteBuffer): MessageStatus? {
         if (buf.get().toInt() == 0) {
             return null
         }
-        return FfiConverterTypeFfiMeshMessage.read(buf)
+        return FfiConverterTypeMessageStatus.read(buf)
     }
 
-    override fun allocationSize(value: FfiMeshMessage?): ULong {
+    override fun allocationSize(value: MessageStatus?): ULong {
         if (value == null) {
             return 1UL
         } else {
-            return 1UL + FfiConverterTypeFfiMeshMessage.allocationSize(value)
+            return 1UL + FfiConverterTypeMessageStatus.allocationSize(value)
         }
     }
 
-    override fun write(value: FfiMeshMessage?, buf: ByteBuffer) {
+    override fun write(value: MessageStatus?, buf: ByteBuffer) {
         if (value == null) {
             buf.put(0)
         } else {
             buf.put(1)
-            FfiConverterTypeFfiMeshMessage.write(value, buf)
+            FfiConverterTypeMessageStatus.write(value, buf)
         }
     }
 }
@@ -4819,24 +3625,24 @@ public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.Str
 /**
  * @suppress
  */
-public object FfiConverterSequenceByteArray: FfiConverterRustBuffer<List<kotlin.ByteArray>> {
-    override fun read(buf: ByteBuffer): List<kotlin.ByteArray> {
+public object FfiConverterSequenceTypeChatMessage: FfiConverterRustBuffer<List<ChatMessage>> {
+    override fun read(buf: ByteBuffer): List<ChatMessage> {
         val len = buf.getInt()
-        return List<kotlin.ByteArray>(len) {
-            FfiConverterByteArray.read(buf)
+        return List<ChatMessage>(len) {
+            FfiConverterTypeChatMessage.read(buf)
         }
     }
 
-    override fun allocationSize(value: List<kotlin.ByteArray>): ULong {
+    override fun allocationSize(value: List<ChatMessage>): ULong {
         val sizeForLength = 4UL
-        val sizeForItems = value.map { FfiConverterByteArray.allocationSize(it) }.sum()
+        val sizeForItems = value.map { FfiConverterTypeChatMessage.allocationSize(it) }.sum()
         return sizeForLength + sizeForItems
     }
 
-    override fun write(value: List<kotlin.ByteArray>, buf: ByteBuffer) {
+    override fun write(value: List<ChatMessage>, buf: ByteBuffer) {
         buf.putInt(value.size)
         value.iterator().forEach {
-            FfiConverterByteArray.write(it, buf)
+            FfiConverterTypeChatMessage.write(it, buf)
         }
     }
 }
@@ -4847,24 +3653,24 @@ public object FfiConverterSequenceByteArray: FfiConverterRustBuffer<List<kotlin.
 /**
  * @suppress
  */
-public object FfiConverterSequenceTypeFfiChatMessage: FfiConverterRustBuffer<List<FfiChatMessage>> {
-    override fun read(buf: ByteBuffer): List<FfiChatMessage> {
+public object FfiConverterSequenceTypeContact: FfiConverterRustBuffer<List<Contact>> {
+    override fun read(buf: ByteBuffer): List<Contact> {
         val len = buf.getInt()
-        return List<FfiChatMessage>(len) {
-            FfiConverterTypeFfiChatMessage.read(buf)
+        return List<Contact>(len) {
+            FfiConverterTypeContact.read(buf)
         }
     }
 
-    override fun allocationSize(value: List<FfiChatMessage>): ULong {
+    override fun allocationSize(value: List<Contact>): ULong {
         val sizeForLength = 4UL
-        val sizeForItems = value.map { FfiConverterTypeFfiChatMessage.allocationSize(it) }.sum()
+        val sizeForItems = value.map { FfiConverterTypeContact.allocationSize(it) }.sum()
         return sizeForLength + sizeForItems
     }
 
-    override fun write(value: List<FfiChatMessage>, buf: ByteBuffer) {
+    override fun write(value: List<Contact>, buf: ByteBuffer) {
         buf.putInt(value.size)
         value.iterator().forEach {
-            FfiConverterTypeFfiChatMessage.write(it, buf)
+            FfiConverterTypeContact.write(it, buf)
         }
     }
 }
@@ -4875,24 +3681,24 @@ public object FfiConverterSequenceTypeFfiChatMessage: FfiConverterRustBuffer<Lis
 /**
  * @suppress
  */
-public object FfiConverterSequenceTypeFfiContact: FfiConverterRustBuffer<List<FfiContact>> {
-    override fun read(buf: ByteBuffer): List<FfiContact> {
+public object FfiConverterSequenceTypeConversation: FfiConverterRustBuffer<List<Conversation>> {
+    override fun read(buf: ByteBuffer): List<Conversation> {
         val len = buf.getInt()
-        return List<FfiContact>(len) {
-            FfiConverterTypeFfiContact.read(buf)
+        return List<Conversation>(len) {
+            FfiConverterTypeConversation.read(buf)
         }
     }
 
-    override fun allocationSize(value: List<FfiContact>): ULong {
+    override fun allocationSize(value: List<Conversation>): ULong {
         val sizeForLength = 4UL
-        val sizeForItems = value.map { FfiConverterTypeFfiContact.allocationSize(it) }.sum()
+        val sizeForItems = value.map { FfiConverterTypeConversation.allocationSize(it) }.sum()
         return sizeForLength + sizeForItems
     }
 
-    override fun write(value: List<FfiContact>, buf: ByteBuffer) {
+    override fun write(value: List<Conversation>, buf: ByteBuffer) {
         buf.putInt(value.size)
         value.iterator().forEach {
-            FfiConverterTypeFfiContact.write(it, buf)
+            FfiConverterTypeConversation.write(it, buf)
         }
     }
 }
@@ -4903,24 +3709,24 @@ public object FfiConverterSequenceTypeFfiContact: FfiConverterRustBuffer<List<Ff
 /**
  * @suppress
  */
-public object FfiConverterSequenceTypeFfiGroup: FfiConverterRustBuffer<List<FfiGroup>> {
-    override fun read(buf: ByteBuffer): List<FfiGroup> {
+public object FfiConverterSequenceTypeGroupInfo: FfiConverterRustBuffer<List<GroupInfo>> {
+    override fun read(buf: ByteBuffer): List<GroupInfo> {
         val len = buf.getInt()
-        return List<FfiGroup>(len) {
-            FfiConverterTypeFfiGroup.read(buf)
+        return List<GroupInfo>(len) {
+            FfiConverterTypeGroupInfo.read(buf)
         }
     }
 
-    override fun allocationSize(value: List<FfiGroup>): ULong {
+    override fun allocationSize(value: List<GroupInfo>): ULong {
         val sizeForLength = 4UL
-        val sizeForItems = value.map { FfiConverterTypeFfiGroup.allocationSize(it) }.sum()
+        val sizeForItems = value.map { FfiConverterTypeGroupInfo.allocationSize(it) }.sum()
         return sizeForLength + sizeForItems
     }
 
-    override fun write(value: List<FfiGroup>, buf: ByteBuffer) {
+    override fun write(value: List<GroupInfo>, buf: ByteBuffer) {
         buf.putInt(value.size)
         value.iterator().forEach {
-            FfiConverterTypeFfiGroup.write(it, buf)
+            FfiConverterTypeGroupInfo.write(it, buf)
         }
     }
 }
@@ -4931,54 +3737,149 @@ public object FfiConverterSequenceTypeFfiGroup: FfiConverterRustBuffer<List<FfiG
 /**
  * @suppress
  */
-public object FfiConverterSequenceTypeFfiMeshMessage: FfiConverterRustBuffer<List<FfiMeshMessage>> {
-    override fun read(buf: ByteBuffer): List<FfiMeshMessage> {
+public object FfiConverterSequenceTypeGroupMember: FfiConverterRustBuffer<List<GroupMember>> {
+    override fun read(buf: ByteBuffer): List<GroupMember> {
         val len = buf.getInt()
-        return List<FfiMeshMessage>(len) {
-            FfiConverterTypeFfiMeshMessage.read(buf)
+        return List<GroupMember>(len) {
+            FfiConverterTypeGroupMember.read(buf)
         }
     }
 
-    override fun allocationSize(value: List<FfiMeshMessage>): ULong {
+    override fun allocationSize(value: List<GroupMember>): ULong {
         val sizeForLength = 4UL
-        val sizeForItems = value.map { FfiConverterTypeFfiMeshMessage.allocationSize(it) }.sum()
+        val sizeForItems = value.map { FfiConverterTypeGroupMember.allocationSize(it) }.sum()
         return sizeForLength + sizeForItems
     }
 
-    override fun write(value: List<FfiMeshMessage>, buf: ByteBuffer) {
+    override fun write(value: List<GroupMember>, buf: ByteBuffer) {
         buf.putInt(value.size)
         value.iterator().forEach {
-            FfiConverterTypeFfiMeshMessage.write(it, buf)
+            FfiConverterTypeGroupMember.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeSearch: FfiConverterRustBuffer<List<Search>> {
+    override fun read(buf: ByteBuffer): List<Search> {
+        val len = buf.getInt()
+        return List<Search>(len) {
+            FfiConverterTypeSearch.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<Search>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeSearch.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<Search>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeSearch.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeFlareEvent: FfiConverterRustBuffer<List<FlareEvent>> {
+    override fun read(buf: ByteBuffer): List<FlareEvent> {
+        val len = buf.getInt()
+        return List<FlareEvent>(len) {
+            FfiConverterTypeFlareEvent.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<FlareEvent>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeFlareEvent.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<FlareEvent>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeFlareEvent.write(it, buf)
         }
     }
 }
         /**
-         * Checks if a passphrase is the duress passphrase for a given database.
-         * Call this BEFORE constructing FlareNode to decide which database to open.
-         * Returns false if the database doesn't exist or has no duress config.
-         */ fun `checkDuressPassphrase`(`dbPath`: kotlin.String, `passphrase`: kotlin.String, `checkPassphrase`: kotlin.String): kotlin.Boolean {
+         * The conversation ID of the public broadcast.
+         */ fun `broadcastConversation`(): kotlin.String {
+            return FfiConverterString.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_flare_core_fn_func_broadcast_conversation(
+        _status)
+}
+    )
+    }
+    
+
+        /**
+         * Slow, salted hash of an app-lock code.
+         */
+    @Throws(FlareException::class) fun `hashLockCode`(`code`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    uniffiRustCallWithError(FlareException) { _status ->
+    UniffiLib.INSTANCE.uniffi_flare_core_fn_func_hash_lock_code(
+        FfiConverterString.lower(`code`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * Most people in one group, yourself included.
+         */ fun `maxGroupMembers`(): kotlin.UInt {
+            return FfiConverterUInt.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_flare_core_fn_func_max_group_members(
+        _status)
+}
+    )
+    }
+    
+
+        /**
+         * Largest photo or voice message, in bytes.
+         */ fun `maxMediaBytes`(): kotlin.UInt {
+            return FfiConverterUInt.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_flare_core_fn_func_max_media_bytes(
+        _status)
+}
+    )
+    }
+    
+
+        /**
+         * Shortest search phrase, in characters.
+         */ fun `minPhraseChars`(): kotlin.UInt {
+            return FfiConverterUInt.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.INSTANCE.uniffi_flare_core_fn_func_min_phrase_chars(
+        _status)
+}
+    )
+    }
+    
+
+    @Throws(FlareException::class) fun `verifyLockCode`(`code`: kotlin.String, `stored`: kotlin.String): kotlin.Boolean {
             return FfiConverterBoolean.lift(
-    uniffiRustCall() { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_func_check_duress_passphrase(
-        FfiConverterString.lower(`dbPath`),FfiConverterString.lower(`passphrase`),FfiConverterString.lower(`checkPassphrase`),_status)
-}
-    )
-    }
-    
- fun `getProtocolVersion`(): kotlin.String {
-            return FfiConverterString.lift(
-    uniffiRustCall() { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_func_get_protocol_version(
-        _status)
-}
-    )
-    }
-    
- fun `getServiceIdentifier`(): kotlin.String {
-            return FfiConverterString.lift(
-    uniffiRustCall() { _status ->
-    UniffiLib.INSTANCE.uniffi_flare_core_fn_func_get_service_identifier(
-        _status)
+    uniffiRustCallWithError(FlareException) { _status ->
+    UniffiLib.INSTANCE.uniffi_flare_core_fn_func_verify_lock_code(
+        FfiConverterString.lower(`code`),FfiConverterString.lower(`stored`),_status)
 }
     )
     }

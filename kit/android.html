@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<!-- No script and no internet: this page must work from a USB stick on any phone. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Install Flare on Android</title>
+<style>
+:root { --page:#EEF1F7; --card:#fff; --ink:#10172B; --soft:#4A5470; --flare:#BF3F0E; --line:#D5DCE8; }
+@media (prefers-color-scheme: dark) { :root { --page:#0C1222; --card:#182138; --ink:#EEF1F7; --soft:#AAB4CC; --flare:#FF8F66; --line:#2B3653; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--page); color:var(--ink); font:17px/1.5 system-ui, sans-serif; }
+header { background:linear-gradient(#10172B, #34305E 98px, #0A0F1E 98px); color:#fff; text-align:center; padding:28px 16px 20px; }
+header svg { width:96px; height:96px; }
+nav { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; margin-top:14px; }
+nav a { color:#10172B; background:#FF6B35; border-radius:14px; padding:9px 15px; text-decoration:none; font-weight:600; }
+main { max-width:760px; margin:0 auto; padding:16px; }
+section { padding-top:20px; }
+h1 { font-size:1.9rem; line-height:1.2; margin:0 0 4px; }
+h2 { font-size:1.2rem; margin:28px 0 10px; }
+p { margin:0 0 10px; color:var(--soft); }
+ol { list-style:none; margin:0; padding:0; counter-reset:step; }
+li { counter-increment:step; display:flex; gap:14px; align-items:center; background:var(--card); border-radius:20px; padding:14px; margin-bottom:8px; }
+li svg { flex:none; width:84px; height:84px; }
+li div::before { content:counter(step) ". "; font-weight:700; color:var(--flare); }
+.note { background:var(--card); border-radius:20px; padding:14px 18px; border-inline-start:5px solid #FF6B35; color:var(--ink); }
+code { word-break:break-all; font-size:.88em; }
+hr { border:0; border-top:1px solid var(--line); margin:36px 0 0; }
+</style>
+</head>
+<body>
+<header>
+  <svg viewBox="24 16 60 72" aria-hidden="true"><defs><radialGradient id="glow"><stop offset="0" stop-color="#FF6B35" stop-opacity=".9"/><stop offset="1" stop-color="#FF6B35" stop-opacity="0"/></radialGradient></defs><circle cx="54" cy="46" r="30" fill="url(#glow)"/><circle cx="54" cy="46" r="6.5" fill="#fff"/><path d="M42 72h24M45 78h18M48 84h12" stroke="#FF6B35" stroke-width="2.4" stroke-linecap="round"/></svg>
+  <nav><a href="#en" lang="en">English</a><a href="#he" lang="he">עברית</a><a href="#fa" lang="fa">فارسی</a><a href="#ar" lang="ar">العربية</a><a href="#es" lang="es">Español</a><a href="#ru" lang="ru">Русский</a><a href="#zh" lang="zh-CN">中文</a><a href="#ko" lang="ko">한국어</a></nav>
+</header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="stick" viewBox="0 0 100 100"><rect x="30" y="6" width="40" height="78" rx="8" fill="#10172B"/><rect x="33" y="11" width="34" height="68" rx="4" fill="#EEF1F7"/><path d="M50 84v6" stroke="#8892AC" stroke-width="5"/><rect x="41" y="88" width="18" height="10" rx="3" fill="#FF6B35"/><path d="M50 62v-24m-8 8 8-8 8 8" stroke="#FF6B35" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="file" viewBox="0 0 100 100"><rect x="30" y="6" width="40" height="78" rx="8" fill="#10172B"/><rect x="33" y="11" width="34" height="68" rx="4" fill="#EEF1F7"/><rect x="37" y="18" width="26" height="8" rx="3" fill="#C9D1E1"/><rect x="37" y="30" width="26" height="8" rx="3" fill="#C9D1E1"/><rect x="37" y="42" width="26" height="12" rx="3" fill="#FF6B35"/><circle cx="58" cy="60" r="9" fill="none" stroke="#10172B" stroke-width="3"/><circle cx="58" cy="60" r="3" fill="#10172B"/></symbol>
+  <symbol id="cable" viewBox="0 0 100 100"><rect x="44" y="6" width="40" height="78" rx="8" fill="#10172B"/><rect x="47" y="11" width="34" height="68" rx="4" fill="#EEF1F7"/><path d="M64 80v8q0 6 6 6h14" stroke="#FF6B35" stroke-width="4" fill="none"/><rect x="4" y="34" width="36" height="26" rx="3" fill="#10172B"/><rect x="7" y="37" width="30" height="20" fill="#C9D1E1"/><path d="M0 62h44v3q0 3-3 3H3q-3 0-3-3z" fill="#8892AC"/></symbol>
+  <symbol id="copy" viewBox="0 0 100 100"><rect x="44" y="6" width="40" height="78" rx="8" fill="#10172B"/><rect x="47" y="11" width="34" height="68" rx="4" fill="#EEF1F7"/><path d="M57 48h16l6 6v14H57z" fill="#FF6B35"/><rect x="4" y="34" width="36" height="26" rx="3" fill="#10172B"/><rect x="7" y="37" width="30" height="20" fill="#C9D1E1"/><path d="M0 62h44v3q0 3-3 3H3q-3 0-3-3z" fill="#8892AC"/><path d="M18 26q20-22 40 6m2-10-1 11-11-1" stroke="#FF6B35" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="allow" viewBox="0 0 100 100"><rect x="30" y="6" width="40" height="78" rx="8" fill="#10172B"/><rect x="33" y="11" width="34" height="68" rx="4" fill="#EEF1F7"/><rect x="37" y="34" width="26" height="14" rx="7" fill="#0E7C6B"/><circle cx="56" cy="41" r="5" fill="#fff"/><rect x="37" y="60" width="26" height="10" rx="5" fill="#FF6B35"/></symbol>
+  <symbol id="trust" viewBox="0 0 100 100"><rect x="30" y="6" width="40" height="78" rx="8" fill="#10172B"/><rect x="33" y="11" width="34" height="68" rx="4" fill="#EEF1F7"/><path d="M50 26l13 5v11q0 11-13 17-13-6-13-17V31z" fill="#FFC857"/><path d="M50 34v11" stroke="#10172B" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="51" r="2.4" fill="#10172B"/></symbol>
+  <symbol id="open" viewBox="0 0 100 100"><rect x="30" y="6" width="40" height="78" rx="8" fill="#10172B"/><rect x="33" y="11" width="34" height="44" rx="4" fill="#34305E"/><rect x="33" y="55" width="34" height="24" fill="#0A0F1E"/><circle cx="50" cy="36" r="12" fill="#FF6B35" opacity=".45"/><circle cx="50" cy="36" r="5" fill="#fff"/><path d="M43 60h14M46 66h8" stroke="#FF6B35" stroke-width="2.5" stroke-linecap="round"/></symbol>
+  <symbol id="scan" viewBox="0 0 100 100"><rect x="4" y="14" width="34" height="66" rx="7" fill="#10172B"/><rect x="7" y="19" width="28" height="56" rx="3" fill="#EEF1F7"/><path d="M12 34h7v7h-7zM23 34h7v7h-7zM12 45h7v7h-7zM24 46h3v3h-3zM27 50h3v3h-3z" fill="#10172B"/><rect x="62" y="14" width="34" height="66" rx="7" fill="#10172B"/><rect x="65" y="19" width="28" height="56" rx="3" fill="#34305E"/><rect x="70" y="35" width="18" height="18" rx="3" fill="none" stroke="#FFC857" stroke-width="2.5"/><path d="M42 44h16" stroke="#FF6B35" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 7"/></symbol>
+  <symbol id="share" viewBox="0 0 100 100"><circle cx="24" cy="50" r="13" fill="#FF6B35"/><circle cx="76" cy="22" r="11" fill="#0E7C6B"/><circle cx="76" cy="78" r="11" fill="#0E7C6B"/><path d="M36 44l29-16M36 56l29 16" stroke="#8892AC" stroke-width="4" stroke-linecap="round"/></symbol>
+</svg>
+<main>
+<section id="en" lang="en">
+  <h1>Install Flare</h1>
+  <p>No internet and no Play Store. Android 8 or newer, with Bluetooth.</p>
+  <h2>With a USB stick</h2>
+  <ol>
+    <li><svg aria-hidden="true"><use href="#stick"/></svg><div>Put the stick into the phone. A stick with a large plug needs a small USB-C adapter.</div></li>
+    <li><svg aria-hidden="true"><use href="#file"/></svg><div>Open the app “Files”, then the stick, then this folder. Tap <b dir="ltr">Flare-@VERSION@.apk</b>.</div></li>
+  </ol>
+  <h2>With a computer and a cable</h2>
+  <ol>
+    <li><svg aria-hidden="true"><use href="#cable"/></svg><div>Connect the phone. On the phone, tap the USB message and choose “File transfer”.</div></li>
+    <li><svg aria-hidden="true"><use href="#copy"/></svg><div>On the computer, copy <b dir="ltr">Flare-@VERSION@.apk</b> into the folder “Download” of the phone.</div></li>
+    <li><svg aria-hidden="true"><use href="#file"/></svg><div>On the phone, open “Files”, then “Downloads”. Tap <b dir="ltr">Flare-@VERSION@.apk</b>.</div></li>
+  </ol>
+  <p>With a Mac, use a USB stick. A Mac cannot open the files of an Android phone.</p>
+  <h2>Then, on the phone</h2>
+  <ol>
+    <li><svg aria-hidden="true"><use href="#allow"/></svg><div>Android asks if “Files” may install apps. Tap “Settings”, switch it on, go back, and tap “Install”. If you do not see “Install”, tap the Flare file again.</div></li>
+    <li><svg aria-hidden="true"><use href="#trust"/></svg><div>Android can say that it does not know this app. Continue only if you trust the person who gave you this kit.</div></li>
+    <li><svg aria-hidden="true"><use href="#open"/></svg><div>Open Flare and allow “Nearby devices”. Flare needs it for Bluetooth. Android 11 and older calls it “Location”.</div></li>
+    <li><svg aria-hidden="true"><use href="#scan"/></svg><div>Meet a friend. Both of you tap “Add a person”, and scan each other’s code.</div></li>
+    <li><svg aria-hidden="true"><use href="#share"/></svg><div>Pass it on: in Flare, open “Settings”, then “Give Flare to a friend”.</div></li>
+  </ol>
+  <p class="note">Did you have Flare before version 2? Delete the old app first. It was not safe, and it cannot talk to the new one.</p>
+  <p class="note">No independent expert has checked the security of Flare yet. Do not trust it with your life.</p>
+  <hr>
+</section>
+<section id="he" lang="he" dir="rtl">
+  <h1>התקנת Flare</h1>
+  <p>בלי אינטרנט ובלי חנות Play. אנדרואיד 8 ומעלה, עם בלוטות׳.</p>
+  <h2>עם דיסק און קי (USB)</h2>
+  <ol>
+    <li><svg aria-hidden="true"><use href="#stick"/></svg><div>מחברים את הדיסק און קי לטלפון. אם יש לו מחבר גדול, צריך מתאם קטן ל-USB-C.</div></li>
+    <li><svg aria-hidden="true"><use href="#file"/></svg><div>פותחים את האפליקציה ״קבצים״, אחר כך את הדיסק און קי, ואז את התיקייה הזו. מקישים על <b dir="ltr">Flare-@VERSION@.apk</b>.</div></li>
+  </ol>
+  <h2>עם מחשב וכבל</h2>
+  <ol>
+    <li><svg aria-hidden="true"><use href="#cable"/></svg><div>מחברים את הטלפון. בטלפון מקישים על הודעת ה-USB ובוחרים ״העברת קבצים״.</div></li>
+    <li><svg aria-hidden="true"><use href="#copy"/></svg><div>במחשב מעתיקים את <b dir="ltr">Flare-@VERSION@.apk</b> לתיקייה ״Download״ בטלפון.</div></li>
+    <li><svg aria-hidden="true"><use href="#file"/></svg><div>בטלפון פותחים את ״קבצים״ ואז ״הורדות״. מקישים על <b dir="ltr">Flare-@VERSION@.apk</b>.</div></li>
+  </ol>
+  <p>ב-Mac משתמשים בדיסק און קי. מחשב Mac לא יכול לפתוח את הקבצים של טלפון אנדרואיד.</p>
+  <h2>ואז, בטלפון</h2>
+  <ol>
+    <li><svg aria-hidden="true"><use href="#allow"/></svg><div>אנדרואיד שואל אם ״קבצים״ רשאית להתקין אפליקציות. מקישים על ״הגדרות״, מפעילים, חוזרים ומקישים על ״התקנה״. אם לא רואים ״התקנה״, מקישים שוב על הקובץ של Flare.</div></li>
+    <li><svg aria-hidden="true"><use href="#trust"/></svg><div>ייתכן שאנדרואיד יגיד שהוא לא מכיר את האפליקציה. ממשיכים רק אם סומכים על מי שנתן לכם את הערכה.</div></li>
+    <li><svg aria-hidden="true"><use href="#open"/></svg><div>פותחים את Flare ומאשרים ״מכשירים בקרבת מקום״. Flare צריכה את זה בשביל הבלוטות׳. באנדרואיד 11 ומטה זה נקרא ״מיקום״.</div></li>
+    <li><svg aria-hidden="true"><use href="#scan"/></svg><div>נפגשים עם חבר. שניכם מקישים על ״הוספת אדם״ וסורקים זה את הקוד של זה.</div></li>
+    <li><svg aria-hidden="true"><use href="#share"/></svg><div>מעבירים הלאה: ב-Flare פותחים ״הגדרות״ ואז ״לתת את Flare לחבר״.</div></li>
+  </ol>
+  <p class="note">הייתה לכם Flare לפני גרסה 2? קודם מוחקים את האפליקציה הישנה. היא לא הייתה בטוחה, והיא לא יכולה לדבר עם החדשה.</p>
+  <p class="note">אף מומחה עצמאי עוד לא בדק את האבטחה של Flare. אל תפקידו בידיה את חייכם.</p>
+  <hr>
+</section>
+<section id="fa" lang="fa" dir="rtl">
+  <h1>نصب Flare</h1>
+  <p>بدون اینترنت و بدون Play Store. اندروید ۸ یا جدیدتر، با بلوتوث.</p>
+  <h2>با فلش USB</h2>
+  <ol>
+    <li><svg aria-hidden="true"><use href="#stick"/></svg><div>فلش را به گوشی وصل کنید. فلش با سر بزرگ به یک تبدیل کوچک USB-C نیاز دارد.</div></li>
+    <li><svg aria-hidden="true"><use href="#file"/></svg><div>برنامهٔ «Files» را باز کنید، بعد فلش، بعد این پوشه. روی <b dir="ltr">Flare-@VERSION@.apk</b> بزنید.</div></li>
+  </ol>
+  <h2>با کامپیوتر و کابل</h2>
+  <ol>
+    <li><svg aria-hidden="true"><use href="#cable"/></svg><div>گوشی را وصل کنید. روی گوشی، پیام USB را بزنید و «انتقال فایل» را انتخاب کنید.</div></li>
+    <li><svg aria-hidden="true"><use href="#copy"/></svg><div>در کامپیوتر، <b dir="ltr">Flare-@VERSION@.apk</b> را در پوشهٔ «Download» گوشی کپی کنید.</div></li>
+    <li><svg aria-hidden="true"><use href="#file"/></svg><div>روی گوشی، «Files» و بعد «Downloads» را باز کنید. روی <b dir="ltr">Flare-@VERSION@.apk</b> بزنید.</div></li>
+  </ol>
+  <p>با مک، از فلش USB استفاده کنید. مک نمی‌تواند فایل‌های گوشی اندروید را باز کند.</p>
+  <h2>سپس، روی گوشی</h2>
+  <ol>
+    <li><svg aria-hidden="true"><use href="#allow"/></svg><div>اندروید می‌پرسد که آیا «Files» اجازهٔ نصب برنامه دارد. روی «تنظیمات» بزنید، آن را روشن کنید، برگردید و «نصب» را بزنید. اگر «نصب» را نمی‌بینید، دوباره روی فایل Flare بزنید.</div></li>
+    <li><svg aria-hidden="true"><use href="#trust"/></svg><div>ممکن است اندروید بگوید این برنامه را نمی‌شناسد. فقط اگر به کسی که این بسته را به شما داده اعتماد دارید ادامه دهید.</div></li>
+    <li><svg aria-hidden="true"><use href="#open"/></svg><div>Flare را باز کنید و «دستگاه‌های اطراف» را مجاز کنید. Flare برای بلوتوث به آن نیاز دارد. در اندروید ۱۱ و قدیمی‌تر نام آن «مکان» است.</div></li>
+    <li><svg aria-hidden="true"><use href="#scan"/></svg><div>دوستی را ببینید. هر دو روی «افزودن یک نفر» بزنید و کد یکدیگر را اسکن کنید.</div></li>
+    <li><svg aria-hidden="true"><use href="#share"/></svg><div>به دیگران بدهید: در Flare، «تنظیمات» و بعد «دادن Flare به یک دوست» را باز کنید.</div></li>
+  </ol>
+  <p class="note">پیش از نسخهٔ ۲ هم Flare داشتید؟ اول برنامهٔ قدیمی را حذف کنید. امن نبود و نمی‌تواند با نسخهٔ جدید ارتباط بگیرد.</p>
+  <p class="note">هنوز هیچ کارشناس مستقلی امنیت Flare را بررسی نکرده است. جان خود را به آن نسپارید.</p>
+  <hr>
+</section>
+<section id="ar" lang="ar" dir="rtl">
+  <h1>تثبيت Flare</h1>
+  <p>بلا إنترنت وبلا متجر Play. أندرويد 8 أو أحدث، مع بلوتوث.</p>
+  <h2>بذاكرة USB</h2>
+  <ol>
+    <li><svg aria-hidden="true"><use href="#stick"/></svg><div>أدخل الذاكرة في الهاتف. الذاكرة ذات القابس الكبير تحتاج إلى محوّل USB-C صغير.</div></li>
+    <li><svg aria-hidden="true"><use href="#file"/></svg><div>افتح تطبيق «الملفات»، ثم الذاكرة، ثم هذا المجلد. انقر على <b dir="ltr">Flare-@VERSION@.apk</b>.</div></li>
+  </ol>
+  <h2>بحاسوب وكابل</h2>
+  <ol>
+    <li><svg aria-hidden="true"><use href="#cable"/></svg><div>صِل الهاتف. على الهاتف، انقر على رسالة USB واختر «نقل الملفات».</div></li>
+    <li><svg aria-hidden="true"><use href="#copy"/></svg><div>على الحاسوب، انسخ <b dir="ltr">Flare-@VERSION@.apk</b> إلى مجلد «Download» في الهاتف.</div></li>
+    <li><svg aria-hidden="true"><use href="#file"/></svg><div>على الهاتف، افتح «الملفات» ثم «التنزيلات». انقر على <b dir="ltr">Flare-@VERSION@.apk</b>.</div></li>
+  </ol>
+  <p>مع جهاز ماك، استخدم ذاكرة USB. لا يستطيع ماك فتح ملفات هاتف أندرويد.</p>
+  <h2>ثم على الهاتف</h2>
+  <ol>
+    <li><svg aria-hidden="true"><use href="#allow"/></svg><div>يسأل أندرويد إن كان يُسمح لتطبيق «الملفات» بتثبيت التطبيقات. انقر على «الإعدادات»، وفعّله، وارجع، ثم انقر على «تثبيت». إذا لم ترَ «تثبيت»، فاضغط على ملف Flare مرة أخرى.</div></li>
+    <li><svg aria-hidden="true"><use href="#trust"/></svg><div>قد يقول أندرويد إنه لا يعرف هذا التطبيق. تابع فقط إذا كنت تثق بالشخص الذي أعطاك هذه الحزمة.</div></li>
+    <li><svg aria-hidden="true"><use href="#open"/></svg><div>افتح Flare واسمح بـ«الأجهزة القريبة». يحتاج إليها Flare للبلوتوث. في أندرويد 11 وما قبله اسمها «الموقع».</div></li>
+    <li><svg aria-hidden="true"><use href="#scan"/></svg><div>التقِ بصديق. ينقر كلاكما على «إضافة شخص» ويمسح رمز الآخر.</div></li>
+    <li><svg aria-hidden="true"><use href="#share"/></svg><div>أعطه للآخرين: في Flare، افتح «الإعدادات» ثم «إعطاء Flare لصديق».</div></li>
+  </ol>
+  <p class="note">هل كان لديك Flare قبل الإصدار 2؟ احذف التطبيق القديم أولًا. لم يكن آمنًا، ولا يستطيع التواصل مع الجديد.</p>
+  <p class="note">لم يفحص أمان Flare أي خبير مستقل بعد. لا تأتمنه على حياتك.</p>
+  <hr>
+</section>
+<section id="es" lang="es">
+  <h1>Instalar Flare</h1>
+  <p>Sin internet y sin Play Store. Android 8 o posterior, con Bluetooth.</p>
+  <h2>Con una memoria USB</h2>
+  <ol>
+    <li><svg aria-hidden="true"><use href="#stick"/></svg><div>Conecta la memoria al teléfono. Una memoria con conector grande necesita un pequeño adaptador USB-C.</div></li>
+    <li><svg aria-hidden="true"><use href="#file"/></svg><div>Abre la aplicación «Archivos», luego la memoria y luego esta carpeta. Toca <b dir="ltr">Flare-@VERSION@.apk</b>.</div></li>
+  </ol>
+  <h2>Con un ordenador y un cable</h2>
+  <ol>
+    <li><svg aria-hidden="true"><use href="#cable"/></svg><div>Conecta el teléfono. En el teléfono, toca el aviso de USB y elige «Transferencia de archivos».</div></li>
+    <li><svg aria-hidden="true"><use href="#copy"/></svg><div>En el ordenador, copia <b dir="ltr">Flare-@VERSION@.apk</b> en la carpeta «Download» del teléfono.</div></li>
+    <li><svg aria-hidden="true"><use href="#file"/></svg><div>En el teléfono, abre «Archivos» y luego «Descargas». Toca <b dir="ltr">Flare-@VERSION@.apk</b>.</div></li>
+  </ol>
+  <p>Con un Mac, usa una memoria USB. Un Mac no puede abrir los archivos de un teléfono Android.</p>
+  <h2>Después, en el teléfono</h2>
+  <ol>
+    <li><svg aria-hidden="true"><use href="#allow"/></svg><div>Android pregunta si «Archivos» puede instalar aplicaciones. Toca «Ajustes», actívalo, vuelve atrás y toca «Instalar». Si no ves «Instalar», toca otra vez el archivo de Flare.</div></li>
+    <li><svg aria-hidden="true"><use href="#trust"/></svg><div>Android puede decir que no conoce esta aplicación. Continúa solo si confías en la persona que te dio este kit.</div></li>
+    <li><svg aria-hidden="true"><use href="#open"/></svg><div>Abre Flare y permite «Dispositivos cercanos». Flare lo necesita para el Bluetooth. En Android 11 y anteriores se llama «Ubicación».</div></li>
+    <li><svg aria-hidden="true"><use href="#scan"/></svg><div>Reúnete con un amigo. Los dos tocan «Agregar una persona» y escanean el código del otro.</div></li>
+    <li><svg aria-hidden="true"><use href="#share"/></svg><div>Pásalo: en Flare, abre «Ajustes» y luego «Dar Flare a un amigo».</div></li>
+  </ol>
+  <p class="note">¿Tenías Flare antes de la versión 2? Elimina primero la aplicación antigua. No era segura y no puede hablar con la nueva.</p>
+  <p class="note">Ningún experto independiente ha revisado aún la seguridad de Flare. No le confíes tu vida.</p>
+  <hr>
+</section>
+<section id="ru" lang="ru">
+  <h1>Установка Flare</h1>
+  <p>Без интернета и без Play Маркета. Android 8 или новее, с Bluetooth.</p>
+  <h2>С USB-флешкой</h2>
+  <ol>
+    <li><svg aria-hidden="true"><use href="#stick"/></svg><div>Вставьте флешку в телефон. Для флешки с большим разъёмом нужен маленький переходник USB-C.</div></li>
+    <li><svg aria-hidden="true"><use href="#file"/></svg><div>Откройте приложение «Файлы», затем флешку, затем эту папку. Нажмите <b dir="ltr">Flare-@VERSION@.apk</b>.</div></li>
+  </ol>
+  <h2>С компьютером и кабелем</h2>
+  <ol>
+    <li><svg aria-hidden="true"><use href="#cable"/></svg><div>Подключите телефон. На телефоне нажмите сообщение о USB и выберите «Передача файлов».</div></li>
+    <li><svg aria-hidden="true"><use href="#copy"/></svg><div>На компьютере скопируйте <b dir="ltr">Flare-@VERSION@.apk</b> в папку «Download» телефона.</div></li>
+    <li><svg aria-hidden="true"><use href="#file"/></svg><div>На телефоне откройте «Файлы», затем «Загрузки». Нажмите <b dir="ltr">Flare-@VERSION@.apk</b>.</div></li>
+  </ol>
+  <p>На Mac используйте флешку. Mac не может открыть файлы телефона Android.</p>
+  <h2>Затем на телефоне</h2>
+  <ol>
+    <li><svg aria-hidden="true"><use href="#allow"/></svg><div>Android спросит, можно ли приложению «Файлы» устанавливать программы. Нажмите «Настройки», включите, вернитесь и нажмите «Установить». Если кнопки «Установить» нет, нажмите на файл Flare ещё раз.</div></li>
+    <li><svg aria-hidden="true"><use href="#trust"/></svg><div>Android может сообщить, что не знает это приложение. Продолжайте, только если доверяете человеку, который дал вам этот набор.</div></li>
+    <li><svg aria-hidden="true"><use href="#open"/></svg><div>Откройте Flare и разрешите «Устройства поблизости». Это нужно Flare для Bluetooth. В Android 11 и старше это называется «Местоположение».</div></li>
+    <li><svg aria-hidden="true"><use href="#scan"/></svg><div>Встретьтесь с другом. Оба нажмите «Добавить человека» и отсканируйте код друг друга.</div></li>
+    <li><svg aria-hidden="true"><use href="#share"/></svg><div>Передайте дальше: в Flare откройте «Настройки», затем «Передать Flare другу».</div></li>
+  </ol>
+  <p class="note">У вас был Flare до версии 2? Сначала удалите старое приложение. Оно было небезопасным и не может связаться с новым.</p>
+  <p class="note">Независимые эксперты ещё не проверяли безопасность Flare. Не доверяйте ему свою жизнь.</p>
+  <hr>
+</section>
+<section id="zh" lang="zh-CN">
+  <h1>安装 Flare</h1>
+  <p>不需要互联网，也不需要 Play 商店。需要 Android 8 或更新版本，以及蓝牙。</p>
+  <h2>使用 U 盘</h2>
+  <ol>
+    <li><svg aria-hidden="true"><use href="#stick"/></svg><div>把 U 盘插入手机。大接口的 U 盘需要一个小的 USB-C 转接头。</div></li>
+    <li><svg aria-hidden="true"><use href="#file"/></svg><div>打开“文件”应用，打开 U 盘，再打开这个文件夹。点按 <b dir="ltr">Flare-@VERSION@.apk</b>。</div></li>
+  </ol>
+  <h2>使用电脑和数据线</h2>
+  <ol>
+    <li><svg aria-hidden="true"><use href="#cable"/></svg><div>连接手机。在手机上点按 USB 提示，选择“文件传输”。</div></li>
+    <li><svg aria-hidden="true"><use href="#copy"/></svg><div>在电脑上，把 <b dir="ltr">Flare-@VERSION@.apk</b> 复制到手机的“Download”文件夹。</div></li>
+    <li><svg aria-hidden="true"><use href="#file"/></svg><div>在手机上打开“文件”，再打开“下载”。点按 <b dir="ltr">Flare-@VERSION@.apk</b>。</div></li>
+  </ol>
+  <p>如果使用 Mac，请用 U 盘。Mac 无法打开 Android 手机的文件。</p>
+  <h2>然后，在手机上</h2>
+  <ol>
+    <li><svg aria-hidden="true"><use href="#allow"/></svg><div>Android 会询问“文件”是否可以安装应用。点按“设置”，打开开关，返回，然后点按“安装”。如果没有看到“安装”，请再次点按 Flare 文件。</div></li>
+    <li><svg aria-hidden="true"><use href="#trust"/></svg><div>Android 可能会说它不认识这个应用。只有在你信任给你这个安装包的人时才继续。</div></li>
+    <li><svg aria-hidden="true"><use href="#open"/></svg><div>打开 Flare，允许“附近的设备”。Flare 使用蓝牙时需要它。在 Android 11 及更早版本中，它叫“位置信息”。</div></li>
+    <li><svg aria-hidden="true"><use href="#scan"/></svg><div>与朋友见面。双方都点按“添加联系人”，并扫描对方的二维码。</div></li>
+    <li><svg aria-hidden="true"><use href="#share"/></svg><div>传给别人：在 Flare 中打开“设置”，再打开“把 Flare 送给朋友”。</div></li>
+  </ol>
+  <p class="note">你用过版本 2 之前的 Flare 吗？请先删除旧应用。它不安全，也无法与新版本通信。</p>
+  <p class="note">还没有独立专家检查过 Flare 的安全性。不要把性命托付给它。</p>
+  <hr>
+</section>
+<section id="ko" lang="ko">
+  <h1>Flare 설치</h1>
+  <p>인터넷도 Play 스토어도 필요 없습니다. 블루투스가 있는 Android 8 이상.</p>
+  <h2>USB 메모리로</h2>
+  <ol>
+    <li><svg aria-hidden="true"><use href="#stick"/></svg><div>USB 메모리를 휴대폰에 꽂으세요. 큰 단자의 메모리에는 작은 USB-C 어댑터가 필요합니다.</div></li>
+    <li><svg aria-hidden="true"><use href="#file"/></svg><div>‘파일’ 앱을 열고, USB 메모리와 이 폴더를 차례로 여세요. <b dir="ltr">Flare-@VERSION@.apk</b> 파일을 누르세요.</div></li>
+  </ol>
+  <h2>컴퓨터와 케이블로</h2>
+  <ol>
+    <li><svg aria-hidden="true"><use href="#cable"/></svg><div>휴대폰을 연결하세요. 휴대폰에서 USB 알림을 누르고 ‘파일 전송’을 선택하세요.</div></li>
+    <li><svg aria-hidden="true"><use href="#copy"/></svg><div>컴퓨터에서 <b dir="ltr">Flare-@VERSION@.apk</b> 파일을 휴대폰의 ‘Download’ 폴더에 복사하세요.</div></li>
+    <li><svg aria-hidden="true"><use href="#file"/></svg><div>휴대폰에서 ‘파일’, ‘다운로드’를 차례로 여세요. <b dir="ltr">Flare-@VERSION@.apk</b> 파일을 누르세요.</div></li>
+  </ol>
+  <p>Mac에서는 USB 메모리를 사용하세요. Mac은 Android 휴대폰의 파일을 열 수 없습니다.</p>
+  <h2>그다음, 휴대폰에서</h2>
+  <ol>
+    <li><svg aria-hidden="true"><use href="#allow"/></svg><div>Android가 ‘파일’ 앱의 앱 설치를 허용할지 묻습니다. ‘설정’을 누르고, 켜고, 돌아가서 ‘설치’를 누르세요. ‘설치’가 보이지 않으면 Flare 파일을 다시 누르세요.</div></li>
+    <li><svg aria-hidden="true"><use href="#trust"/></svg><div>Android가 모르는 앱이라고 할 수 있습니다. 이 키트를 준 사람을 믿을 때만 계속하세요.</div></li>
+    <li><svg aria-hidden="true"><use href="#open"/></svg><div>Flare를 열고 ‘근처 기기’를 허용하세요. Flare가 블루투스를 쓰는 데 필요합니다. Android 11 이하에서는 ‘위치’라고 합니다.</div></li>
+    <li><svg aria-hidden="true"><use href="#scan"/></svg><div>친구를 만나세요. 두 사람 모두 ‘사람 추가’를 누르고 서로의 코드를 스캔하세요.</div></li>
+    <li><svg aria-hidden="true"><use href="#share"/></svg><div>다른 사람에게 주기: Flare에서 ‘설정’, ‘친구에게 Flare 주기’를 차례로 여세요.</div></li>
+  </ol>
+  <p class="note">버전 2 이전의 Flare가 있었나요? 먼저 이전 앱을 삭제하세요. 안전하지 않았고 새 버전과 통신할 수 없습니다.</p>
+  <p class="note">아직 독립 전문가가 Flare의 보안을 점검하지 않았습니다. 생명을 맡기지 마세요.</p>
+  <hr>
+</section>
+<section id="helpers" lang="en">
+  <h2>For helpers: is this the real file?</h2>
+  <p>Flare @VERSION@. SHA-256 of the app file:<br><code>@SHA256@</code></p>
+  <p>SHA-256 of the signing certificate:<br><code>@SIGNER@</code></p>
+  <p>Compare the numbers with github.com/zivelo1/Flare, or with a kit from another person you trust. The numbers in this page prove nothing alone: somebody who changes the app can change the page too.</p>
+  <h2>For helpers: Android from 2027</h2>
+  <p>Google plans to ask all makers of Android apps for their identity in 2027. An app without that needs a waiting time of one day, or a computer. With a computer and “USB debugging” on the phone, this command still installs Flare at once: <code>adb install Flare-@VERSION@.apk</code></p>
+  <p>Flare is free software under the GPL, version 3 (see LICENSE.txt). It contains libsignal, under the AGPL, version 3. Source code: github.com/zivelo1/Flare</p>
+</section>
+</main>
+</body>
+</html>

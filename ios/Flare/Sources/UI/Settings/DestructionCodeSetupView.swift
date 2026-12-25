@@ -1,216 +1,112 @@
+import LocalAuthentication
 import SwiftUI
-import CryptoKit
 
+/// One code opens Flare. If the user wants, a second one erases everything.
 struct DestructionCodeSetupView: View {
-    @AppStorage(Constants.prefsKeyUnlockCodeHash) private var unlockCodeHash: String = ""
-    @AppStorage(Constants.prefsKeyDestructionCodeHash) private var destructionCodeHash: String = ""
-
-    @State private var unlockCode = ""
-    @State private var destructionCode = ""
-    @State private var confirmDestructionCode = ""
-    @State private var showRemoveConfirmation = false
-    @State private var errorMessage: String?
-    @State private var showSaveSuccess = false
-
-    private var isConfigured: Bool {
-        !unlockCodeHash.isEmpty && !destructionCodeHash.isEmpty
-    }
+    @EnvironmentObject private var model: AppModel
+    @State private var unlock = ""
+    @State private var unlockAgain = ""
+    @State private var canErase = false
+    @State private var erase = ""
+    @State private var eraseAgain = ""
+    @State private var biometrics = false
+    @State private var saving = false
+    @State private var problem: String?
 
     var body: some View {
-        List {
-            explanationSection
-
-            if isConfigured {
-                activeSection
-            } else {
-                setupSection
-            }
+        Form {
+            if model.lock == nil { setup } else { active }
         }
-        .navigationTitle("Destruction Code")
-        .alert("Remove Destruction Code", isPresented: $showRemoveConfirmation) {
-            Button("Remove", role: .destructive) {
-                removeDestructionCode()
-            }
-            Button("Cancel", role: .cancel) {}
-        } message: {
-            Text("This will remove the lock screen and destruction code. The app will no longer require a code on launch.")
-        }
+        .pageStyle()
+        .navigationTitle("App lock")
     }
 
-    // MARK: - Explanation
-
-    private var explanationSection: some View {
+    @ViewBuilder private var active: some View {
         Section {
-            HStack(spacing: 16) {
-                Image(systemName: "exclamationmark.triangle.fill")
-                    .font(.system(size: 32))
-                    .foregroundStyle(.red)
-
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Emergency Data Wipe")
-                        .font(.subheadline.weight(.semibold))
-
-                    Text("Set an unlock code and a separate destruction code. On every app launch, you must enter a code or use biometrics. Entering the destruction code permanently erases ALL data including messages, contacts, and your identity. This action is irreversible.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-            }
-            .padding(.vertical, 4)
+            Label("The lock is on", systemImage: "lock.fill").foregroundStyle(Color.starboard)
+            Button("Lock now") { model.lockNow() }
+            Button("Switch the lock off", role: .destructive) { change(nil) }
+            if let problem { Text(problem).foregroundStyle(Color.port) }
+        } footer: {
+            Text("Flare locks each time you leave it. If you set an erase code, it deletes everything and opens an empty Flare.")
         }
+        .listRowBackground(Color.card)
     }
 
-    // MARK: - Active State
-
-    private var activeSection: some View {
+    @ViewBuilder private var setup: some View {
         Section {
-            HStack(spacing: 16) {
-                Image(systemName: "checkmark.circle.fill")
-                    .font(.system(size: 28))
-                    .foregroundStyle(.green)
-
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Destruction Code Active")
-                        .font(.subheadline.weight(.semibold))
-
-                    Text("The app is protected with a lock screen. Biometric authentication is available as the primary unlock method.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-            }
-            .padding(.vertical, 4)
-
-            Button(role: .destructive) {
-                showRemoveConfirmation = true
-            } label: {
-                HStack {
-                    Spacer()
-                    Text("Remove Destruction Code")
-                    Spacer()
-                }
-            }
+            SecureField("Unlock code", text: $unlock).accessibilityLabel("Unlock code")
+            SecureField("Unlock code again", text: $unlockAgain).accessibilityLabel("Unlock code again")
+        } header: {
+            Text("Unlock code")
+        } footer: {
+            Text("Opens Flare. At least \(Constants.minCodeLength) characters. If you forget it, nobody can help you.")
         }
-    }
+        .textContentType(.oneTimeCode)
+        .listRowBackground(Color.card)
 
-    // MARK: - Setup State
-
-    private var setupSection: some View {
         Section {
-            SecureField("Unlock Code (min \(Constants.minCodeLength) characters)", text: $unlockCode)
-                .textContentType(.newPassword)
-
-            SecureField("Destruction Code", text: $destructionCode)
-                .textContentType(.newPassword)
-
-            SecureField("Confirm Destruction Code", text: $confirmDestructionCode)
-                .textContentType(.newPassword)
-
-            if let errorMessage {
-                HStack(spacing: 8) {
-                    Image(systemName: "exclamationmark.triangle.fill")
-                        .foregroundStyle(.red)
-
-                    Text(errorMessage)
-                        .font(.caption)
-                        .foregroundStyle(.red)
-                }
+            Toggle("Add an erase code", isOn: $canErase.animation()).tint(.starboard)
+            if canErase {
+                SecureField("Erase code", text: $erase).accessibilityLabel("Erase code")
+                SecureField("Erase code again", text: $eraseAgain).accessibilityLabel("Erase code again")
             }
+        } footer: {
+            Text("If somebody forces you to open Flare, enter this code. It deletes messages, contacts and your identity at once. You cannot undo it.")
+        }
+        .textContentType(.oneTimeCode)
+        .listRowBackground(Color.card)
 
-            if showSaveSuccess {
-                HStack(spacing: 8) {
-                    Image(systemName: "checkmark.circle.fill")
-                        .foregroundStyle(.green)
+        Section {
+            Toggle("Open with fingerprint or face", isOn: $biometrics).tint(.starboard)
+        } footer: {
+            Text("Easier, but somebody can force you to use your finger or face.")
+        }
+        .listRowBackground(Color.card)
 
-                    Text("Destruction code configured successfully.")
-                        .font(.caption)
-                        .foregroundStyle(.green)
-                }
+        Section {
+            Button(saving ? "Saving…" : "Switch the lock on", action: save)
+                .buttonStyle(MainButtonStyle()).listRowInsets(EdgeInsets())
+                .disabled(mistake != nil || saving)
+        } footer: {
+            Text(problem ?? mistake ?? "")
+        }
+        .listRowBackground(Color.clear)
+    }
+
+    private var mistake: String? {
+        if unlock.count < Constants.minCodeLength || canErase && erase.count < Constants.minCodeLength {
+            return String(localized: "Each code needs at least \(Constants.minCodeLength) characters.")
+        }
+        if unlock != unlockAgain { return String(localized: "The two unlock codes are different.") }
+        guard canErase else { return nil }
+        if erase != eraseAgain { return String(localized: "The two erase codes are different.") }
+        if unlock == erase { return String(localized: "The unlock code and the erase code must be different.") }
+        return nil
+    }
+
+    private func save() {
+        saving = true
+        Task {
+            let (unlock, erase, biometrics) = (unlock, canErase ? erase : nil, biometrics)
+            // The slow hash must not stop the screen.
+            let lock = await Task.detached {
+                Result { try AppLock(unlockCode: unlock, eraseCode: erase, biometrics: biometrics) }
+            }.value
+            saving = false
+            switch lock {
+            case let .success(lock): change(lock)
+            case let .failure(error): problem = error.localizedDescription
             }
-
-            HStack(spacing: 16) {
-                Image(systemName: "exclamationmark.triangle")
-                    .font(.system(size: 24))
-                    .foregroundStyle(.yellow)
-
-                VStack(alignment: .leading, spacing: 4) {
-                    Text("Warning")
-                        .font(.caption.weight(.semibold))
-
-                    Text("The destruction code will permanently and irreversibly erase all messages, contacts, and your device identity. Choose codes you can remember under pressure. The unlock and destruction codes must be different.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-            }
-            .padding(.vertical, 4)
-
-            Button {
-                saveDestructionCode()
-            } label: {
-                HStack {
-                    Spacer()
-                    Text("Save")
-                        .fontWeight(.semibold)
-                    Spacer()
-                }
-            }
-            .disabled(!isInputValid)
         }
     }
 
-    // MARK: - Validation
-
-    private var isInputValid: Bool {
-        unlockCode.count >= Constants.minCodeLength
-            && destructionCode.count >= Constants.minCodeLength
-            && destructionCode == confirmDestructionCode
-            && unlockCode != destructionCode
-    }
-
-    // MARK: - Actions
-
-    private func saveDestructionCode() {
-        guard unlockCode.count >= Constants.minCodeLength else {
-            errorMessage = "Unlock code must be at least \(Constants.minCodeLength) characters."
-            return
+    private func change(_ lock: AppLock?) {
+        do {
+            try model.setLock(lock)
+            (unlock, unlockAgain, canErase, erase, eraseAgain, problem) = ("", "", false, "", "", nil)
+        } catch {
+            problem = error.localizedDescription
         }
-
-        guard destructionCode.count >= Constants.minCodeLength else {
-            errorMessage = "Destruction code must be at least \(Constants.minCodeLength) characters."
-            return
-        }
-
-        guard destructionCode == confirmDestructionCode else {
-            errorMessage = "Destruction codes do not match."
-            return
-        }
-
-        guard unlockCode != destructionCode else {
-            errorMessage = "Unlock code and destruction code must be different."
-            return
-        }
-
-        errorMessage = nil
-        unlockCodeHash = sha256Hash(unlockCode)
-        destructionCodeHash = sha256Hash(destructionCode)
-
-        unlockCode = ""
-        destructionCode = ""
-        confirmDestructionCode = ""
-        showSaveSuccess = true
-    }
-
-    private func removeDestructionCode() {
-        let defaults = UserDefaults.standard
-        defaults.removeObject(forKey: Constants.prefsKeyUnlockCodeHash)
-        defaults.removeObject(forKey: Constants.prefsKeyDestructionCodeHash)
-        unlockCodeHash = ""
-        destructionCodeHash = ""
-    }
-
-    // MARK: - Hashing
-
-    private func sha256Hash(_ input: String) -> String {
-        let data = Data(input.utf8)
-        let digest = SHA256.hash(data: data)
-        return digest.map { String(format: "%02x", $0) }.joined()
     }
 }

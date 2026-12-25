@@ -1,220 +1,136 @@
-# Flare Architecture
+<img src="images/logo.svg" width="72" align="right" alt="">
 
-## System Overview
+# How Flare works
+
+Decisions and reasons are in [ARCHITECTURE_DECISIONS.md](ARCHITECTURE_DECISIONS.md). Limits are in [SECURITY.md](../SECURITY.md).
+
+## The parts
 
 ```mermaid
 graph TB
-    subgraph "Your Phone"
-        A[Flare App] --> B[Rust Core<br/>Crypto · Routing · Storage]
-        B --> C[BLE GATT]
-        B --> D[Wi-Fi Direct]
+    subgraph app["Android app (Kotlin) or iPhone app (Swift)"]
+        UI["Screens"] --> STORE["FlareStore: one connection to the core"]
+        RADIO["Bluetooth, and Wi-Fi between iPhones"] --> MESH["Mesh: moves bytes, never reads them"]
     end
-
-    subgraph "Relay Phone"
-        E[Flare App] --> F[Rust Core]
-        F --> G[BLE GATT]
-        F --> H[Wi-Fi Direct]
+    subgraph core["flare-core (Rust, the same on both)"]
+        NODE["node: contacts, messages, groups, searches"]
+        CRYPTO["crypto: libsignal, outer layer, codes"]
+        PROTOCOL["protocol: invites and content"]
+        LINKS["mesh: links, pieces, packets we carry"]
+        DB[("storage: encrypted database")]
+        POWER["power: how often to search"]
     end
-
-    subgraph "Friend's Phone"
-        I[Flare App] --> J[Rust Core]
-        J --> K[BLE GATT]
-        J --> L[Wi-Fi Direct]
-    end
-
-    C <-->|"Encrypted Message"| G
-    G <-->|"Encrypted Message"| K
-    D <-->|"Large Files"| H
-
-    style A fill:#FF6B35,color:#fff
-    style E fill:#555,color:#fff
-    style I fill:#FF6B35,color:#fff
+    STORE --> NODE
+    MESH --> NODE
+    NODE --> CRYPTO & PROTOCOL & LINKS & DB & POWER
 ```
 
-## Message Flow
+The apps have no encryption and no rules of their own. They ask the core `nextPiece` until it returns nothing, send each piece, and give everything they receive to `receive`.
+
+## A message, from your thumb to your friend
 
 ```mermaid
 sequenceDiagram
-    participant You
-    participant RustCore as Rust Core
-    participant BLE as BLE Radio
-    participant Relay as Relay Phone
-    participant Friend as Friend's Phone
-
-    You->>RustCore: Send "Hello"
-    RustCore->>RustCore: X25519 Key Agreement
-    RustCore->>RustCore: AES-256-GCM Encrypt
-    RustCore->>RustCore: Ed25519 Sign
-    RustCore->>RustCore: DEFLATE Compress
-    RustCore->>BLE: Chunk for BLE MTU
-    BLE->>Relay: BLE GATT Write
-    Note over Relay: Store & Forward<br/>(can't read message)
-    Relay->>Friend: BLE GATT Write
-    Friend->>Friend: Verify Signature
-    Friend->>Friend: Decompress
-    Friend->>Friend: Decrypt
-    Friend-->>You: Delivery ACK
+    participant You as Your phone
+    participant C as A carrier
+    participant F as Your friend's phone
+    You->>You: Compress, then encrypt with libsignal
+    You->>You: Seal: hide sender, receiver and type, fill up to a fixed size
+    You->>C: "I have packet 7f3a…"
+    C->>You: "I want it"
+    You->>C: The packet, in pieces
+    Note over C: Tries its own keys. None fits. Carries the packet for up to 24 hours.
+    C->>F: The packet
+    F->>F: One key fits. Open, decrypt, save, show.
+    F-->>C: Receipt (looks like every other packet)
+    C-->>You: Receipt. The message is marked "arrived".
 ```
 
-## Software Architecture
+If no receipt comes, the sender encrypts the message again and makes a new packet after the old one expires. After 7 days the message is marked as failed.
 
-```mermaid
-graph TD
-    subgraph "Android (Kotlin + Jetpack Compose)"
-        UI[UI Layer<br/>Compose Screens]
-        VM[ViewModels<br/>Chat · Contacts · Settings]
-        REPO[FlareRepository<br/>Bridge Layer]
-        BLE_A[BLE Scanner + GATT]
-        WIFI_A[Wi-Fi Direct Manager]
-        MESH[MeshService<br/>Foreground Service]
-    end
+- **"On its way"** means: a whole packet has left this phone. It is not a promise that somebody carries it.
+- **"Arrived"** means: the other phone could open it, and shows it.
+- After the receipt, the sender's phone carries its own packet like every other one. If it dropped the packet, a neighbour could see whose it was.
+- If two phones lose their common session, for example after one of them erased its data, a new scan of the code starts a new one. A session without any answer for 13 days starts again by itself.
 
-    subgraph "Rust Core (via UniFFI)"
-        NODE[FlareNode]
-        CRYPTO[Crypto<br/>Ed25519 · X25519<br/>AES-256-GCM · HKDF]
-        ROUTER[Router<br/>Spray-and-Wait<br/>Neighborhood Routing]
-        STORE[Storage<br/>SQLCipher DB]
-        PROTO[Protocol<br/>Wire Format · Chunking]
-        RENDEZ[Rendezvous<br/>Blind Discovery]
-        POWER[Power Manager<br/>4-Tier Duty Cycling]
-    end
+Packets of up to 4 KB are sent at once. Only larger ones are offered first.
 
-    UI --> VM
-    VM --> REPO
-    REPO --> NODE
-    MESH --> BLE_A
-    MESH --> WIFI_A
-    MESH --> REPO
-    NODE --> CRYPTO
-    NODE --> ROUTER
-    NODE --> STORE
-    NODE --> PROTO
-    NODE --> RENDEZ
-    NODE --> POWER
+## What a carrier sees
 
-    style UI fill:#FF6B35,color:#fff
-    style NODE fill:#B7410E,color:#fff
-    style CRYPTO fill:#8B0000,color:#fff
+```
+version (1) | expiry hour (4) | one-time key (32) | check (16) | random-looking bytes
 ```
 
-## Mesh Network Topology
+A packet is always 1,024, 4,096, 16,384 or 65,536 bytes. There are three ways to seal it:
+
+| Seal | Used for | Who can open it |
+|---|---|---|
+| Pair | All messages between contacts | The contact. The key was exchanged inside the encrypted session. |
+| Hello | The first packet to a person | The owner of the identity key |
+| Public | "Everybody nearby" and searches | Everybody. Broadcasts are signed, with the name and the ID of the writer. Searches show nothing about the phrase. |
+
+A carrier can see whether a packet is public. It cannot tell "pair" from "hello".
+
+## Two layers of encryption
 
 ```mermaid
 graph LR
-    A((You)) <-->|BLE| B((Peer))
-    A <-->|BLE| C((Peer))
-    B <-->|BLE| D((Peer))
-    B <-->|BLE| E((Peer))
-    C <-->|BLE| F((Peer))
-    D <-->|BLE| G((Friend))
-    E <-->|BLE| G
-    F <-->|Wi-Fi| H((Peer))
-    H <-->|BLE| G
-
-    style A fill:#FF6B35,color:#fff,stroke:#FF6B35
-    style G fill:#FF6B35,color:#fff,stroke:#FF6B35
-    style B fill:#555,color:#fff
-    style C fill:#555,color:#fff
-    style D fill:#555,color:#fff
-    style E fill:#555,color:#fff
-    style F fill:#555,color:#fff
-    style H fill:#555,color:#fff
+    T["Text"] --> Z["Compress"] --> S["libsignal<br/>PQXDH, then Triple Ratchet<br/>X25519 + Kyber"] --> O["Outer layer<br/>AES-256-GCM, key from HKDF"] --> P["Packet of a fixed size"]
 ```
 
-## Contact Discovery (Blind Rendezvous)
+- **Inner layer:** protects the content. A new key for each message, deleted after use.
+- **Outer layer:** protects who, for whom, and what kind. Its keys change every 2 days, and travel inside the inner layer.
+
+## Add a person
 
 ```mermaid
 flowchart TD
-    START[Want to find a friend] --> CHOOSE{Choose Method}
-
-    CHOOSE -->|Most Secure| PHRASE[Shared Phrase]
-    CHOOSE -->|Remote| LINK[Identity Link]
-    CHOOSE -->|In Person| QR[QR Code Scan]
-    CHOOSE -->|Convenient| PHONE[Phone Number]
-
-    PHRASE --> |"Both enter same phrase"| ARGON[Argon2id Hash<br/>+ Epoch Salt]
-    ARGON --> TOKEN[Rendezvous Token]
-    TOKEN --> POW[Proof of Work<br/>16-bit leading zeros]
-    POW --> BROADCAST[Broadcast on Mesh]
-    BROADCAST --> MATCH[Token Match!]
-    MATCH --> ECDH[X25519 Key Exchange]
-    ECDH --> CONTACT[Secure Contact Added]
-
-    LINK --> SHARE[Share via SMS/WhatsApp]
-    SHARE --> TAP[Friend taps link]
-    TAP --> CONTACT
-
-    QR --> SCAN[Scan QR Code]
-    SCAN --> VERIFIED[Verified Contact Added]
-
-    PHONE --> BILATERAL[Bilateral Hash<br/>sort + Argon2id]
-    BILATERAL --> TOKEN
-
-    style START fill:#FF6B35,color:#fff
-    style CONTACT fill:#2E8B57,color:#fff
-    style VERIFIED fill:#2E8B57,color:#fff
+    A{"How?"} -->|"Scan the code"| T["Invite with a valid token"]
+    A -->|"Invite by another app"| T
+    A -->|"Phrase or phone numbers"| S["SPAKE2 search, 24 hours"] --> M{"Same phrase?"}
+    M -->|no| N["Nothing happens. One of 32 attempts is used."]
+    M -->|yes| T
+    T --> H["Signed hello with the keys"] --> V{"Token valid?"}
+    V -->|yes| C["Contact on both phones"]
+    V -->|no| R["Request: the user accepts or declines"]
+    C --> Q{"Scanned in person?"}
+    Q -->|yes| OK["Verified"]
+    Q -->|no| CMP["Compare the safety number"]
 ```
 
-## Security Model
+## Groups
 
-```mermaid
-graph TD
-    subgraph "Encryption Stack"
-        MSG[Plaintext Message]
-        MSG --> COMPRESS[DEFLATE Compress]
-        COMPRESS --> ENCRYPT[AES-256-GCM Encrypt<br/>Per-message key via HKDF]
-        ENCRYPT --> SIGN[Ed25519 Sign]
-        SIGN --> WIRE[Wire Format<br/>+ Hop Count + TTL]
-    end
+The creator owns the list of members and sends it to each of them. Each message is encrypted once for each member. A member who gets a message before the list keeps it until the list arrives. Somebody who left the group, or was removed, gets an empty list as the answer.
 
-    subgraph "Key Management"
-        ID[Device Identity<br/>Ed25519 + X25519]
-        DH[X25519 DH Agreement]
-        HKDF[HKDF-SHA256<br/>Key Derivation]
-        ID --> DH
-        DH --> HKDF
-        HKDF --> ENCRYPT
-    end
+## Links between phones
 
-    subgraph "Data at Rest"
-        DB[(SQLCipher DB)]
-        KS[Android Keystore<br/>Hardware-Backed Key]
-        ARGON[Argon2id KDF]
-        KS --> ARGON
-        ARGON --> DB
-    end
+- Bluetooth Low Energy. Each phone offers a service and also searches for others. Up to 32 links in the core; phones often allow fewer.
+- A link starts with a random token. It is renewed every 15 minutes, together with the Bluetooth address. It cannot be used to follow a phone.
+- A phone that does not answer for 10 seconds loses its link. The systems themselves wait 30 seconds, and Android lets new links wait too. Android then calls again after 3 seconds, not sooner, because the old radio link must close first.
+- Android calls one phone at a time, and gives each call 5 seconds. In our tests with virtual phones, Android often lost one of the answers when the app made two calls together.
+- The same token on two links means the same phone. The app that opened the second link closes it.
+- Between iPhones there is also Wi-Fi (Apple's Multipeer Connectivity). Each pair of phones has a session of its own, and only one of the two calls. If one session breaks, the others stay.
+- Limits in a minute: 2 MB from each Bluetooth link and 8 MB from all of them, 20 MB from each Wi-Fi link and 60 MB from all of them. When the total is used up, each link may still use an equal share, so one loud neighbour cannot silence the others.
+- Memory: 4,096 carried packets, and at most 16 MB.
+- Packets with an impossible time are refused. After three in a row, Flare tells the user to check the clock.
 
-    subgraph "Destruction Code"
-        UNLOCK[Unlock Code<br/>SHA-256 Hash] --> DB
-        DESTRUCT[Destruction Code<br/>SHA-256 Hash] --> WIPE[Full Data Wipe<br/>Delete DB · Clear Keys · Fresh Identity]
-        BIO[Biometric<br/>Face ID · Fingerprint] --> DB
-    end
+## Save battery
 
-    style MSG fill:#FF6B35,color:#fff
-    style ENCRYPT fill:#8B0000,color:#fff
-    style DB fill:#2E4053,color:#fff
-    style WIPE fill:#922B21,color:#fff
-```
+| Level | When | Search |
+|---|---|---|
+| High | Data is moving, battery above 30 % | All the time, at most 30 seconds, then 30 seconds of Balanced |
+| Balanced | Normal | A quarter of the time |
+| Low power | No phone seen for 60 seconds | 5 seconds, then 25 seconds pause |
+| Ultra low | Battery under 15 %, or "Save battery" is on | 3 seconds, then 57 seconds pause |
 
-## Power Management Tiers
+Two differences in the apps:
 
-```mermaid
-stateDiagram-v2
-    [*] --> Balanced: App Start
+- **Android, Low power:** no pauses. Android's own low-power search rests by itself.
+- **iPhone, in the background:** no pauses. iOS itself decides how often it searches.
 
-    High: High Performance<br/>Near-continuous scan
-    Balanced: Balanced<br/>25% duty cycle
-    LowPower: Low Power<br/>Burst mode ~17%
-    UltraLow: Ultra Low<br/>Minimal ~5%
+## On the phone
 
-    Balanced --> High: Active data exchange
-    High --> Balanced: Exchange complete
-    Balanced --> LowPower: No peers for 60s
-    LowPower --> Balanced: Peer discovered
-    LowPower --> UltraLow: Battery < 15%
-    UltraLow --> LowPower: Battery > 20%
-    Balanced --> UltraLow: Battery saver ON
-
-    note right of High: Max 30s duration
-    note right of UltraLow: Scan 3s every 60s
-```
+- **Database:** SQLCipher. The key is random, and the Android Keystore or the iOS Keychain protects it. It is not in backups.
+- **Carried packets:** only in memory. A phone that is switched off holds nothing of other people.
+- **App lock:** Argon2id, waiting times after wrong codes. The wait uses the time since the phone started, so a changed date does not end it. The erase code is a choice of the user. It deletes the database and its key, and works during the wait too.
+- **Received photos:** only JPEG, opened at a limited size. The app opens a sound file only when the user taps it.

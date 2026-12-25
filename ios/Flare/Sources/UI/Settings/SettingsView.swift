@@ -1,181 +1,115 @@
 import SwiftUI
 
 struct SettingsView: View {
-    @ObservedObject var viewModel: SettingsViewModel
-    @AppStorage(Constants.prefsKeyDisplayName) private var displayName: String = ""
+    @EnvironmentObject private var model: AppModel
+    @EnvironmentObject private var store: FlareStore
+    @AppStorage(Constants.settingReadReceipts) private var readReceipts = false
+    @AppStorage(Constants.settingBatterySaver) private var batterySaver = false
+    @State private var name = ""
+    @State private var renames = false
+    @State private var erases = false
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
         List {
-            profileSection
-            securitySection
-            batterySection
-            storageSection
-            deviceSection
-            aboutSection
-        }
-        .navigationTitle(String(localized: "settings_title"))
-    }
+            Section {
+                Button { (name, renames) = (store.name, true) } label: {
+                    LabeledContent("Your name", value: store.name).contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+            } footer: { Text("People you add see this name.") }
+                .listRowBackground(Color.card)
 
-    // MARK: - Profile
-
-    private var profileSection: some View {
-        Section(String(localized: "settings_section_profile")) {
-            HStack {
-                Label(String(localized: "profile_name_label"), systemImage: "person")
-                Spacer()
-                TextField(String(localized: "profile_name_hint"), text: $displayName)
-                    .multilineTextAlignment(.trailing)
-                    .foregroundStyle(.primary)
-            }
-        }
-    }
-
-    // MARK: - Security
-
-    private var securitySection: some View {
-        Section(String(localized: "settings_section_security")) {
-            NavigationLink {
-                DestructionCodeSetupView()
-            } label: {
-                Label(String(localized: "destruction_title"), systemImage: "lock.shield")
-            }
-        }
-    }
-
-    // MARK: - Battery & Performance
-
-    private var batterySection: some View {
-        Section(String(localized: "settings_section_battery")) {
-            NavigationLink {
-                PowerSettingsView(viewModel: viewModel)
-            } label: {
-                Label(String(localized: "settings_power_title"), systemImage: "battery.75percent")
-            }
-        }
-    }
-
-    // MARK: - Storage
-
-    private var storageSection: some View {
-        Section(String(localized: "settings_section_storage")) {
-            VStack(alignment: .leading, spacing: 12) {
-                HStack(spacing: 16) {
-                    Image(systemName: "internaldrive")
-                        .font(.system(size: 28))
-                        .foregroundStyle(.blue)
-
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Message Store")
-                            .font(.subheadline.weight(.semibold))
-
-                        Text(formattedBytes(viewModel.storeStats?.totalBytes ?? 0) + " of " + formattedBytes(viewModel.storeStats?.budgetBytes ?? 0) + " used")
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+            Section {
+                NavigationLink(value: Route.lock) {
+                    HStack {
+                        Text("App lock")
+                        Spacer()
+                        Text(model.lock == nil ? "Off" : "On").foregroundStyle(.secondary)
                     }
-
-                    Spacer()
                 }
-
-                ProgressView(value: storageProgress)
-                    .tint(storageProgressColor)
-
-                HStack(spacing: 0) {
-                    storageStatLabel("Own", value: viewModel.storeStats?.ownMessages ?? 0)
-                    Spacer()
-                    storageStatLabel("Relay", value: viewModel.storeStats?.activeRelayMessages ?? 0)
-                    Spacer()
-                    storageStatLabel("Waiting", value: waitingMessages)
-                    Spacer()
-                    storageStatLabel("Total", value: viewModel.storeStats?.totalMessages ?? 0)
+                Toggle("Tell others when I read a message", isOn: $readReceipts).tint(.starboard)
+                Button("Cancel all invites I sent") {
+                    Task {
+                        if await store.act({ try $0.resetInvites() }) != nil {
+                            store.notice = String(localized: "Old invites do not work any more.")
+                        }
+                    }
                 }
+            } header: { Text("Privacy") }
+                .listRowBackground(Color.card)
+
+            Section {
+                Toggle("Save battery", isOn: $batterySaver).tint(.starboard)
+                    .onChange(of: batterySaver) { store.setBatterySaver($0) }
+            } footer: { Text("Flare searches for phones less often. Messages can take longer.") }
+                .listRowBackground(Color.card)
+
+            // iOS itself shows the list of languages.
+            Section {
+                Button("Language") { openURL(URL(string: UIApplication.openSettingsURLString)!) }
             }
-            .padding(.vertical, 4)
+            .listRowBackground(Color.card)
+
+            Section {
+                LabeledContent("Version", value: Self.version)
+                NavigationLink("Give Flare to a friend") { ShareAppView(version: Self.version) }
+                Link("Source code", destination: Self.source)
+                NavigationLink("Licences") { LicencesView() }
+            } header: { Text("About Flare") } footer: {
+                Text("Flare is free software. No independent expert has checked its security yet. Do not trust it with your life.")
+            }
+            .listRowBackground(Color.card)
+
+            Section {
+                Button("Erase all data", role: .destructive) { erases = true }
+            }
+            .listRowBackground(Color.card)
+        }
+        .pageStyle()
+        .navigationTitle("Settings")
+        .alert("Your name", isPresented: $renames) {
+            TextField("Name", text: $name)
+            Button("Save") { rename() }
+            Button("Cancel", role: .cancel) {}
+        }
+        .alert("Erase all Flare data on this phone?", isPresented: $erases) {
+            Button("Erase everything", role: .destructive) { model.eraseEverything() }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Messages, contacts and your identity are deleted. You cannot undo this.")
         }
     }
 
-    private func storageStatLabel(_ title: String, value: Int) -> some View {
-        VStack(spacing: 2) {
-            Text("\(value)")
-                .font(.subheadline.weight(.bold))
-            Text(title)
-                .font(.caption2)
-                .foregroundStyle(.secondary)
+    private func rename() {
+        let name = name.trimmingCharacters(in: .whitespaces)
+        guard !name.isEmpty else { return }
+        Task { await store.act { try $0.setMyName(name: name) } }
+    }
+
+    private static let version = Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""
+    private static let source = URL(string: "https://github.com/zivelo1/Flare")!
+}
+
+private struct LicencesView: View {
+    var body: some View {
+        ScrollView {
+            Text(verbatim: """
+            Flare is free software under the GNU General Public License, version 3.
+
+            It uses libsignal by Signal Messenger, LLC, under the GNU Affero General Public License, \
+            version 3. Flare is not connected with Signal and is not approved by Signal.
+
+            Other parts: SQLCipher (BSD), UniFFI (MPL 2.0), and Rust libraries \
+            under the MIT, Apache 2.0 and BSD licences.
+
+            You may use, study, share and change this app. The complete source code is at \
+            github.com/zivelo1/Flare. There is no warranty.
+            """)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .cardStyle().padding(16)
         }
-    }
-
-    private var storageProgress: Double {
-        guard let stats = viewModel.storeStats, stats.budgetBytes > 0 else { return 0 }
-        return min(Double(stats.totalBytes) / Double(stats.budgetBytes), 1.0)
-    }
-
-    private var storageProgressColor: Color {
-        if storageProgress > 0.9 { return .red }
-        if storageProgress > 0.7 { return .orange }
-        return .blue
-    }
-
-    private var waitingMessages: Int {
-        guard let stats = viewModel.storeStats else { return 0 }
-        return max(stats.totalMessages - stats.ownMessages - stats.activeRelayMessages, 0)
-    }
-
-    // MARK: - Device
-
-    private var deviceSection: some View {
-        Section(String(localized: "settings_section_device")) {
-            HStack {
-                Label(String(localized: "settings_device_id"), systemImage: "cpu")
-                Spacer()
-                Text(String(viewModel.deviceId.prefix(12)) + "...")
-                    .font(.caption.monospaced())
-                    .foregroundStyle(.secondary)
-            }
-
-            HStack {
-                Label(String(localized: "settings_safety_number"), systemImage: "checkmark.shield")
-                Spacer()
-                Text(viewModel.safetyNumber)
-                    .font(.caption.monospaced())
-                    .foregroundStyle(.secondary)
-            }
-        }
-    }
-
-    // MARK: - About
-
-    private var aboutSection: some View {
-        Section(String(localized: "settings_section_about")) {
-            HStack {
-                Label("Flare", systemImage: "flame")
-                Spacer()
-                Text(String(localized: "settings_about_subtitle"))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            }
-
-            HStack {
-                Label(String(localized: "settings_version"), systemImage: "info.circle")
-                Spacer()
-                Text(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            }
-
-            HStack {
-                Label(String(localized: "settings_open_source"), systemImage: "doc.text")
-                Spacer()
-                Text(String(localized: "settings_license"))
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-            }
-        }
-    }
-
-    // MARK: - Helpers
-
-    private func formattedBytes(_ bytes: Int) -> String {
-        let formatter = ByteCountFormatter()
-        formatter.countStyle = .binary
-        return formatter.string(fromByteCount: Int64(bytes))
+        .background(Color.page.ignoresSafeArea())
+        .navigationTitle("Licences")
     }
 }

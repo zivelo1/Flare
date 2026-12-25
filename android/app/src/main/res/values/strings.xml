@@ -1,319 +1,231 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Flare</string>
-    <string name="mesh_service_channel_name">Mesh Network</string>
-    <string name="mesh_service_channel_description">Keeps the Flare mesh network active</string>
-    <string name="mesh_notification_title">Flare mesh active</string>
-    <string name="mesh_notification_text_format">Connected to %d peers</string>
-    <string name="mesh_notification_text_no_peers">Searching for nearby devices…</string>
-    <string name="chat_hint">Type a message…</string>
-    <string name="no_conversations">No conversations yet.\nNearby Flare users will appear here.</string>
-    <string name="contacts_empty">No contacts yet.\nScan a QR code to add a contact.</string>
+    <string name="app_name" translatable="false">Flare</string>
     <string name="tab_chats">Chats</string>
-    <string name="tab_contacts">Contacts</string>
-    <string name="tab_network">Network</string>
-    <string name="settings_title">Settings</string>
-    <string name="permission_bluetooth_title">Bluetooth Required</string>
-    <string name="permission_bluetooth_message">Flare needs Bluetooth to communicate with nearby devices. No internet or cell service is used.</string>
-    <string name="action_grant_permission">Grant Permission</string>
-    <string name="action_send">Send</string>
-    <string name="action_scan_qr">Scan QR Code</string>
-    <string name="action_show_qr">Show My QR</string>
-    <string name="verified_badge">Verified</string>
-    <string name="unverified_badge">Unverified</string>
-    <string name="network_status_active">Mesh Active</string>
-    <string name="network_status_inactive">Mesh Inactive</string>
-    <string name="peer_count_format">%d peers nearby</string>
-    <string name="qr_my_code_title">My Flare QR Code</string>
-    <string name="qr_my_code_subtitle">Let your contact scan this code</string>
-    <string name="qr_scanner_title">Scan QR Code</string>
-    <string name="qr_scanner_instruction">Point the camera at a Flare QR code</string>
-    <string name="qr_contact_added">Contact added successfully</string>
-    <string name="qr_invalid_code">Not a valid Flare QR code</string>
-    <string name="qr_camera_permission_needed">Camera permission is required to scan QR codes</string>
-    <string name="qr_safety_number_label">Safety number</string>
-    <string name="qr_share_code">Share QR Code</string>
-    <string name="share_identity_button">Share My Identity Link</string>
-    <string name="share_identity_chooser_title">Share Flare Identity</string>
-    <string name="share_identity_message">Add me on Flare (encrypted mesh messaging):\n%1$s\n\nDon\'t have Flare? Get it at https://github.com/zivelo1/Flare</string>
-    <string name="share_identity_hint">Send this link via SMS, WhatsApp, or any app.\nYour friend taps it to add you as a contact.</string>
-    <string name="deep_link_contact_added">Contact added from shared link</string>
-    <string name="deep_link_invalid">Invalid Flare identity link</string>
-    <string name="action_close">Close</string>
-    <string name="action_done">Done</string>
-    <string name="action_cancel">Cancel</string>
-    <string name="action_show">Show</string>
-    <string name="action_hide">Hide</string>
-    <string name="action_back">Back</string>
-    <string name="action_save">Save</string>
-
-    <!-- Profile -->
-    <string name="settings_section_profile">Profile</string>
-    <string name="profile_name_label">Display name</string>
-    <string name="profile_name_hint">How others see you</string>
-
-    <!-- Settings -->
-    <string name="settings_power_title">Power Management</string>
-    <string name="settings_about_title">About Flare</string>
-    <string name="settings_back">Back</string>
-    <string name="settings_section_security">Security</string>
-    <string name="settings_duress_subtitle_configured">Active — lock screen enabled</string>
-    <string name="settings_duress_subtitle_not_configured">Not configured — tap to set up</string>
-    <string name="settings_section_battery">Battery &amp; Performance</string>
-    <string name="settings_power_subtitle_format">Current tier: %s</string>
-    <string name="settings_section_storage">Storage</string>
-    <string name="settings_storage_own">Own</string>
-    <string name="settings_storage_relay">Relay</string>
-    <string name="settings_storage_waiting">Waiting</string>
-    <string name="settings_storage_total">Total</string>
-    <string name="settings_storage_usage_format">%1$.1f MB / %2$.0f MB used</string>
-    <string name="settings_section_device">Device</string>
-    <string name="settings_device_id">Device ID</string>
-    <string name="settings_safety_number">Safety Number</string>
-    <string name="settings_section_sharing">Sharing</string>
-    <string name="settings_section_about">About</string>
-    <string name="settings_about_subtitle">Encrypted mesh messaging — no internet required</string>
-    <string name="settings_open_source">Open Source</string>
-    <string name="settings_license">Licensed under GPLv3</string>
-    <string name="settings_tier_high">High Performance</string>
-    <string name="settings_tier_balanced">Balanced</string>
-    <string name="settings_tier_low">Low Power</string>
-    <string name="settings_tier_ultra_low">Ultra Low</string>
-
-    <!-- Destruction Code Settings -->
-    <string name="destruction_title">Destruction Code</string>
-    <string name="destruction_plausible_deniability">Emergency Data Wipe</string>
-    <string name="destruction_explanation">If you are forced to unlock Flare, entering the destruction code permanently erases all messages, contacts, and your identity. The app will appear as freshly installed. This cannot be undone.</string>
-    <string name="destruction_active_title">Destruction Code Active</string>
-    <string name="destruction_active_description">A lock screen appears on every launch. Entering the destruction code permanently erases all data.</string>
-    <string name="destruction_remove_button">Remove Destruction Code</string>
-    <string name="destruction_unlock_code_label">Unlock code</string>
-    <string name="destruction_unlock_code_hint">Code to open the app normally</string>
-    <string name="destruction_code_label">Destruction code</string>
-    <string name="destruction_code_hint">Code that erases everything</string>
-    <string name="destruction_confirm_label">Confirm destruction code</string>
-    <string name="destruction_mismatch">Destruction codes do not match</string>
-    <string name="destruction_codes_same">Unlock code and destruction code must be different</string>
-    <string name="destruction_warning">WARNING: The destruction code permanently and irreversibly erases ALL data — messages, contacts, and your identity. There is no recovery. Choose codes you can remember under extreme stress.</string>
-    <string name="destruction_set_button">Activate Destruction Code</string>
-    <string name="destruction_set_success">Destruction code activated</string>
-    <string name="destruction_set_error">Failed to set destruction code. Please try again.</string>
-    <string name="destruction_remove_dialog_title">Remove Destruction Code?</string>
-    <string name="destruction_remove_dialog_message">This removes the lock screen and destruction code. Anyone with access to your phone can open Flare and see your conversations.</string>
-    <string name="destruction_remove_confirm">Remove</string>
-
-    <!-- Lock Screen -->
-    <string name="lock_screen_title">Flare</string>
-    <string name="lock_screen_enter_code">Enter your code to unlock</string>
-    <string name="lock_screen_code_label">Code</string>
-    <string name="lock_screen_unlock">Unlock</string>
-    <string name="lock_screen_wrong_code">Wrong code</string>
-
-    <!-- Power Settings -->
-    <string name="power_title">Power Management</string>
-    <string name="power_current_tier">Current Tier</string>
-    <string name="power_battery_saver">Battery Saver</string>
-    <string name="power_battery_saver_subtitle">Forces Ultra Low power tier</string>
-    <string name="power_how_tiers_work">How Power Tiers Work</string>
-    <string name="power_tier_active">ACTIVE</string>
-    <string name="power_high_description">Near-continuous scanning. Maximum discovery speed. Used during active data exchange (max %ds).</string>
-    <string name="power_balanced_description">25%% duty cycle scanning. Good balance of discovery and battery. Drops to Low Power after %ds without peers.</string>
-    <string name="power_low_description">Burst mode — scans %1$ds every %2$ds (~17%% active).</string>
-    <string name="power_ultralow_description">Minimal scanning — %1$ds every %2$ds (~5%% active). Activated below %3$d%% battery.</string>
-    <string name="power_auto_adjust">Flare automatically adjusts the power tier based on network activity, peer presence, and battery level. High tier is disabled below %d%% battery.</string>
-
-    <!-- Groups -->
-    <string name="groups_title">Groups</string>
-    <string name="groups_create">Create Group</string>
-    <string name="groups_empty">No groups yet</string>
-    <string name="groups_empty_hint">Create a group to message multiple contacts at once.</string>
-
-    <!-- Onboarding -->
-    <string name="onboarding_skip">Skip</string>
-    <string name="onboarding_next">Next</string>
-    <string name="onboarding_back">Back</string>
-    <string name="onboarding_get_started">Get Started</string>
-    <string name="onboarding_title_1">No Internet Needed</string>
-    <string name="onboarding_desc_1">Flare sends messages phone to phone using Bluetooth. No servers, no Wi-Fi, no cell service. Your messages hop through other Flare users until they reach your contact.</string>
-    <string name="onboarding_title_2">End-to-End Encrypted</string>
-    <string name="onboarding_desc_2">Every message is encrypted on your phone before it leaves. Nobody in between can read your messages — not even the people whose phones relay them.</string>
-    <string name="onboarding_title_3">Find Your Friends</string>
-    <string name="onboarding_desc_3">Enter a shared phrase that you and your friend both know — a memory, a place, an inside joke. Flare searches the mesh and connects you securely.</string>
-    <string name="onboarding_title_4">Designed for Safety</string>
-    <string name="onboarding_desc_4">Destruction code permanently erases all data if you are forced to unlock. No accounts, no phone number required, no tracking. Your privacy is protected by design.</string>
-
-    <!-- Splash -->
-    <string name="splash_app_name">Flare</string>
-    <string name="splash_tagline">Mesh messaging, everywhere</string>
-
-    <!-- Chat -->
-    <string name="chat_empty_prompt">Send a message to start the conversation.\nMessages are encrypted end-to-end.</string>
-    <string name="chat_via_mesh">via mesh</string>
-    <string name="chat_back">Back</string>
-    <string name="chat_status_sending">Sending</string>
-    <string name="chat_status_sent">Sent</string>
-    <string name="chat_status_delivered">Delivered</string>
-    <string name="chat_status_read">Read</string>
-    <string name="chat_status_failed">Failed</string>
-    <string name="chat_peer_prefix">Peer %s</string>
-
-    <!-- Voice Recording -->
-    <string name="voice_record_hold">Hold to record</string>
-    <string name="voice_recording">Recording…</string>
-    <string name="voice_record_release">Release to send</string>
-    <string name="voice_record_cancel">Slide to cancel</string>
-    <string name="voice_record_permission_needed">Microphone permission is required to record voice messages</string>
-    <string name="voice_record_error">Failed to record audio</string>
-    <string name="voice_record_too_short">Recording too short</string>
-
-    <!-- Image Capture -->
-    <string name="image_capture">Take photo</string>
-    <string name="image_preview_title">Send photo</string>
-    <string name="image_send">Send</string>
-    <string name="image_cancel">Cancel</string>
-    <string name="image_capture_error">Failed to capture photo</string>
-    <string name="image_permission_needed">Camera permission is required to take photos</string>
-
-    <!-- APK Sharing -->
-    <string name="apk_share_title">Share Flare</string>
-    <string name="apk_share_description">Share the Flare app with friends nearby</string>
-    <string name="apk_share_version">Version %s</string>
-    <string name="apk_share_size">Size: %s</string>
-    <string name="apk_share_hash">SHA-256: %s</string>
-    <string name="apk_share_button">Share App File</string>
-    <string name="apk_share_link_button">Share Download Link</string>
-    <string name="apk_share_chooser_title">Share Flare with…</string>
-    <string name="apk_share_message">Get Flare — encrypted mesh messaging that works without internet! Download: %s</string>
-    <string name="apk_share_link_message">Get Flare — encrypted mesh messaging that works without internet!\n\nDownload: %s</string>
-    <string name="apk_share_how_title">How it works</string>
-    <string name="apk_share_step_1">Tap \"Share App File\" to send the APK via Nearby Share, Bluetooth, or any messaging app</string>
-    <string name="apk_share_step_2">Your friend opens the received file to install Flare</string>
-    <string name="apk_share_step_3">Exchange QR codes or share your identity link to start chatting</string>
-    <string name="apk_settings_share">Share Flare App</string>
-    <string name="apk_settings_share_subtitle">Send the app to friends nearby</string>
-
-    <!-- Mesh Visualization -->
-    <string name="mesh_visualization_you">You</string>
-    <string name="mesh_visualization_title">Mesh Topology</string>
-
-    <!-- Network -->
-    <string name="network_nearby_devices">Nearby Devices</string>
-    <string name="network_scanning">Scanning for Flare devices…</string>
-    <string name="network_connected_count">%1$d connected, %2$d discovered</string>
-    <string name="network_discovered_count">%d devices found, connecting…</string>
-    <string name="network_scanning_status">Scanning for nearby devices</string>
-    <string name="network_stat_connected">Connected</string>
-    <string name="network_stat_queued">Queued</string>
-    <string name="network_stat_relayed">Relayed</string>
-    <string name="network_device_prefix">Device %s</string>
-    <string name="network_transport_ble">Bluetooth LE</string>
-    <string name="network_transport_wifi_direct">Wi-Fi Direct</string>
-    <string name="network_transport_wifi_aware">Wi-Fi Aware</string>
-    <string name="network_badge_connected">Connected</string>
-
-    <!-- Conversation List -->
-    <string name="conversation_groups">Groups</string>
-    <string name="conversation_devices_nearby_format">%d devices nearby</string>
-
-    <!-- Contacts -->
-    <string name="contacts_find">Find Contact</string>
-    <string name="contacts_devices_nearby_format">%d Flare devices nearby</string>
-    <string name="contacts_last_seen_now">Just now</string>
-    <string name="contacts_last_seen_minutes">%dm ago</string>
-    <string name="contacts_last_seen_hours">%dh ago</string>
-    <string name="contacts_last_seen_days">%dd ago</string>
-
-    <!-- Find Contact -->
-    <string name="find_contact_title">Find a Contact</string>
-    <string name="find_contact_subtitle">Choose how to find your contact</string>
-    <string name="find_shared_phrase_title">Shared Phrase</string>
-    <string name="find_shared_phrase_desc">Enter a phrase that only you and your friend know. A shared memory, a place, an inside joke. Most secure option.</string>
-    <string name="find_recommended">Recommended</string>
-    <string name="find_share_link_title">Share Identity Link</string>
-    <string name="find_share_link_desc">Send your Flare identity via SMS, WhatsApp, or any app. Works at any distance — no mesh needed.</string>
-    <string name="find_qr_title">Scan QR Code</string>
-    <string name="find_qr_desc">Scan your contact\'s QR code when you meet in person. Maximum security — zero network exposure.</string>
-    <string name="find_phone_title">Phone Number</string>
-    <string name="find_phone_desc">Search by phone number. Both parties must enter each other\'s number. Less secure against well-funded adversaries.</string>
-    <string name="find_import_title">Import Contacts</string>
-    <string name="find_import_desc">Import your phone contacts to automatically find friends who also use Flare. Requires READ_CONTACTS permission.</string>
-
-    <!-- Shared Phrase Search -->
-    <string name="phrase_search_title">Shared Phrase</string>
-    <string name="phrase_search_instructions">Enter a phrase that only you and your friend would know. It could be a shared memory, a place you both visited, or anything unique between you.</string>
-    <string name="phrase_search_label">Shared phrase</string>
-    <string name="phrase_search_placeholder">e.g., grandmother\'s house on hafez street</string>
-    <string name="phrase_search_hint">Your friend must enter the EXACT same phrase in their Flare app. Case and extra spaces don\'t matter.</string>
-    <string name="phrase_search_button">Search Mesh</string>
-    <string name="phrase_searching">Searching the mesh network…</string>
-    <string name="phrase_searching_desc">Broadcasting your rendezvous token to nearby devices. This may take minutes, hours, or days depending on mesh connectivity to your friend.</string>
-    <string name="phrase_searching_privacy">Your phrase never leaves this device. Only a mathematical fingerprint is broadcast — it cannot be reversed.</string>
-    <string name="phrase_cancel">Cancel Search</string>
-    <string name="phrase_found">Contact Found!</string>
-    <string name="phrase_found_via">Found via %s</string>
-    <string name="phrase_add_contact">Add Contact</string>
-
-    <!-- Phone Search -->
-    <string name="phone_search_title">Phone Number Search</string>
-    <string name="phone_security_notice">Security Notice</string>
-    <string name="phone_security_warning">A well-funded adversary who knows YOUR phone number could potentially determine who you are trying to reach. Use \"Shared Phrase\" instead if you are concerned about government surveillance.</string>
-    <string name="phone_your_number">Your phone number</string>
-    <string name="phone_your_placeholder">+1 555 123 4567</string>
-    <string name="phone_their_number">Their phone number</string>
-    <string name="phone_their_placeholder">+1 555 987 6543</string>
-    <string name="phone_accept_risk">I understand the security limitations</string>
-    <string name="phone_searching_desc">Both phone numbers are combined into a single token. Only someone who knows both numbers can match it.</string>
-    <string name="phone_instructions">Your friend must also enter YOUR phone number in their app. Neither phone number is ever sent over the network.</string>
-
-    <!-- Contact Rename -->
-    <string name="rename_contact_title">Rename Contact</string>
-    <string name="rename_contact_hint">Enter a new name for this contact</string>
-    <string name="rename_contact_label">Display name</string>
-
-    <!-- Broadcast -->
-    <string name="broadcast_title">Broadcast Message</string>
-    <string name="broadcast_subtitle">Send to all contacts</string>
-    <string name="broadcast_hint">Type your broadcast message…</string>
-    <string name="broadcast_send">Send Broadcast</string>
-    <string name="broadcast_confirm_title">Send Broadcast?</string>
-    <string name="broadcast_confirm_message">This message will be sent to all %d contacts. Broadcast messages are NOT encrypted.</string>
-    <string name="broadcast_confirm_send">Send to All</string>
-    <string name="broadcast_sent">Broadcast sent to %d contacts</string>
-    <string name="broadcast_no_contacts">No contacts to broadcast to. Add contacts first.</string>
-    <string name="broadcast_security_notice">Broadcast messages are signed but not encrypted. Anyone who receives the message can read it.</string>
-
-    <!-- Display Settings -->
-    <string name="settings_section_display">Display</string>
-    <string name="settings_dark_mode_title">Dark Mode</string>
-    <string name="settings_dark_mode_system">System Default</string>
-    <string name="settings_dark_mode_light">Light</string>
-    <string name="settings_dark_mode_dark">Dark</string>
-
-    <!-- Language Settings -->
-    <string name="settings_section_language">Language</string>
-    <string name="settings_language_title">Language</string>
-    <string name="settings_language_subtitle">Current: %s</string>
-    <string name="language_title">Language</string>
-    <string name="language_system_default">System Default</string>
-    <string name="language_english">English</string>
-    <string name="language_farsi">فارسی (Farsi)</string>
-    <string name="language_arabic">العربية (Arabic)</string>
-    <string name="language_spanish">Español (Spanish)</string>
-    <string name="language_russian">Русский (Russian)</string>
-    <string name="language_chinese">中文 (Chinese)</string>
-    <string name="language_korean">한국어 (Korean)</string>
-    <string name="language_restart_notice">Changing the language may require restarting the app.</string>
-    <string name="language_confirm_title">Change Language?</string>
-    <string name="language_confirm_message">Switch to %1$s? The app will restart to apply the change.</string>
-    <string name="language_confirm_ok">OK</string>
-
-    <!-- Media Messages -->
-    <string name="voice_message_label">Voice message</string>
-    <string name="image_message_label">Photo</string>
-
-    <!-- Delete Contact -->
-    <string name="delete_contact_title">Delete Contact</string>
-    <string name="delete_contact_message">Delete %1$s and all chat history? This cannot be undone.</string>
-    <string name="delete_contact_confirm">Delete</string>
-
+    <string name="tab_people">People</string>
+    <string name="tab_nearby">Nearby</string>
+    <string name="channel_service">Working in the background</string>
+    <string name="channel_messages">Messages</string>
+    <string name="notification_service">Flare carries messages between phones near you</string>
+    <string name="notification_message">New message</string>
+    <string name="notification_request">Somebody wants to add you</string>
+    <string name="back">Back</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="delete">Delete</string>
+    <string name="remove">Remove</string>
+    <string name="stop">Stop</string>
+    <string name="send">Send</string>
+    <string name="on">On</string>
+    <string name="off">Off</string>
+    <string name="next">Next</string>
+    <string name="start">Start</string>
+    <string name="create">Create</string>
+    <string name="add">Add</string>
+    <string name="accept">Accept</string>
+    <string name="decline">Decline</string>
+    <string name="name">Name</string>
+    <string name="no_name">No name</string>
+    <string name="verified">Verified</string>
+    <string name="settings">Settings</string>
+    <string name="open_settings">Open settings</string>
+    <string name="error_storage">The phone could not save this. Check that it has free space.</string>
+    <string name="error_invite">This is not a Flare invite, or it was changed. Ask for a new one.</string>
+    <string name="error_own_invite">This is your own invite.</string>
+    <string name="error_same_numbers">The two phone numbers are the same.</string>
+    <string name="error_short_number">The phone number is too short.</string>
+    <string name="error_many_searches">Too many searches are running. Stop one first.</string>
+    <string name="error_large_group">The group is too large.</string>
+    <string name="error_long_message">The message is too long. Send it in two parts.</string>
+    <string name="error_other">That did not work. Try again.</string>
+    <string name="no_app">No app on this phone can do this.</string>
+    <string name="no_phones">No phone in range</string>
+    <string name="no_phones_hint">Messages wait here and go out when a phone comes near.</string>
+    <string name="no_bluetooth_title">No Bluetooth</string>
+    <string name="no_bluetooth_text">This phone has no Bluetooth. Flare cannot send messages with it.</string>
+    <string name="permission_title">Flare needs your permission</string>
+    <string name="permission_text">Flare finds other phones with Bluetooth. Android asks you to allow “nearby devices”.</string>
+    <string name="permission_text_old">Flare finds other phones with Bluetooth. This version of Android calls that “location”. Flare never reads where you are.</string>
+    <string name="allow">Allow</string>
+    <string name="bluetooth_off_title">Bluetooth is off</string>
+    <string name="bluetooth_off_text">Flare sends messages with Bluetooth. Switch it on to reach other phones.</string>
+    <string name="switch_on">Switch on</string>
+    <string name="location_off_title">Location is off</string>
+    <string name="location_off_text">This version of Android finds Bluetooth devices only when location is on. Flare never reads where you are.</string>
+    <string name="clock_title">Check the date and the time</string>
+    <string name="clock_text">This phone and a phone near you have different times. With a wrong time, messages do not arrive.</string>
+    <string name="new_menu">New</string>
+    <string name="add_person">Add a person</string>
+    <string name="new_group">New group</string>
+    <string name="first_person_title">Add the first person</string>
+    <string name="first_person_text">Meet, and scan the code on their phone. Then both of you can write without internet.</string>
+    <string name="everybody">Everybody nearby</string>
+    <string name="public_hint">Public: everybody can read this</string>
+    <string name="meet_once">Come near each other once to start</string>
+    <string name="no_messages">No messages yet</string>
+    <string name="voice_message">Voice message</string>
+    <string name="photo">Photo</string>
+    <string name="status_waiting">Waits for a phone in range</string>
+    <string name="status_sent">On its way</string>
+    <string name="status_delivered">Arrived</string>
+    <string name="status_read">Read</string>
+    <string name="status_failed">Did not arrive in 7 days</string>
+    <string name="banner_public">Public and not encrypted. Phones carry it for 24 hours, so people far away can read it too. It shows your name and your Flare ID. Do not write anything private.</string>
+    <string name="banner_left">You are not in this group any more.</string>
+    <string name="banner_keys">Your phones do not know each other yet. Messages wait here until you come near each other, or until other phones help.</string>
+    <string name="banner_compare">Encrypted. Compare the safety number to be sure who this is.</string>
+    <string name="banner_private">Only you and the people in this chat can read the messages.</string>
+    <string name="message">Message</string>
+    <string name="record">Record a voice message</string>
+    <string name="no_microphone">Flare cannot use the microphone. Allow it in the phone’s settings.</string>
+    <string name="take_photo">Take a photo</string>
+    <string name="no_camera">Flare cannot use the camera. Allow it in the phone’s settings.</string>
+    <string name="send_photo">Send photo</string>
+    <string name="photo_hint">Flare makes photos small and removes the place where you took them.</string>
+    <string name="photo_too_large">This photo cannot be made small enough.</string>
+    <string name="photo_damaged">This photo is damaged</string>
+    <string name="play">Play voice message</string>
+    <string name="voice_damaged">This voice message is damaged.</string>
+    <string name="undelivered">Your messages on their way</string>
+    <string name="carried">Messages you carry for others</string>
+    <string name="carried_memory">Memory for that</string>
+    <string name="how_title">How it works</string>
+    <string name="how_text">Your message jumps from phone to phone until it finds the right one. Each phone carries it for up to 24 hours. Only the right phone can open it. The others cannot see who wrote it, or for whom.</string>
+    <string name="range_text">Range: about 10 to 50 metres from phone to phone.</string>
+    <string name="requests_line">People who want to add you</string>
+    <string name="requests_title">Requests</string>
+    <string name="requests_note">Anybody can choose any name. Accept only people you expect. They do not see if you decline.</string>
+    <string name="no_requests">No requests.</string>
+    <string name="searching">Searching</string>
+    <string name="search_end">Ends %1$s</string>
+    <string name="search_found">Found %1$s</string>
+    <string name="search_ended">A search ended without a match.</string>
+    <string name="ready_now">You can write to %1$s now.</string>
+    <string name="nobody">Nobody here yet. Add the first person.</string>
+    <string name="no_keys">Not ready yet. Come near each other once.</string>
+    <string name="calls_themself">Calls themself %1$s</string>
+    <string name="write_message">Write a message</string>
+    <string name="change_name">Change the name</string>
+    <string name="rename_note">Only you see this name. Leave it empty to use the name they chose.</string>
+    <string name="safety_title">Safety number</string>
+    <string name="safety_note">Compare this number with the one on their phone, face to face or in a call where you know the voice. If it is the same, nobody is between you.</string>
+    <string name="safety_same">The numbers are the same</string>
+    <string name="delete_person">Delete this person</string>
+    <string name="delete_person_title">Delete this person and your chat?</string>
+    <string name="cannot_undo">You cannot undo this.</string>
+    <string name="your_code">Your code</string>
+    <string name="your_code_note">The other person scans this with Flare. Show it only to people you want to talk to.</string>
+    <string name="scan_code">Scan their code</string>
+    <string name="scan_hint">Point the camera at the code on their screen</string>
+    <string name="send_invite">Send my invite</string>
+    <string name="send_invite_note">By any other app. It works for 7 days.</string>
+    <string name="paste_invite">Paste an invite</string>
+    <string name="paste_invite_note">Copy the invite in the other app first.</string>
+    <string name="use_phrase">Use a secret phrase</string>
+    <string name="use_phrase_note">For somebody in range, when you cannot scan.</string>
+    <string name="use_phones">Use phone numbers</string>
+    <string name="use_phones_note">If you both know the other’s number.</string>
+    <string name="invite_known">This person is already in your list.</string>
+    <string name="invite_scanned">You scanned this from their screen, so Flare marks this person as verified.</string>
+    <string name="invite_sent">This invite came through another app. Anybody could have changed it on the way. Compare the safety number before you trust it.</string>
+    <string name="phrase_title">Secret phrase</string>
+    <string name="phrase_note">Agree on a phrase that nobody else can guess, at least %1$d characters. For example, something only the two of you did together. Both of you type the same phrase.</string>
+    <string name="phrase_warning">The phrase itself is never sent. A match shows that somebody knows the phrase. Compare the safety number to be sure who it is.</string>
+    <string name="search_button">Search for 24 hours</string>
+    <string name="phones_title">Phone numbers</string>
+    <string name="your_number">Your number</string>
+    <string name="their_number">Their number</string>
+    <string name="choose_contact">Choose from your contacts</string>
+    <string name="phones_note">Both of you do this, each with both numbers. Flare compares the last 7 digits, so the country code does not matter.</string>
+    <string name="phones_warning">This is weaker than scanning. Anybody who knows both numbers can answer in their place. Compare the safety number.</string>
+    <string name="group_name">Group name</string>
+    <string name="group_note">Up to %1$d people. Only you can add or remove people later.</string>
+    <string name="add_people_first">Add people first.</string>
+    <string name="group_deleted">This group was deleted.</string>
+    <string name="end_group">End the group</string>
+    <string name="end_group_title">End the group for everybody?</string>
+    <string name="leave_group">Leave the group</string>
+    <string name="leave_group_title">Leave this group?</string>
+    <string name="delete_chat">Delete the chat</string>
+    <string name="your_name">Your name</string>
+    <string name="your_name_note">People you add see this name.</string>
+    <string name="privacy">Privacy</string>
+    <string name="app_lock">App lock</string>
+    <string name="read_receipts">Tell others when I read a message</string>
+    <string name="cancel_invites">Cancel all invites I sent</string>
+    <string name="invites_cancelled">Old invites do not work any more.</string>
+    <string name="save_battery">Save battery</string>
+    <string name="save_battery_note">Flare searches for phones less often. Messages can take longer.</string>
+    <string name="display">Display</string>
+    <string name="theme">Colours</string>
+    <string name="like_phone">Same as the phone</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="language">Language</string>
+    <string name="about">About Flare</string>
+    <string name="about_note">Flare is free software. No independent expert has checked its security yet. Do not trust it with your life.</string>
+    <string name="version">Version</string>
+    <string name="source_code">Source code</string>
+    <string name="licences">Licences</string>
+    <string name="erase_all">Erase all data</string>
+    <string name="erase_title">Erase all Flare data on this phone?</string>
+    <string name="erase_text">Messages, contacts and your identity are deleted. You cannot undo this.</string>
+    <string name="erase_action">Erase everything</string>
+    <string name="share_app">Give Flare to a friend</string>
+    <string name="share_step_1">1. Choose Wi-Fi or Bluetooth. Many phones refuse an app file over Bluetooth, so Flare sends a ZIP file there.</string>
+    <string name="share_step_2">2. Your friend opens the file. A ZIP file needs one more step: hold the file inside it with a finger, choose “Extract”, then open it. Android asks for permission to install Flare.</string>
+    <string name="share_step_3">3. Scan each other’s code, and write.</string>
+    <string name="send_app_wifi">Send by Wi-Fi (Quick Share)</string>
+    <string name="send_app_bluetooth">Send by Bluetooth (ZIP file)</string>
+    <string name="file_hash">The file</string>
+    <string name="file_hash_note">The long number is the SHA-256 of the file. With it, an expert can check that the file was not changed.</string>
+    <string name="size">Size</string>
+    <string name="lock_code">Code</string>
+    <string name="lock_wait">Too many wrong codes. Wait %1$d seconds.</string>
+    <string name="lock_wrong">Wrong code.</string>
+    <string name="lock_checking">Checking…</string>
+    <string name="lock_open">Open</string>
+    <string name="lock_biometrics">Use fingerprint or face</string>
+    <string name="lock_title">Open Flare</string>
+    <string name="lock_use_code">Use the code</string>
+    <string name="lock_is_on">The lock is on</string>
+    <string name="lock_now">Lock now</string>
+    <string name="lock_off">Switch the lock off</string>
+    <string name="lock_on">Switch the lock on</string>
+    <string name="lock_active_note">Flare locks each time you leave it. If you set an erase code, it deletes everything and opens an empty Flare.</string>
+    <string name="unlock_code">Unlock code</string>
+    <string name="unlock_code_again">Unlock code again</string>
+    <string name="unlock_code_note">Opens Flare. At least %1$d characters. If you forget it, nobody can help you.</string>
+    <string name="erase_code_add">Add an erase code</string>
+    <string name="erase_code">Erase code</string>
+    <string name="erase_code_again">Erase code again</string>
+    <string name="erase_code_note">If somebody forces you to open Flare, enter this code. It deletes messages, contacts and your identity at once. You cannot undo it.</string>
+    <string name="code_short">Each code needs at least %1$d characters.</string>
+    <string name="unlock_codes_differ">The two unlock codes are different.</string>
+    <string name="codes_differ">The two erase codes are different.</string>
+    <string name="codes_same">The unlock code and the erase code must be different.</string>
+    <string name="biometrics">Open with fingerprint or face</string>
+    <string name="biometrics_note">Easier, but somebody can force you to use your finger or face.</string>
+    <string name="saving">Saving…</string>
+    <string name="welcome_title">Messages without internet</string>
+    <string name="welcome_text">Flare sends your message from phone to phone with Bluetooth. No mobile network, no Wi-Fi, no account.</string>
+    <string name="limits_title">Know the limits</string>
+    <string name="limits_text">Others cannot read your messages. But a message arrives only if phones come near each other. And somebody close to you can see that your phone uses Flare.</string>
+    <string name="name_title">What is your name?</string>
+    <string name="name_text">People you add see it. It can be any name.</string>
+    <string name="old_data_title">Flare is new inside</string>
+    <string name="old_data_text">Version 2 has new encryption. It cannot read messages and contacts of the old version, and it cannot talk to old versions.</string>
+    <string name="old_data_action">To start, erase the old data. Then add your contacts again.</string>
+    <string name="broken_title">Flare cannot open your data</string>
+    <string name="broken_text">The key or the file is damaged, or the data comes from another phone.</string>
+    <string name="try_again">Try again</string>
+    <string name="erase_and_start">Erase and start new</string>
+    <plurals name="phones">
+        <item quantity="one">%d phone in range</item>
+        <item quantity="other">%d phones in range</item>
+    </plurals>
+    <plurals name="requests">
+        <item quantity="one">%d person wants to add you</item>
+        <item quantity="other">%d people want to add you</item>
+    </plurals>
 </resources>

@@ -1,0 +1,271 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSBluetoothAlwaysUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flare uses Bluetooth to send messages to phones near you, without internet."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‏Flare משתמשת בבלוטות׳ כדי לשלוח הודעות לטלפונים בסביבה, בלי אינטרנט."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستخدم Flare البلوتوث لإرسال الرسائل إلى الهواتف القريبة منك، بلا إنترنت."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‏Flare از بلوتوث استفاده می‌کند تا بدون اینترنت به گوشی‌های نزدیک پیام بفرستد."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flare usa Bluetooth para enviar mensajes a teléfonos cercanos, sin internet."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flare использует Bluetooth, чтобы отправлять сообщения на телефоны рядом, без интернета."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flare 使用蓝牙向附近的手机发送消息，无需互联网。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flare는 블루투스로 인터넷 없이 가까운 휴대폰에 메시지를 보냅니다."
+          }
+        }
+      }
+    },
+    "NSCameraUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flare uses the camera to scan a QR code and to take a photo that you send."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‏Flare משתמשת במצלמה כדי לסרוק קוד QR ולצלם תמונה שאתם שולחים."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستخدم Flare الكاميرا لمسح رمز QR ولالتقاط صورة ترسلها."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‏Flare از دوربین برای اسکن کد QR و گرفتن عکسی که می‌فرستید استفاده می‌کند."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flare usa la cámara para escanear un código QR y para tomar una foto que envías."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flare использует камеру, чтобы сканировать QR-код и снимать фото, которое вы отправляете."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flare 使用相机扫描二维码，以及拍摄您要发送的照片。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flare는 카메라로 QR 코드를 스캔하고 보낼 사진을 찍습니다."
+          }
+        }
+      }
+    },
+    "NSFaceIDUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flare uses Face ID to unlock the app, if you switch this on."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‏Flare משתמשת ב-Face ID כדי לפתוח את האפליקציה, אם הפעלתם זאת."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستخدم Flare ‏Face ID لفتح التطبيق، إذا فعّلت ذلك."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‏Flare از Face ID برای باز کردن برنامه استفاده می‌کند، اگر آن را روشن کنید."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flare usa Face ID para abrir la aplicación, si activas esta opción."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flare использует Face ID, чтобы открывать приложение, если вы это включите."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果您开启此功能，Flare 会使用面容 ID 解锁应用。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "이 기능을 켜면 Flare는 Face ID로 앱을 엽니다."
+          }
+        }
+      }
+    },
+    "NSLocalNetworkUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flare uses direct Wi-Fi to send photos faster to iPhones near you."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‏Flare משתמשת ב-Wi-Fi ישיר כדי לשלוח תמונות מהר יותר לטלפוני iPhone בסביבה."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستخدم Flare الواي فاي المباشر لإرسال الصور أسرع إلى أجهزة iPhone القريبة منك."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‏Flare از وای‌فای مستقیم برای ارسال سریع‌تر عکس به آیفون‌های نزدیک استفاده می‌کند."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flare usa Wi-Fi directo para enviar fotos más rápido a los iPhone cercanos."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flare использует прямой Wi-Fi, чтобы быстрее отправлять фото на iPhone рядом."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flare 使用 Wi-Fi 直连，更快地向附近的 iPhone 发送照片。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flare는 Wi-Fi 직접 연결로 가까운 iPhone에 사진을 더 빨리 보냅니다."
+          }
+        }
+      }
+    },
+    "NSMicrophoneUsageDescription" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flare uses the microphone when you record a voice message."
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‏Flare משתמשת במיקרופון כשאתם מקליטים הודעה קולית."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "يستخدم Flare الميكروفون عندما تسجّل رسالة صوتية."
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "‏Flare وقتی پیام صوتی ضبط می‌کنید از میکروفون استفاده می‌کند."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flare usa el micrófono cuando grabas un mensaje de voz."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Flare использует микрофон, когда вы записываете голосовое сообщение."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "您录制语音消息时，Flare 会使用麦克风。"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "음성 메시지를 녹음할 때 Flare는 마이크를 사용합니다."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

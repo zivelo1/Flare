@@ -1,348 +1,204 @@
 package com.flare.mesh.ui.contacts
 
-import androidx.compose.foundation.ExperimentalFoundationApi
+import android.text.format.DateUtils
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.PersonSearch
-import androidx.compose.material.icons.filled.QrCode
-import androidx.compose.material.icons.filled.QrCodeScanner
-import androidx.compose.material.icons.filled.Verified
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.rounded.Inbox
+import androidx.compose.material.icons.rounded.PersonAdd
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.viewmodel.compose.viewModel
 import com.flare.mesh.R
-import com.flare.mesh.data.model.Contact
-import com.flare.mesh.viewmodel.ContactsViewModel
-import java.time.Duration
-import java.time.Instant
+import com.flare.mesh.ui.components.Avatar
+import com.flare.mesh.ui.components.Confirm
+import com.flare.mesh.ui.components.Field
+import com.flare.mesh.ui.components.Line
+import com.flare.mesh.ui.components.MainButton
+import com.flare.mesh.ui.components.NameLabel
+import com.flare.mesh.ui.components.Note
+import com.flare.mesh.ui.components.Page
+import com.flare.mesh.ui.components.QuietButton
+import com.flare.mesh.ui.components.SwitchLine
+import com.flare.mesh.ui.components.card
+import com.flare.mesh.ui.navigation.LocalStore
+import com.flare.mesh.ui.navigation.Routes
+import uniffi.flare_core.Contact
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ContactsScreen(
-    onContactClick: (String) -> Unit,
-    onNavigateToScanner: () -> Unit,
-    onNavigateToMyQr: () -> Unit,
-    onNavigateToFindContact: () -> Unit = {},
-    contactsViewModel: ContactsViewModel = viewModel(),
-) {
-    val meshStatus by contactsViewModel.meshStatus.collectAsState()
-    val contacts by contactsViewModel.contacts.collectAsState()
-
-    var showRenameDialog by remember { mutableStateOf(false) }
-    var showDeleteDialog by remember { mutableStateOf(false) }
-    var showContextMenu by remember { mutableStateOf(false) }
-    var contextMenuTarget by remember { mutableStateOf<Contact?>(null) }
-    var renameTarget by remember { mutableStateOf<Contact?>(null) }
-    var renameText by remember { mutableStateOf("") }
-
-    LaunchedEffect(Unit) {
-        contactsViewModel.refreshContacts()
-    }
-
-    Scaffold(
-        topBar = {
-            TopAppBar(
-                title = {
-                    Text(
-                        text = stringResource(R.string.tab_contacts),
-                        style = MaterialTheme.typography.headlineMedium,
-                    )
-                },
-                actions = {
-                    IconButton(onClick = onNavigateToFindContact) {
-                        Icon(
-                            Icons.Default.PersonSearch,
-                            contentDescription = stringResource(R.string.contacts_find),
-                        )
-                    }
-                    IconButton(onClick = onNavigateToScanner) {
-                        Icon(
-                            Icons.Default.QrCodeScanner,
-                            contentDescription = stringResource(R.string.action_scan_qr),
-                        )
-                    }
-                    IconButton(onClick = onNavigateToMyQr) {
-                        Icon(
-                            Icons.Default.QrCode,
-                            contentDescription = stringResource(R.string.action_show_qr),
-                        )
-                    }
-                },
-            )
-        },
-    ) { padding ->
-        if (contacts.isEmpty()) {
-            EmptyContactsView(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
-                nearbyCount = meshStatus.discoveredPeerCount,
-            )
-        } else {
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(padding),
-            ) {
-                items(contacts, key = { it.identity.deviceId }) { contact ->
-                    ContactItem(
-                        contact = contact,
-                        onClick = { onContactClick(contact.identity.deviceId) },
-                        onLongClick = {
-                            contextMenuTarget = contact
-                            showContextMenu = true
-                        },
-                    )
+fun ContactsScreen(go: (String) -> Unit) {
+    val store = LocalStore.current
+    val state = store.state
+    Page(stringResource(R.string.tab_people), back = null) {
+        card {
+            Line(stringResource(R.string.add_person), icon = Icons.Rounded.PersonAdd) { go(Routes.ADD) }
+            if (state.requests.isNotEmpty()) {
+                Line(stringResource(R.string.requests_line), icon = Icons.Rounded.Inbox, value = "${state.requests.size}") {
+                    go(Routes.REQUESTS)
                 }
             }
         }
-    }
-
-    // Context menu (long-press options)
-    if (showContextMenu && contextMenuTarget != null) {
-        AlertDialog(
-            onDismissRequest = { showContextMenu = false },
-            confirmButton = {},
-            title = {
-                Text(contextMenuTarget?.displayName ?: contextMenuTarget?.identity?.deviceId?.take(12) ?: "")
-            },
-            text = {
-                Column {
-                    TextButton(
-                        onClick = {
-                            showContextMenu = false
-                            renameTarget = contextMenuTarget
-                            renameText = contextMenuTarget?.displayName ?: ""
-                            showRenameDialog = true
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Text(
-                            text = stringResource(R.string.rename_contact_title),
-                            modifier = Modifier.fillMaxWidth(),
-                        )
-                    }
-                    TextButton(
-                        onClick = {
-                            showContextMenu = false
-                            showDeleteDialog = true
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.textButtonColors(
-                            contentColor = MaterialTheme.colorScheme.error,
-                        ),
-                    ) {
-                        Text(
-                            text = stringResource(R.string.delete_contact_title),
-                            modifier = Modifier.fillMaxWidth(),
-                        )
+        if (state.searches.isNotEmpty()) {
+            card(R.string.searching) {
+                for (search in state.searches) {
+                    Row(Modifier.padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        val end = DateUtils.getRelativeTimeSpanString(search.expiresAtMs.toLong()).toString()
+                        Line(search.label, Modifier.weight(1f), note = stringResource(R.string.search_end, end))
+                        TextButton({ store.act({ it.cancelSearch(search.id) }) }) { Text(stringResource(R.string.stop)) }
                     }
                 }
-            },
-        )
-    }
-
-    // Rename dialog
-    if (showRenameDialog && renameTarget != null) {
-        AlertDialog(
-            onDismissRequest = { showRenameDialog = false },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        renameTarget?.let { contact ->
-                            contactsViewModel.renameContact(contact.identity.deviceId, renameText.trim())
-                        }
-                        showRenameDialog = false
-                    },
-                    enabled = renameText.isNotBlank(),
-                ) {
-                    Text(stringResource(R.string.action_save))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showRenameDialog = false }) {
-                    Text(stringResource(R.string.action_cancel))
-                }
-            },
-            title = { Text(stringResource(R.string.rename_contact_title)) },
-            text = {
-                Column {
-                    Text(
-                        text = stringResource(R.string.rename_contact_hint),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Spacer(Modifier.height(12.dp))
-                    OutlinedTextField(
-                        value = renameText,
-                        onValueChange = { renameText = it },
-                        label = { Text(stringResource(R.string.rename_contact_label)) },
-                        modifier = Modifier.fillMaxWidth(),
-                        singleLine = true,
-                    )
-                }
-            },
-        )
-    }
-
-    // Delete confirmation dialog
-    if (showDeleteDialog && contextMenuTarget != null) {
-        val contactName = contextMenuTarget?.displayName ?: contextMenuTarget?.identity?.deviceId?.take(12) ?: ""
-        AlertDialog(
-            onDismissRequest = { showDeleteDialog = false },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        contextMenuTarget?.let { contact ->
-                            contactsViewModel.deleteContact(contact.identity.deviceId)
-                        }
-                        showDeleteDialog = false
-                        contextMenuTarget = null
-                    },
-                    colors = ButtonDefaults.textButtonColors(
-                        contentColor = MaterialTheme.colorScheme.error,
-                    ),
-                ) {
-                    Text(stringResource(R.string.delete_contact_confirm))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showDeleteDialog = false }) {
-                    Text(stringResource(R.string.action_cancel))
-                }
-            },
-            title = { Text(stringResource(R.string.delete_contact_title)) },
-            text = {
-                Text(stringResource(R.string.delete_contact_message, contactName))
-            },
-        )
-    }
-}
-
-@Composable
-private fun EmptyContactsView(
-    modifier: Modifier = Modifier,
-    nearbyCount: Int,
-) {
-    Column(
-        modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Icon(
-            Icons.Default.QrCodeScanner,
-            contentDescription = null,
-            modifier = Modifier.size(64.dp),
-            tint = MaterialTheme.colorScheme.primary.copy(alpha = 0.6f),
-        )
-        Spacer(Modifier.height(16.dp))
-        Text(
-            text = stringResource(R.string.contacts_empty),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(horizontal = 48.dp),
-        )
-
-        if (nearbyCount > 0) {
-            Spacer(Modifier.height(16.dp))
-            Card(
-                colors = CardDefaults.cardColors(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                ),
-            ) {
-                Text(
-                    text = stringResource(R.string.contacts_devices_nearby_format, nearbyCount),
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Medium,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                )
             }
+        }
+        card {
+            for (person in state.contacts) PersonRow(person) { go(Routes.person(person.id)) }
+            if (state.contacts.isEmpty()) Line(stringResource(R.string.nobody))
         }
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun ContactItem(
-    contact: Contact,
-    onClick: () -> Unit,
-    onLongClick: () -> Unit = {},
+private fun PersonRow(person: Contact, onClick: () -> Unit) = Row(
+    Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 10.dp),
+    Arrangement.spacedBy(12.dp), Alignment.CenterVertically,
 ) {
-    ListItem(
-        modifier = Modifier.combinedClickable(
-            onClick = onClick,
-            onLongClick = onLongClick,
-        ),
-        leadingContent = {
-            Surface(
-                shape = CircleShape,
-                color = if (contact.isVerified)
-                    MaterialTheme.colorScheme.primaryContainer
-                else
-                    MaterialTheme.colorScheme.surfaceVariant,
-                modifier = Modifier.size(48.dp),
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Text(
-                        text = (contact.displayName?.firstOrNull() ?: '?').uppercase(),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = if (contact.isVerified)
-                            MaterialTheme.colorScheme.onPrimaryContainer
-                        else
-                            MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-        },
-        headlineContent = {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    text = contact.displayName ?: contact.identity.deviceId.take(12),
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                if (contact.isVerified) {
-                    Spacer(Modifier.width(4.dp))
-                    Icon(
-                        Icons.Filled.Verified,
-                        contentDescription = stringResource(R.string.verified_badge),
-                        modifier = Modifier.size(16.dp),
-                        tint = MaterialTheme.colorScheme.primary,
-                    )
-                }
-            }
-        },
-        supportingContent = {
-            val lastSeenText = formatLastSeen(contact.lastSeen)
+    Avatar(person.id, person.name, size = 40.dp)
+    Column {
+        NameLabel(person.name, person.verified, style = MaterialTheme.typography.titleMedium)
+        if (!person.ready) {
             Text(
-                text = lastSeenText,
+                stringResource(R.string.no_keys), color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+        }
+    }
+}
+
+@Composable
+fun RequestsScreen(back: () -> Unit) {
+    val store = LocalStore.current
+    val requests = store.state.requests
+    Page(stringResource(R.string.requests_title), back) {
+        for (person in requests) {
+            card {
+                Column(Modifier.padding(16.dp), Arrangement.spacedBy(12.dp)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Avatar(person.id, person.name)
+                        NameLabel(person.name, verified = false, style = MaterialTheme.typography.titleMedium)
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        QuietButton(stringResource(R.string.decline), Modifier.weight(1f)) {
+                            store.act({ it.declineRequest(person.id) })
+                        }
+                        MainButton(stringResource(R.string.accept), Modifier.weight(1f)) {
+                            store.act({ it.acceptRequest(person.id) })
+                        }
+                    }
+                }
+            }
+        }
+        if (requests.isEmpty()) card { Line(stringResource(R.string.no_requests)) }
+        item { Note(stringResource(R.string.requests_note)) }
+    }
+}
+
+@Composable
+fun ContactDetailScreen(id: String, go: (String) -> Unit, back: () -> Unit, close: () -> Unit) {
+    val store = LocalStore.current
+    val person = store.state.contacts.find { it.id == id }
+    var digits by remember { mutableStateOf("") }
+    var renames by remember { mutableStateOf(false) }
+    var deletes by remember { mutableStateOf(false) }
+    LaunchedEffect(id) { digits = store.call { it.safetyNumber(id) }.orEmpty() }
+    val safetyNote = stringResource(R.string.safety_note)
+    Page("", back) {
+        if (person == null) return@Page
+        item {
+            Column(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp), Alignment.CenterHorizontally) {
+                Avatar(person.id, person.name, size = 84.dp)
+                NameLabel(person.name, person.verified, style = MaterialTheme.typography.headlineMedium)
+                if (person.name != person.profileName) Note(stringResource(R.string.calls_themself, person.profileName))
+            }
+        }
+        card {
+            Line(stringResource(R.string.write_message)) { go(Routes.chat(id)) }
+            Line(stringResource(R.string.change_name)) { renames = true }
+        }
+        card(R.string.safety_title, safetyNote) {
+            SafetyNumber(digits)
+            SwitchLine(stringResource(R.string.safety_same), person.verified) { on ->
+                store.act({ it.setVerified(id, on) })
+            }
+        }
+        card {
+            Line(stringResource(R.string.delete_person), color = MaterialTheme.colorScheme.error) { deletes = true }
+        }
+    }
+    if (renames && person != null) {
+        Rename(person.name, { renames = false }) { name -> store.act({ it.renameContact(id, name) }) }
+    }
+    if (deletes) {
+        Confirm(
+            stringResource(R.string.delete_person_title), stringResource(R.string.cannot_undo),
+            stringResource(R.string.delete), { deletes = false },
+        ) {
+            close()
+            store.act({ it.deleteContact(id) })
+        }
+    }
+}
+
+@Composable
+private fun Rename(current: String, close: () -> Unit, save: (String) -> Unit) {
+    var name by remember { mutableStateOf(current) }
+    AlertDialog(
+        onDismissRequest = close,
+        title = { Text(stringResource(R.string.change_name)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(R.string.rename_note))
+                Field(name, stringResource(R.string.name)) { name = it }
+            }
         },
+        confirmButton = {
+            TextButton({
+                close()
+                save(name.trim())
+            }) { Text(stringResource(R.string.save)) }
+        },
+        dismissButton = { TextButton(close) { Text(stringResource(R.string.cancel)) } },
     )
 }
 
+/** 60 digits in 12 groups, easy to read aloud. */
 @Composable
-private fun formatLastSeen(instant: Instant): String {
-    val duration = Duration.between(instant, Instant.now())
-    return when {
-        duration.toMinutes() < 1 -> stringResource(R.string.contacts_last_seen_now)
-        duration.toMinutes() < 60 -> stringResource(R.string.contacts_last_seen_minutes, duration.toMinutes().toInt())
-        duration.toHours() < 24 -> stringResource(R.string.contacts_last_seen_hours, duration.toHours().toInt())
-        else -> stringResource(R.string.contacts_last_seen_days, duration.toDays().toInt())
+private fun SafetyNumber(digits: String) = SelectionContainer {
+    Column(Modifier.fillMaxWidth().padding(vertical = 14.dp), Arrangement.spacedBy(8.dp)) {
+        for (line in digits.chunked(5).chunked(4)) {
+            Text(
+                line.joinToString("  "), Modifier.fillMaxWidth(), fontFamily = FontFamily.Monospace,
+                textAlign = TextAlign.Center,
+                // In every language in the same order, or two people cannot compare it.
+                style = MaterialTheme.typography.titleMedium.copy(textDirection = TextDirection.Ltr),
+            )
+        }
     }
 }

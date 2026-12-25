@@ -1,0 +1,18 @@
+// Build settings of the iOS app. The Xcode project itself holds only defaults.
+
+MARKETING_VERSION = 2.0.0
+CURRENT_PROJECT_VERSION = 20
+
+PRODUCT_BUNDLE_IDENTIFIER = com.flare.mesh
+IPHONEOS_DEPLOYMENT_TARGET = 16.0
+TARGETED_DEVICE_FAMILY = 1,2
+SWIFT_VERSION = 5.0
+SWIFT_TREAT_WARNINGS_AS_ERRORS = YES
+// The texts and their translations are in Flare/Resources/*.xcstrings.
+SWIFT_EMIT_LOC_STRINGS = YES
+// One program file, also in a debug build: AppCopy.swift copies only that one.
+ENABLE_DEBUG_DYLIB = NO
+
+// Your own signing team: put "DEVELOPMENT_TEAM = ..." in Local.xcconfig.
+// Git ignores that file.
+#include? "Local.xcconfig"

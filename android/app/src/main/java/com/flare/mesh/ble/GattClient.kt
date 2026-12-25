@@ -1,428 +1,223 @@
 package com.flare.mesh.ble
 
 import android.annotation.SuppressLint
-import android.bluetooth.*
+import android.bluetooth.BluetoothDevice
+import android.bluetooth.BluetoothGatt
+import android.bluetooth.BluetoothGattCallback
+import android.bluetooth.BluetoothGattCharacteristic
+import android.bluetooth.BluetoothGattDescriptor
+import android.bluetooth.BluetoothProfile
+import android.bluetooth.BluetoothStatusCodes
 import android.content.Context
 import android.os.Build
+import android.os.Handler
+import android.os.SystemClock
 import com.flare.mesh.util.Constants
-import kotlinx.coroutines.CompletableDeferred
-import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withTimeoutOrNull
 import timber.log.Timber
-import java.util.concurrent.ConcurrentHashMap
 
 /**
- * BLE Central (GATT Client) that connects to discovered Flare peers
- * and exchanges messages via GATT characteristics.
- *
- * Handles BLE chunking transparently: large messages are split into
- * MTU-sized chunks on write, and reassembled from chunks on receive.
+ * Connections that this phone opens. Used only on the radio thread, and only
+ * while the app has the Bluetooth permission.
  */
-class GattClient(private val context: Context) {
+@SuppressLint("MissingPermission")
+class GattClient(
+    private val context: Context,
+    private val thread: Handler,
+    private val listener: RadioListener,
+) {
+    private class Neighbour {
+        lateinit var gatt: BluetoothGatt
+        var write: BluetoothGattCharacteristic? = null
+        var subscribing = false
+        var room = Constants.SMALLEST_MTU - Constants.MTU_OVERHEAD
+        var busy = false
+        var open = false
 
-    /** Active GATT connections by device address. */
-    private val connections = ConcurrentHashMap<String, BluetoothGatt>()
+        /** Counts the questions to the other phone, and the answers. */
+        var step = 0
+    }
 
-    /** Addresses with pending (in-progress) connection attempts. */
-    private val pendingConnections = ConcurrentHashMap.newKeySet<String>()
+    /** In the order in which this phone found them. */
+    private val neighbours = linkedMapOf<String, Neighbour>()
 
-    /** Negotiated MTU per connection (default BLE MTU = 23, ATT overhead = 3). */
-    private val mtuMap = ConcurrentHashMap<String, Int>()
+    /** Addresses that this phone does not call, and until when. */
+    private val ignored = mutableMapOf<String, Long>()
 
-    /** Per-address write completion signals for sequential chunk writes. */
-    private val writeCompletions = ConcurrentHashMap<String, CompletableDeferred<Boolean>>()
+    private fun link(address: String) = "out-$address"
 
-    /** Per-address write mutex to prevent interleaved chunk writes. */
-    private val writeMutexes = ConcurrentHashMap<String, Mutex>()
-
-    /** Reassembler for incoming chunked notifications. */
-    private val reassembler = ChunkReassembler()
-
-    /** Flow of complete (reassembled) message data from peers. */
-    private val _receivedData = MutableSharedFlow<ReceivedData>(extraBufferCapacity = 64)
-    val receivedData: SharedFlow<ReceivedData> = _receivedData.asSharedFlow()
-
-    /** Flow of connection state changes. */
-    private val _connectionState = MutableSharedFlow<ConnectionStateChange>(extraBufferCapacity = 16)
-    val connectionState: SharedFlow<ConnectionStateChange> = _connectionState.asSharedFlow()
-
-    /** Flow of peer info read from remote devices. */
-    private val _peerInfo = MutableSharedFlow<PeerInfoReceived>(extraBufferCapacity = 16)
-    val peerInfo: SharedFlow<PeerInfoReceived> = _peerInfo.asSharedFlow()
-
-    data class ReceivedData(val fromAddress: String, val data: ByteArray)
-    data class ConnectionStateChange(val address: String, val connected: Boolean)
-    data class PeerInfoReceived(val address: String, val peerInfoBytes: ByteArray)
-
-    /**
-     * Initiates a GATT connection to a discovered peer.
-     */
-    @SuppressLint("MissingPermission")
-    fun connectToPeer(device: BluetoothDevice) {
-        if (connections.containsKey(device.address)) {
-            Timber.d("Already connected to %s", device.address)
-            return
-        }
-        if (!pendingConnections.add(device.address)) {
-            Timber.d("Connection already pending for %s", device.address)
-            return
-        }
-
-        Timber.i("Connecting to peer: %s", device.address)
-        device.connectGatt(
-            context,
-            false, // Don't auto-connect; we want immediate connection
-            gattCallback,
-            BluetoothDevice.TRANSPORT_LE,
+    fun connect(device: BluetoothDevice) {
+        val now = SystemClock.elapsedRealtime()
+        ignored.values.removeAll { it < now }
+        if (device.address in neighbours || device.address in ignored) return
+        if (neighbours.size >= Constants.MAX_OUTGOING_CONNECTIONS) return
+        // One call at a time. If an app makes two calls together, Android often
+        // loses the answer to one of them. The search finds the other phone again.
+        if (neighbours.values.any { !it.open }) return
+        val neighbour = Neighbour()
+        neighbours[device.address] = neighbour
+        expectAnswer(device.address, neighbour, Constants.CALL_TIMEOUT_MS)
+        val gatt = device.connectGatt(
+            context, false, callback, BluetoothDevice.TRANSPORT_LE, BluetoothDevice.PHY_LE_1M_MASK, thread,
         )
+        if (gatt == null) neighbours.remove(device.address) else neighbour.gatt = gatt
     }
 
     /**
-     * Writes message data to a connected peer's message write characteristic.
-     *
-     * Transparently handles BLE chunking: if the data exceeds the negotiated MTU,
-     * it is split into chunks and sent sequentially, waiting for each write callback
-     * before sending the next chunk.
+     * Closes the link if nothing happens in time. Android itself waits 30
+     * seconds, for example after the other phone stopped Flare, and it lets new
+     * links wait too.
      */
-    @SuppressLint("MissingPermission")
-    suspend fun writeMessage(address: String, data: ByteArray): Boolean {
-        val gatt = connections[address] ?: run {
-            Timber.w("Cannot write to %s: not connected", address)
-            return false
-        }
+    private fun expectAnswer(address: String, neighbour: Neighbour, timeoutMs: Long = Constants.ANSWER_TIMEOUT_MS) {
+        val step = ++neighbour.step
+        thread.postDelayed({
+            if (neighbours[address] !== neighbour || neighbour.step != step) return@postDelayed
+            Timber.w("a phone does not answer")
+            drop(address)
+            // Android keeps the radio link for one more second. A new call in
+            // that time gets the same broken link again.
+            ignored[address] = SystemClock.elapsedRealtime() + Constants.CALL_AGAIN_MS
+        }, timeoutMs)
+    }
 
-        val service = gatt.getService(Constants.SERVICE_UUID) ?: run {
-            Timber.w("Flare service not found on %s", address)
-            return false
-        }
+    /** The links that this phone opened, the oldest first. */
+    val openedLinks: List<String> get() = neighbours.filterValues { it.open }.keys.map(::link)
 
-        val characteristic = service.getCharacteristic(Constants.CHAR_MESSAGE_WRITE_UUID) ?: run {
-            Timber.w("Message write characteristic not found on %s", address)
-            return false
-        }
-
-        val mtu = getMtu(address)
-        Timber.d("BLE_SEND_CLIENT: %d bytes MTU=%d", data.size, mtu)
-        val chunks = BleChunker.chunk(data, mtu)
-        if (chunks.isEmpty()) {
-            Timber.e("BLE_SEND_CLIENT: CHUNK FAILED %d bytes for %s (MTU=%d, need %d chunks but max=%d)",
-                data.size, address, mtu, (data.size / (mtu - 5).coerceAtLeast(1)) + 1, Constants.BLE_CHUNK_MAX_COUNT)
-            return false
-        }
-
-        if (chunks.size > 1) {
-            Timber.d("Chunking %d bytes into %d chunks for %s (MTU=%d)",
-                data.size, chunks.size, address, mtu)
-        }
-
-        val mutex = writeMutexes.getOrPut(address) { Mutex() }
-
-        return mutex.withLock {
-            for ((index, chunk) in chunks.withIndex()) {
-                val deferred = CompletableDeferred<Boolean>()
-                writeCompletions[address] = deferred
-
-                val writeInitiated = try {
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                        val writeType = BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT
-                        gatt.writeCharacteristic(characteristic, chunk, writeType) ==
-                            BluetoothStatusCodes.SUCCESS
-                    } else {
-                        @Suppress("DEPRECATION")
-                        characteristic.value = chunk
-                        characteristic.writeType = BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT
-                        @Suppress("DEPRECATION")
-                        gatt.writeCharacteristic(characteristic)
-                    }
-                } catch (e: SecurityException) {
-                    Timber.e(e, "Write permission denied for %s", address)
-                    false
-                }
-
-                if (!writeInitiated) {
-                    writeCompletions.remove(address)
-                    Timber.w("Write initiation failed at chunk %d/%d for %s",
-                        index + 1, chunks.size, address)
-                    return@withLock false
-                }
-
-                // Wait for onCharacteristicWrite callback
-                val success = withTimeoutOrNull(Constants.BLE_CHUNK_WRITE_TIMEOUT_MS) {
-                    deferred.await()
-                } ?: false
-
-                writeCompletions.remove(address)
-
-                if (!success) {
-                    Timber.w("Write callback failed/timed out at chunk %d/%d for %s",
-                        index + 1, chunks.size, address)
-                    return@withLock false
-                }
-            }
-            true
-        }
+    /** Closes second links to the same phone. They would take the place of others. */
+    fun closeExtra(links: List<String>) {
+        val extra = neighbours.keys.filter { link(it) in links }
+        extra.forEach(::drop)
+        extra.forEach { ignored[it] = SystemClock.elapsedRealtime() + Constants.ADDRESS_LIFETIME_MS }
     }
 
     /**
-     * Disconnects from a specific peer.
+     * Forgets the closed second links. Call it when any link ends: it may have
+     * been the first link to the same phone.
      */
-    @SuppressLint("MissingPermission")
-    fun disconnect(address: String) {
-        connections[address]?.let { gatt ->
-            try {
-                gatt.disconnect()
-                gatt.close()
-            } catch (e: SecurityException) {
-                Timber.e(e, "Failed to disconnect from %s", address)
+    fun callAgain() = ignored.clear()
+
+    fun stop() = neighbours.keys.toList().forEach(::drop)
+
+    private fun drop(address: String) {
+        val neighbour = neighbours.remove(address) ?: return
+        neighbour.gatt.disconnect()
+        neighbour.gatt.close()
+        if (neighbour.open) listener.closed(link(address))
+    }
+
+    /** The largest piece this link takes now, or null while it is busy. */
+    fun room(link: String): Int? =
+        neighbours.entries.find { link(it.key) == link }?.value?.takeIf { it.open && !it.busy }?.room
+
+    /** Sends one piece. A link that cannot take it is broken, so it is closed. */
+    fun send(piece: ByteArray, link: String) {
+        val (address, neighbour) = neighbours.entries.find { link(it.key) == link } ?: return
+        val write = neighbour.write ?: return
+        val started = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            neighbour.gatt.writeCharacteristic(
+                write, piece, BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT,
+            ) == BluetoothStatusCodes.SUCCESS
+        } else {
+            @Suppress("DEPRECATION")
+            write.run {
+                value = piece
+                writeType = BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT
+                neighbour.gatt.writeCharacteristic(this)
             }
         }
-        connections.remove(address)
-        mtuMap.remove(address)
-        writeMutexes.remove(address)
+        if (!started) return drop(address)
+        neighbour.busy = true
+        expectAnswer(address, neighbour)
     }
 
-    /**
-     * Disconnects from all peers.
-     */
-    @SuppressLint("MissingPermission")
-    fun disconnectAll() {
-        connections.keys.toList().forEach { disconnect(it) }
-    }
-
-    /**
-     * External MTU provider — used to fall back to GattServer's negotiated MTU.
-     * Set by MeshService after constructing both GattServer and GattClient.
-     */
-    var externalMtuProvider: ((String) -> Int?)? = null
-
-    /**
-     * Returns the negotiated MTU for a peer.
-     * Falls back to external provider (GattServer MTU) before using MIN_MTU.
-     */
-    fun getMtu(address: String): Int =
-        mtuMap[address]
-            ?: externalMtuProvider?.invoke(address)
-            ?: Constants.MIN_MTU
-
-    /** Returns only the locally negotiated MTU (no fallback). Used by cross-link to avoid recursion. */
-    fun getMtuDirect(address: String): Int? = mtuMap[address]
-
-    /**
-     * Returns addresses of all connected peers.
-     */
-    fun connectedAddresses(): Set<String> = connections.keys.toSet()
-
-    /**
-     * Cleans up stale incomplete chunk reassembly buffers.
-     */
-    fun pruneChunkBuffers() = reassembler.pruneStale()
-
-    private val gattCallback = object : BluetoothGattCallback() {
-
-        @SuppressLint("MissingPermission")
-        override fun onConnectionStateChange(gatt: BluetoothGatt, status: Int, newState: Int) {
+    // Android calls these on the radio thread, because connectGatt got it.
+    //
+    // The order is: services, packet size, subscribe. Android can handle only
+    // one question at a time, so each step waits for the answer before it.
+    private val callback = object : BluetoothGattCallback() {
+        override fun onConnectionStateChange(gatt: BluetoothGatt, status: Int, state: Int) {
             val address = gatt.device.address
-
-            when (newState) {
-                BluetoothProfile.STATE_CONNECTED -> {
-                    connections[address] = gatt
-                    pendingConnections.remove(address)
-                    Timber.i("Connected to peer: %s, requesting MTU", address)
-
-                    // Request larger MTU for bigger message chunks
-                    try {
-                        gatt.requestMtu(Constants.REQUESTED_MTU)
-                    } catch (e: SecurityException) {
-                        Timber.e(e, "MTU request failed for %s", address)
-                        // Still discover services even without MTU negotiation
-                        gatt.discoverServices()
-                    }
-                }
-
-                BluetoothProfile.STATE_DISCONNECTED -> {
-                    connections.remove(address)
-                    pendingConnections.remove(address)
-                    mtuMap.remove(address)
-                    writeMutexes.remove(address)
-                    _connectionState.tryEmit(ConnectionStateChange(address, false))
-                    Timber.i("Disconnected from peer: %s (status=%d)", address, status)
-
-                    try {
-                        gatt.close()
-                    } catch (e: Exception) {
-                        Timber.e(e, "Failed to close GATT for %s", address)
-                    }
-                }
-            }
+            val connected = state == BluetoothProfile.STATE_CONNECTED && status == BluetoothGatt.GATT_SUCCESS
+            if (!connected || !gatt.discoverServices()) return drop(address)
+            neighbours[address]?.let { expectAnswer(address, it) }
         }
 
-        @SuppressLint("MissingPermission")
-        override fun onMtuChanged(gatt: BluetoothGatt, mtu: Int, status: Int) {
-            val address = gatt.device.address
-            if (status == BluetoothGatt.GATT_SUCCESS) {
-                // Android caps characteristic values at 512 bytes regardless of ATT_MTU.
-                // Use min(ATT_MTU - 3, 512) to avoid silent truncation of writes.
-                val usable = (mtu - 3).coerceAtMost(512)
-                mtuMap[address] = usable
-                Timber.d("MTU negotiated to %d (usable: %d, capped from %d) for %s",
-                    mtu, usable, mtu - 3, address)
-            }
-
-            // Discover services after MTU negotiation
-            try {
-                gatt.discoverServices()
-            } catch (e: SecurityException) {
-                Timber.e(e, "Service discovery failed for %s", address)
-            }
-        }
-
-        @SuppressLint("MissingPermission")
         override fun onServicesDiscovered(gatt: BluetoothGatt, status: Int) {
+            val neighbour = neighbours[gatt.device.address] ?: return
+            if (neighbour.write != null) return
+            neighbour.write = gatt.getService(Constants.SERVICE)?.getCharacteristic(Constants.WRITE)
+            if (neighbour.write == null) return drop(gatt.device.address)
+            expectAnswer(gatt.device.address, neighbour)
+            if (!gatt.requestMtu(Constants.REQUESTED_MTU)) subscribe(gatt, neighbour)
+        }
+
+        /** The other phone started Flare again. It does not know this link any more. */
+        override fun onServiceChanged(gatt: BluetoothGatt) = drop(gatt.device.address)
+
+        override fun onMtuChanged(gatt: BluetoothGatt, mtu: Int, status: Int) {
+            val neighbour = neighbours[gatt.device.address] ?: return
+            if (status == BluetoothGatt.GATT_SUCCESS) {
+                neighbour.room = (mtu - Constants.MTU_OVERHEAD).coerceAtMost(Constants.LARGEST_VALUE)
+            }
+            // The other phone can change the size too, at any time.
+            if (neighbour.write != null && !neighbour.subscribing) subscribe(gatt, neighbour)
+        }
+
+        private fun subscribe(gatt: BluetoothGatt, neighbour: Neighbour) {
+            neighbour.subscribing = true
+            val address = gatt.device.address
+            val notify = gatt.getService(Constants.SERVICE)?.getCharacteristic(Constants.NOTIFY)
+            val switch = notify?.getDescriptor(Constants.NOTIFY_SWITCH) ?: return drop(address)
+            gatt.setCharacteristicNotification(notify, true)
+            val started = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                gatt.writeDescriptor(switch, BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE) ==
+                    BluetoothStatusCodes.SUCCESS
+            } else {
+                @Suppress("DEPRECATION")
+                switch.run {
+                    value = BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
+                    gatt.writeDescriptor(this)
+                }
+            }
+            if (started) expectAnswer(address, neighbour) else drop(address)
+        }
+
+        override fun onDescriptorWrite(gatt: BluetoothGatt, descriptor: BluetoothGattDescriptor, status: Int) {
+            val address = gatt.device.address
+            val neighbour = neighbours[address] ?: return
+            if (status != BluetoothGatt.GATT_SUCCESS || !listener.opened(link(address))) return drop(address)
+            neighbour.open = true
+            neighbour.step++
+            listener.ready()
+        }
+
+        override fun onCharacteristicWrite(gatt: BluetoothGatt, written: BluetoothGattCharacteristic, status: Int) {
             val address = gatt.device.address
             if (status != BluetoothGatt.GATT_SUCCESS) {
-                Timber.e("Service discovery failed for %s (status=%d)", address, status)
-                return
+                Timber.w("a Bluetooth write failed: %d", status)
+                return drop(address)
             }
-
-            val service = gatt.getService(Constants.SERVICE_UUID)
-            if (service == null) {
-                Timber.w("Flare service not found on %s", address)
-                return
+            neighbours[address]?.run {
+                busy = false
+                step++
             }
-
-            Timber.i("Flare service discovered on %s", address)
-
-            // 1. Subscribe to message notifications
-            val notifyChar = service.getCharacteristic(Constants.CHAR_MESSAGE_NOTIFY_UUID)
-            if (notifyChar != null) {
-                try {
-                    gatt.setCharacteristicNotification(notifyChar, true)
-
-                    val cccd = notifyChar.getDescriptor(Constants.CCCD_UUID)
-                    if (cccd != null) {
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                            gatt.writeDescriptor(
-                                cccd,
-                                BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE,
-                            )
-                        } else {
-                            @Suppress("DEPRECATION")
-                            cccd.value = BluetoothGattDescriptor.ENABLE_NOTIFICATION_VALUE
-                            @Suppress("DEPRECATION")
-                            gatt.writeDescriptor(cccd)
-                        }
-                    }
-                } catch (e: SecurityException) {
-                    Timber.e(e, "Failed to enable notifications on %s", address)
-                }
-            }
-
-            // 2. Read peer info
-            val peerInfoChar = service.getCharacteristic(Constants.CHAR_PEER_INFO_UUID)
-            if (peerInfoChar != null) {
-                try {
-                    gatt.readCharacteristic(peerInfoChar)
-                } catch (e: SecurityException) {
-                    Timber.e(e, "Failed to read peer info from %s", address)
-                }
-            }
-
-            _connectionState.tryEmit(ConnectionStateChange(address, true))
+            listener.ready()
         }
 
-        // ── Write callback for sequential chunk sending ──
-
-        override fun onCharacteristicWrite(
-            gatt: BluetoothGatt,
-            characteristic: BluetoothGattCharacteristic,
-            status: Int,
-        ) {
-            val address = gatt.device.address
-            writeCompletions[address]?.complete(status == BluetoothGatt.GATT_SUCCESS)
-        }
-
-        // ── Notification receive (with chunk reassembly) ──
-
-        // API 33+ callback
         override fun onCharacteristicChanged(
-            gatt: BluetoothGatt,
-            characteristic: BluetoothGattCharacteristic,
-            value: ByteArray,
-        ) {
-            handleCharacteristicChanged(gatt, characteristic, value)
-        }
+            gatt: BluetoothGatt, changed: BluetoothGattCharacteristic, value: ByteArray,
+        ) = take(gatt, value)
 
-        // Pre-API 33 callback (deprecated but required for older devices)
-        @Deprecated("Required for API < 33")
-        override fun onCharacteristicChanged(
-            gatt: BluetoothGatt,
-            characteristic: BluetoothGattCharacteristic,
-        ) {
-            @Suppress("DEPRECATION")
-            handleCharacteristicChanged(gatt, characteristic, characteristic.value ?: return)
-        }
-
-        private fun handleCharacteristicChanged(
-            gatt: BluetoothGatt,
-            characteristic: BluetoothGattCharacteristic,
-            value: ByteArray,
-        ) {
-            val address = gatt.device.address
-            when (characteristic.uuid) {
-                Constants.CHAR_MESSAGE_NOTIFY_UUID -> {
-                    Timber.d("BLE_RECV_CLIENT: notify %d bytes from %s", value.size, address)
-                    val reassembled = reassembler.onDataReceived(value)
-                    if (reassembled != null) {
-                        _receivedData.tryEmit(ReceivedData(address, reassembled))
-                        Timber.i("BLE_RECV_CLIENT: complete message %d bytes from %s",
-                            reassembled.size, address)
-                    }
-                }
+        @Deprecated("Android 12 and older call this one")
+        override fun onCharacteristicChanged(gatt: BluetoothGatt, changed: BluetoothGattCharacteristic) {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+                @Suppress("DEPRECATION")
+                changed.value?.let { take(gatt, it.copyOf()) }
             }
         }
 
-        // ── Characteristic read callbacks ──
-
-        // API 33+ callback
-        override fun onCharacteristicRead(
-            gatt: BluetoothGatt,
-            characteristic: BluetoothGattCharacteristic,
-            value: ByteArray,
-            status: Int,
-        ) {
-            handleCharacteristicRead(gatt, characteristic, value, status)
-        }
-
-        // Pre-API 33 callback (deprecated but required for older devices)
-        @Deprecated("Required for API < 33")
-        override fun onCharacteristicRead(
-            gatt: BluetoothGatt,
-            characteristic: BluetoothGattCharacteristic,
-            status: Int,
-        ) {
-            @Suppress("DEPRECATION")
-            handleCharacteristicRead(gatt, characteristic, characteristic.value ?: return, status)
-        }
-
-        private fun handleCharacteristicRead(
-            gatt: BluetoothGatt,
-            characteristic: BluetoothGattCharacteristic,
-            value: ByteArray,
-            status: Int,
-        ) {
-            if (status != BluetoothGatt.GATT_SUCCESS) return
+        private fun take(gatt: BluetoothGatt, value: ByteArray) {
             val address = gatt.device.address
-
-            when (characteristic.uuid) {
-                Constants.CHAR_PEER_INFO_UUID -> {
-                    _peerInfo.tryEmit(PeerInfoReceived(address, value))
-                    Timber.d("Read peer info (%d bytes) from %s", value.size, address)
-                }
-            }
+            if (neighbours[address]?.open == true) listener.received(value, link(address))
         }
     }
 }

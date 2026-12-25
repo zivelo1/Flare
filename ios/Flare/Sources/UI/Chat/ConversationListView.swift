@@ -1,212 +1,192 @@
 import SwiftUI
 
 struct ConversationListView: View {
-    @ObservedObject var viewModel: ChatViewModel
-    @ObservedObject var settingsVM: SettingsViewModel
-    @ObservedObject var groupVM: GroupViewModel
+    @EnvironmentObject private var store: FlareStore
+    @State private var newGroup = false
+    @State private var addPerson = false
 
     var body: some View {
-        Group {
-            if viewModel.conversations.isEmpty {
-                emptyState
-            } else {
-                List(viewModel.conversations) { conversation in
-                    NavigationLink(value: conversation.id) {
-                        ConversationRow(conversation: conversation)
+        List {
+            // One thing at a time: "no phone in range" says nothing while the
+            // user must first allow or switch on something.
+            if store.problem == nil || store.stats.neighbours > 0 {
+                // A section of its own: so the list below gets round corners.
+                Section {
+                    HorizonView(phones: Int(store.stats.neighbours))
+                        .listRowInsets(EdgeInsets())
+                        .listRowBackground(Color.clear)
+                }
+            }
+
+            if let problem = store.problem {
+                Section { ProblemCard(problem: problem).padding(.vertical, 8) }
+                    .listRowBackground(Color.card)
+            } else if store.stats.clockMayBeWrong {
+                Section { ClockCard().padding(.vertical, 8) }
+                    .listRowBackground(Color.card)
+            }
+
+            if !store.requests.isEmpty {
+                Section {
+                    NavigationLink(value: Route.requests) {
+                        Label("\(store.requests.count) people want to add you", systemImage: "person.badge.plus")
+                            .font(.subheadline.weight(.semibold)).foregroundStyle(Color.flareText)
                     }
                 }
-                .listStyle(.plain)
+                .listRowBackground(Color.card)
             }
+
+            if chats.isEmpty {
+                Section {
+                    VStack(alignment: .leading, spacing: 12) {
+                        Text("Add the first person").font(.headline)
+                        Text("Meet, and scan the code on their phone. Then both of you can write without internet.")
+                            .font(.subheadline).foregroundStyle(.secondary)
+                        Button("Add a person") { addPerson = true }.buttonStyle(MainButtonStyle())
+                    }
+                    .padding(.vertical, 12)
+                }
+                .listRowBackground(Color.card)
+            }
+
+            Section {
+                NavigationLink(value: Route.chat(everybody.id)) { ConversationRow(conversation: everybody) }
+                ForEach(chats, id: \.id) { chat in
+                    NavigationLink(value: Route.chat(chat.id)) { ConversationRow(conversation: chat) }
+                }
+            }
+            .listRowBackground(Color.card)
         }
-        .navigationTitle("Flare")
+        .listStyle(.insetGrouped)
+        .pageStyle()
+        .navigationTitle("Chats")
+        .navigationDestination(for: Route.self) { $0.screen }
         .toolbar {
-            ToolbarItemGroup(placement: .topBarTrailing) {
-                NavigationLink(value: "broadcast") {
-                    Image(systemName: "megaphone")
-                }
-                NavigationLink(value: "groups") {
-                    Image(systemName: "person.3")
-                }
-                NavigationLink(value: "settings") {
-                    Image(systemName: "gearshape")
-                }
-            }
             ToolbarItem(placement: .topBarLeading) {
-                MeshStatusIndicator(status: viewModel.meshStatus, isRunning: viewModel.isServiceRunning)
+                NavigationLink(value: Route.settings) { Image(systemName: "gearshape") }
+                    .accessibilityLabel("Settings")
+            }
+            ToolbarItem(placement: .topBarTrailing) {
+                Menu {
+                    Button { addPerson = true } label: { Label("Add a person", systemImage: "person.badge.plus") }
+                    Button { newGroup = true } label: { Label("New group", systemImage: "person.3") }
+                } label: { Image(systemName: "plus") }
+                    .accessibilityLabel("New")
             }
         }
-        .navigationDestination(for: String.self) { route in
-            switch route {
-            case "settings":
-                SettingsView(viewModel: settingsVM)
-            case "settings-duress":
-                DuressSettingsView(viewModel: settingsVM)
-            case "settings-power":
-                PowerSettingsView(viewModel: settingsVM)
-            case "broadcast":
-                BroadcastView(viewModel: viewModel)
-            case "groups":
-                GroupListView(viewModel: groupVM)
-            case "create-group":
-                CreateGroupView(viewModel: groupVM)
-            default:
-                ChatView(conversationId: route, viewModel: viewModel)
-            }
-        }
+        .sheet(isPresented: $newGroup) { CreateGroupView() }
+        .sheet(isPresented: $addPerson) { FindContactView() }
     }
 
-    private var emptyState: some View {
-        VStack(spacing: 16) {
-            Image(systemName: "bubble.left.and.bubble.right")
-                .font(.system(size: 64))
-                .foregroundStyle(.secondary)
+    private var chats: [Conversation] {
+        store.conversations.filter { $0.kind != .broadcast }
+    }
 
-            Text("No conversations yet")
-                .font(.title3)
-                .foregroundStyle(.secondary)
+    /// Always in the list, also before the first public message.
+    private var everybody: Conversation {
+        store.conversations.first { $0.kind == .broadcast } ?? Conversation(
+            id: broadcastConversation(), kind: .broadcast, title: "", verified: false,
+            ready: true, unread: 0, lastMessage: nil)
+    }
+}
 
-            Text("Add a contact to start messaging over the mesh network.")
-                .font(.body)
-                .foregroundStyle(.tertiary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 48)
+/// Every screen that a list can open.
+enum Route: Hashable {
+    case chat(String), person(String), group(String), requests, settings, lock
 
-            if viewModel.meshStatus.discoveredPeerCount > 0 {
-                Label(
-                    "\(viewModel.meshStatus.discoveredPeerCount) Flare devices nearby",
-                    systemImage: "antenna.radiowaves.left.and.right"
-                )
-                .font(.subheadline.weight(.medium))
-                .padding(.horizontal, 16)
-                .padding(.vertical, 8)
-                .background(.ultraThinMaterial, in: Capsule())
-            }
+    @MainActor @ViewBuilder var screen: some View {
+        switch self {
+        case let .chat(id): ChatView(conversationId: id)
+        case let .person(id): ContactDetailView(id: id)
+        case let .group(id): GroupView(id: id)
+        case .requests: RequestsView()
+        case .settings: SettingsView()
+        case .lock: DestructionCodeSetupView()
         }
     }
 }
 
-struct ConversationRow: View {
+private struct ConversationRow: View {
     let conversation: Conversation
 
     var body: some View {
         HStack(spacing: 12) {
-            IdenticonAvatarView(
-                deviceId: conversation.contact.identity.deviceId,
-                displayName: conversation.contact.displayName,
-                size: 48
-            )
-
-            VStack(alignment: .leading, spacing: 4) {
+            Avatar(id: conversation.id, name: conversation.title, kind: conversation.kind.avatar)
+            VStack(alignment: .leading, spacing: 3) {
                 HStack {
-                    Text(conversation.contact.displayName ?? String(conversation.contact.identity.deviceId.prefix(12)))
-                        .font(.headline)
-                        .lineLimit(1)
-
+                    NameLabel(name: conversation.shownTitle, verified: conversation.verified).font(.headline)
                     Spacer()
-
-                    if let lastMsg = conversation.lastMessage {
-                        Text(lastMsg.timestamp, style: .time)
-                            .font(.caption)
-                            .foregroundStyle(.secondary)
+                    if let last = conversation.lastMessage {
+                        Text(last.shortTime).font(.caption).foregroundStyle(.secondary)
                     }
                 }
-
                 HStack {
-                    if let lastMsg = conversation.lastMessage {
-                        Text(lastMsg.content)
-                            .font(.subheadline)
-                            .foregroundStyle(.secondary)
-                            .lineLimit(1)
-                    } else {
-                        Text("No messages yet")
-                            .font(.subheadline)
-                            .foregroundStyle(.tertiary)
-                    }
-
+                    Text(preview).font(.subheadline).foregroundStyle(.secondary).lineLimit(1)
                     Spacer()
-
-                    if conversation.unreadCount > 0 {
-                        Text("\(conversation.unreadCount)")
-                            .font(.caption2.weight(.bold))
-                            .foregroundStyle(.white)
-                            .padding(.horizontal, 6)
-                            .padding(.vertical, 2)
-                            .background(.blue, in: Capsule())
+                    if conversation.unread > 0 {
+                        Text(verbatim: "\(conversation.unread)")
+                            .font(.caption.weight(.bold)).foregroundStyle(Color.night)
+                            .padding(.horizontal, 7).padding(.vertical, 2)
+                            .background(Color.flare, in: Capsule())
+                            .accessibilityLabel("New message").accessibilityValue(Text(verbatim: "\(conversation.unread)"))
+                    } else if let status = conversation.lastMessage?.status {
+                        Trail(status: status)
                     }
                 }
             }
         }
         .padding(.vertical, 4)
+        // iOS starts the line below at the first text, which is the letter in the picture.
+        .alignmentGuide(.listRowSeparatorLeading) { _ in Avatar.standardSize + 12 }
     }
-}
 
-struct MeshStatusIndicator: View {
-    let status: MeshStatus
-    let isRunning: Bool
-
-    var body: some View {
-        HStack(spacing: 4) {
-            Circle()
-                .fill(statusColor)
-                .frame(width: 8, height: 8)
-
-            Text(statusText)
-                .font(.caption)
-                .foregroundStyle(.secondary)
+    private var preview: String {
+        guard let last = conversation.lastMessage else {
+            switch conversation.kind {
+            case .broadcast: return String(localized: "Public: everybody can read this")
+            case .direct where !conversation.ready: return String(localized: "Come near each other once to start")
+            default: return String(localized: "No messages yet")
+            }
         }
+        if conversation.kind != .direct, !last.outgoing { return "\(isolated(last.senderName)): \(isolated(last.preview))" }
+        return isolated(last.preview)
     }
 
-    private var statusColor: Color {
-        if !isRunning { return .red }
-        if status.connectedPeerCount > 0 { return .green }
-        return .orange
-    }
-
-    private var statusText: String {
-        if !isRunning { return "Offline" }
-        if status.connectedPeerCount > 0 { return "\(status.connectedPeerCount) connected" }
-        return "Scanning"
-    }
+    /// Keeps the direction of a foreign text to itself. Without this, the "?" of
+    /// an English message stands on the wrong side in the Hebrew app.
+    private func isolated(_ text: String) -> String { "\u{2068}\(text)\u{2069}" }
 }
 
-/// Identicon-based avatar view using deterministic colors from device ID.
-struct IdenticonAvatarView: View {
-    let deviceId: String
-    let displayName: String?
-    var isVerified: Bool = false
-    var size: CGFloat = 48
-
-    var body: some View {
-        let colors = IdenticonGenerator.getColors(deviceId: deviceId)
-        let initials = IdenticonGenerator.getInitials(displayName: displayName, deviceId: deviceId)
-
-        ZStack {
-            Circle()
-                .fill(colors.background.opacity(0.25))
-                .frame(width: size, height: size)
-
-            Text(initials)
-                .font(.system(size: size * 0.4, weight: .medium))
-                .foregroundStyle(colors.background)
+extension ConversationKind {
+    var avatar: Avatar.Kind {
+        switch self {
+        case .direct: return .person
+        case .group: return .group
+        case .broadcast: return .everybody
         }
     }
 }
 
-/// Legacy avatar view kept for backwards compatibility — delegates to IdenticonAvatarView.
-struct AvatarView: View {
-    let initials: String
-    var isVerified: Bool = false
-    var size: CGFloat = 48
+extension Conversation {
+    var shownTitle: String {
+        kind == .broadcast ? String(localized: "Everybody nearby") : title
+    }
+}
 
-    var body: some View {
-        ZStack {
-            Circle()
-                .fill(isVerified ? Color.accentColor.opacity(0.2) : Color.secondary.opacity(0.15))
-                .frame(width: size, height: size)
+extension ChatMessage {
+    var date: Date { Date(timeIntervalSince1970: Double(sentAtMs) / 1000) }
 
-            Text(initials)
-                .font(.system(size: size * 0.4, weight: .medium))
-                .foregroundStyle(isVerified ? Color.accentColor : Color.secondary)
+    var preview: String {
+        switch kind {
+        case .text: return text
+        case .voice: return String(localized: "Voice message")
+        case .image: return String(localized: "Photo")
         }
+    }
+
+    var shortTime: String {
+        Calendar.current.isDateInToday(date)
+            ? date.formatted(date: .omitted, time: .shortened)
+            : date.formatted(.dateTime.day().month(.abbreviated))
     }
 }

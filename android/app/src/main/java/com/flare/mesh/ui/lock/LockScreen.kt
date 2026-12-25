@@ -1,256 +1,164 @@
 package com.flare.mesh.ui.lock
 
-import android.content.Context
-import android.content.SharedPreferences
+import android.os.SystemClock
+import android.view.WindowManager.LayoutParams
 import androidx.biometric.BiometricManager
+import androidx.biometric.BiometricManager.Authenticators.BIOMETRIC_STRONG
 import androidx.biometric.BiometricPrompt
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.foundation.layout.*
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Fingerprint
-import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material.icons.filled.Visibility
-import androidx.compose.material.icons.filled.VisibilityOff
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
-import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
 import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
 import androidx.fragment.app.FragmentActivity
 import com.flare.mesh.R
-import com.flare.mesh.util.Constants
-import timber.log.Timber
-import java.security.MessageDigest
+import com.flare.mesh.data.AppLock
+import com.flare.mesh.ui.components.FlareMark
+import com.flare.mesh.ui.components.MainButton
+import com.flare.mesh.ui.navigation.LocalModel
+import com.flare.mesh.ui.theme.Glow
+import com.flare.mesh.ui.theme.Sky
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
-/**
- * Lock screen shown on app launch when a destruction code is configured.
- *
- * Offers biometric authentication (fingerprint/face) as the primary unlock,
- * with manual code entry as fallback. Entering the destruction code
- * permanently erases all data.
- */
+/** A window over the whole app, until a code or a finger opens it. */
 @Composable
-fun LockScreen(
-    onUnlocked: () -> Unit,
-    onDestructionTriggered: () -> Unit,
-) {
-    val context = LocalContext.current
-    val prefs = remember { context.getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE) }
+fun LockScreen() {
+    val activity = LocalContext.current as FragmentActivity
+    val properties = DialogProperties(
+        dismissOnClickOutside = false, usePlatformDefaultWidth = false, decorFitsSystemWindows = false,
+    )
+    Dialog(onDismissRequest = { activity.moveTaskToBack(true) }, properties) {
+        val window = (LocalView.current.parent as DialogWindowProvider).window
+        SideEffect {
+            // Dialogs make everything behind them darker, also the status bar.
+            window.setDimAmount(0f)
+            window.setLayout(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT)
+            WindowCompat.getInsetsController(window, window.decorView).isAppearanceLightStatusBars = false
+        }
+        LockContent(activity)
+    }
+}
 
+@Composable
+private fun LockContent(activity: FragmentActivity) {
+    val model = LocalModel.current
+    val scope = rememberCoroutineScope()
     var code by remember { mutableStateOf("") }
-    var showCode by remember { mutableStateOf(false) }
-    var errorMessage by remember { mutableStateOf<String?>(null) }
-    var showCodeEntry by remember { mutableStateOf(false) }
-
-    val wrongCodeText = stringResource(R.string.lock_screen_wrong_code)
-
-    // Check if biometric is available
-    val biometricAvailable = remember {
-        val biometricManager = BiometricManager.from(context)
-        biometricManager.canAuthenticate(
-            BiometricManager.Authenticators.BIOMETRIC_STRONG or
-                BiometricManager.Authenticators.BIOMETRIC_WEAK
-        ) == BiometricManager.BIOMETRIC_SUCCESS
-    }
-
-    // Show biometric prompt on first load
+    var wrong by remember { mutableStateOf(false) }
+    var checking by remember { mutableStateOf(false) }
+    var now by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
     LaunchedEffect(Unit) {
-        if (biometricAvailable) {
-            showBiometricPrompt(
-                activity = context as FragmentActivity,
-                onSuccess = onUnlocked,
-                onFallback = { showCodeEntry = true },
-            )
-        } else {
-            showCodeEntry = true
+        while (true) {
+            now = SystemClock.elapsedRealtime()
+            delay(500)
+        }
+    }
+    val wait = ((model.lock?.blockedUntil ?: 0) - now).coerceAtLeast(0)
+    val biometrics = model.lock?.biometrics == true && hasBiometrics(activity)
+    val field = remember { FocusRequester() }
+    LaunchedEffect(biometrics) { if (biometrics) scan(activity, model::unlock) else field.requestFocus() }
+
+    fun enter() {
+        // Also during the wait: the erase code always works.
+        if (code.isEmpty() || checking) return
+        checking = true
+        scope.launch {
+            val answer = model.enter(code)
+            code = ""
+            wrong = answer == AppLock.Answer.WRONG
+            checking = false
         }
     }
 
-    Scaffold { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(horizontal = 32.dp),
-            verticalArrangement = Arrangement.Center,
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Icon(
-                Icons.Filled.Lock,
-                contentDescription = null,
-                modifier = Modifier.size(64.dp),
-                tint = MaterialTheme.colorScheme.primary,
-            )
-
-            Spacer(Modifier.height(24.dp))
-
-            Text(
-                text = stringResource(R.string.lock_screen_title),
-                style = MaterialTheme.typography.headlineMedium,
-                fontWeight = FontWeight.Bold,
-            )
-
-            Spacer(Modifier.height(8.dp))
-
-            Text(
-                text = stringResource(R.string.lock_screen_enter_code),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-            )
-
-            Spacer(Modifier.height(32.dp))
-
-            if (showCodeEntry || !biometricAvailable) {
-                OutlinedTextField(
-                    value = code,
-                    onValueChange = {
-                        code = it
-                        errorMessage = null
-                    },
-                    label = { Text(stringResource(R.string.lock_screen_code_label)) },
-                    modifier = Modifier.fillMaxWidth(),
-                    visualTransformation = if (showCode) VisualTransformation.None
-                    else PasswordVisualTransformation(),
-                    trailingIcon = {
-                        IconButton(onClick = { showCode = !showCode }) {
-                            Icon(
-                                if (showCode) Icons.Filled.VisibilityOff
-                                else Icons.Filled.Visibility,
-                                contentDescription = null,
-                            )
-                        }
-                    },
-                    singleLine = true,
-                    isError = errorMessage != null,
-                )
-
-                AnimatedVisibility(visible = errorMessage != null) {
-                    Text(
-                        text = errorMessage ?: "",
-                        color = MaterialTheme.colorScheme.error,
-                        style = MaterialTheme.typography.bodySmall,
-                        modifier = Modifier.padding(top = 4.dp),
-                    )
-                }
-
-                Spacer(Modifier.height(16.dp))
-
-                Button(
-                    onClick = {
-                        val enteredHash = sha256(code)
-                        val destructionHash = prefs.getString(Constants.KEY_DESTRUCTION_CODE_HASH, null)
-                        val unlockHash = prefs.getString(Constants.KEY_UNLOCK_CODE_HASH, null)
-
-                        when (enteredHash) {
-                            destructionHash -> {
-                                Timber.w("DESTRUCTION CODE ENTERED — wiping all data")
-                                onDestructionTriggered()
-                            }
-                            unlockHash -> {
-                                onUnlocked()
-                            }
-                            else -> {
-                                errorMessage = wrongCodeText
-                                code = ""
-                            }
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                    enabled = code.length >= Constants.MIN_CODE_LENGTH,
-                ) {
-                    Text(stringResource(R.string.lock_screen_unlock))
-                }
-            }
-
-            // Biometric retry button
-            if (biometricAvailable) {
-                Spacer(Modifier.height(16.dp))
-
-                OutlinedButton(
-                    onClick = {
-                        showBiometricPrompt(
-                            activity = context as FragmentActivity,
-                            onSuccess = onUnlocked,
-                            onFallback = { showCodeEntry = true },
-                        )
-                    },
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Icon(
-                        Icons.Filled.Fingerprint,
-                        contentDescription = null,
-                        modifier = Modifier.size(20.dp),
-                    )
-                    Spacer(Modifier.width(8.dp))
-                    Text("Unlock with biometric")
-                }
+    Column(
+        Modifier.fillMaxSize().background(Sky).systemBarsPadding().imePadding().padding(28.dp),
+        Arrangement.spacedBy(20.dp, Alignment.CenterVertically), Alignment.CenterHorizontally,
+    ) {
+        FlareMark(170.dp)
+        val back = Color.White.copy(alpha = 0.12f)
+        val clear = Color.Transparent
+        TextField(
+            code, { code = it }, Modifier.fillMaxWidth().focusRequester(field), singleLine = true, shape = MaterialTheme.shapes.medium,
+            label = { Text(stringResource(R.string.lock_code)) },
+            visualTransformation = PasswordVisualTransformation(),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions { enter() },
+            textStyle = MaterialTheme.typography.titleLarge.copy(textAlign = TextAlign.Center),
+            colors = TextFieldDefaults.colors(
+                focusedContainerColor = back, unfocusedContainerColor = back,
+                focusedTextColor = Color.White, unfocusedTextColor = Color.White,
+                focusedLabelColor = Color.White, unfocusedLabelColor = Color.White, cursorColor = Color.White,
+                focusedIndicatorColor = clear, unfocusedIndicatorColor = clear,
+            ),
+        )
+        val message = when {
+            wait > 0 -> stringResource(R.string.lock_wait, wait / 1000 + 1)
+            wrong -> stringResource(R.string.lock_wrong)
+            else -> ""
+        }
+        Text(message, color = Glow, textAlign = TextAlign.Center)
+        MainButton(
+            stringResource(if (checking) R.string.lock_checking else R.string.lock_open),
+            enabled = code.isNotEmpty() && !checking, onClick = ::enter,
+        )
+        if (biometrics) {
+            TextButton({ scan(activity, model::unlock) }) {
+                Text(stringResource(R.string.lock_biometrics), color = Color.White)
             }
         }
     }
 }
 
-/**
- * Shows the Android biometric prompt (fingerprint/face).
- */
-private fun showBiometricPrompt(
-    activity: FragmentActivity,
-    onSuccess: () -> Unit,
-    onFallback: () -> Unit,
-) {
-    val executor = ContextCompat.getMainExecutor(activity)
+fun hasBiometrics(activity: FragmentActivity) =
+    BiometricManager.from(activity).canAuthenticate(BIOMETRIC_STRONG) == BiometricManager.BIOMETRIC_SUCCESS
 
-    val callback = object : BiometricPrompt.AuthenticationCallback() {
-        override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
-            Timber.i("Biometric authentication succeeded")
-            onSuccess()
-        }
-
-        override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
-            Timber.d("Biometric error: %d %s", errorCode, errString)
-            onFallback()
-        }
-
-        override fun onAuthenticationFailed() {
-            Timber.d("Biometric authentication failed (wrong fingerprint)")
-            // Don't fall back — let the user retry
-        }
+private fun scan(activity: FragmentActivity, open: () -> Unit) {
+    val answer = object : BiometricPrompt.AuthenticationCallback() {
+        override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) = open()
     }
-
-    val promptInfo = BiometricPrompt.PromptInfo.Builder()
-        .setTitle("Unlock Flare")
-        .setSubtitle("Use your fingerprint or face to unlock")
-        .setNegativeButtonText("Enter code")
+    // No fallback to the phone's own code: the lock has its own codes.
+    val question = BiometricPrompt.PromptInfo.Builder()
+        .setTitle(activity.getString(R.string.lock_title))
+        .setNegativeButtonText(activity.getString(R.string.lock_use_code))
+        .setAllowedAuthenticators(BIOMETRIC_STRONG)
         .build()
-
-    try {
-        BiometricPrompt(activity, executor, callback).authenticate(promptInfo)
-    } catch (e: Exception) {
-        Timber.e(e, "Failed to show biometric prompt")
-        onFallback()
-    }
-}
-
-/**
- * Computes SHA-256 hash of a string, returned as hex.
- */
-fun sha256(input: String): String {
-    val digest = MessageDigest.getInstance("SHA-256")
-    return digest.digest(input.toByteArray(Charsets.UTF_8))
-        .joinToString("") { "%02x".format(it) }
-}
-
-/**
- * Checks if a destruction code is configured (lock screen should be shown).
- */
-fun isLockScreenEnabled(context: Context): Boolean {
-    val prefs = context.getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE)
-    return prefs.getString(Constants.KEY_DESTRUCTION_CODE_HASH, null) != null
+    BiometricPrompt(activity, ContextCompat.getMainExecutor(activity), answer).authenticate(question)
 }

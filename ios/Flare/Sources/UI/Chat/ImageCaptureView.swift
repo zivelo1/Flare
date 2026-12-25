@@ -1,65 +1,34 @@
 import SwiftUI
 import UIKit
-import AVFoundation
 
-/// Camera capture view using UIImagePickerController.
+/// The camera. On a device without a camera: the photo library.
 struct ImageCaptureView: UIViewControllerRepresentable {
-    @Binding var capturedImage: UIImage?
+    let taken: (UIImage) -> Void
     @Environment(\.dismiss) private var dismiss
 
     func makeUIViewController(context: Context) -> UIImagePickerController {
         let picker = UIImagePickerController()
         picker.delegate = context.coordinator
-        if UIImagePickerController.isSourceTypeAvailable(.camera) {
-            picker.sourceType = .camera
-            picker.cameraCaptureMode = .photo
-        } else {
-            picker.sourceType = .photoLibrary
-        }
+        picker.sourceType = UIImagePickerController.isSourceTypeAvailable(.camera) ? .camera : .photoLibrary
         return picker
     }
 
-    func updateUIViewController(_ uiViewController: UIImagePickerController, context: Context) {}
+    func updateUIViewController(_: UIImagePickerController, context: Context) {}
 
-    func makeCoordinator() -> Coordinator {
-        Coordinator(self)
-    }
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
 
     final class Coordinator: NSObject, UIImagePickerControllerDelegate, UINavigationControllerDelegate {
-        let parent: ImageCaptureView
+        private let view: ImageCaptureView
 
-        init(_ parent: ImageCaptureView) {
-            self.parent = parent
-        }
+        init(_ view: ImageCaptureView) { self.view = view }
 
         func imagePickerController(
-            _ picker: UIImagePickerController,
-            didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]
+            _: UIImagePickerController, didFinishPickingMediaWithInfo info: [UIImagePickerController.InfoKey: Any]
         ) {
-            if let image = info[.originalImage] as? UIImage {
-                parent.capturedImage = image
-            }
-            parent.dismiss()
+            if let photo = info[.originalImage] as? UIImage { view.taken(photo) }
+            view.dismiss()
         }
 
-        func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
-            parent.dismiss()
-        }
-    }
-
-    /// Check camera authorization status and request permission if needed.
-    static func checkCameraPermission(completion: @escaping (Bool) -> Void) {
-        switch AVCaptureDevice.authorizationStatus(for: .video) {
-        case .authorized:
-            completion(true)
-        case .notDetermined:
-            AVCaptureDevice.requestAccess(for: .video) { granted in
-                DispatchQueue.main.async {
-                    completion(granted)
-                }
-            }
-        default:
-            completion(false)
-        }
+        func imagePickerControllerDidCancel(_: UIImagePickerController) { view.dismiss() }
     }
 }

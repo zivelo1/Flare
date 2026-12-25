@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The only folders with files for other apps: camera photos, and the app file. -->
 <paths>
-    <cache-path
-        name="cache"
-        path="." />
-    <cache-path
-        name="apk_share"
-        path="apk_share" />
+    <cache-path name="photo" path="photo/" />
+    <cache-path name="share" path="share/" />
 </paths>

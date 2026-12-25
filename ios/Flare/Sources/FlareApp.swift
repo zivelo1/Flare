@@ -1,106 +1,137 @@
 import SwiftUI
 
+/// iOS also starts Flare without a screen, when a phone that it knows comes near.
+/// Then the radio must be ready before iOS asks for it.
+final class AppDelegate: NSObject, UIApplicationDelegate {
+    @MainActor let model = AppModel()
+
+    func application(
+        _: UIApplication, didFinishLaunchingWithOptions _: [UIApplication.LaunchOptionsKey: Any]? = nil
+    ) -> Bool {
+        model.open()
+        return true
+    }
+}
+
 @main
 struct FlareApp: App {
-    @StateObject private var appState = AppState()
-    @AppStorage("onboarding_complete") private var onboardingComplete = false
-    @AppStorage(Constants.prefsKeyUnlockCodeHash) private var unlockCodeHash = ""
-    @AppStorage(Constants.prefsKeyDestructionCodeHash) private var destructionCodeHash = ""
-    @State private var splashFinished = false
-    @State private var isUnlocked = false
-    @State private var deepLinkMessage: String?
-
-    /// Whether a destruction code is configured (lock screen required).
-    private var isLockConfigured: Bool {
-        !unlockCodeHash.isEmpty && !destructionCodeHash.isEmpty
-    }
+    @UIApplicationDelegateAdaptor private var delegate: AppDelegate
 
     var body: some Scene {
-        WindowGroup {
-            Group {
-                if !splashFinished {
-                    SplashView(isFinished: $splashFinished)
-                } else if !appState.isInitialized {
-                    ProgressView("Initializing Flare…")
-                        .task {
-                            await appState.initialize()
-                        }
-                } else if isLockConfigured && !isUnlocked {
-                    LockScreenView(
-                        unlockCodeHash: unlockCodeHash,
-                        destructionCodeHash: destructionCodeHash,
-                        onUnlocked: {
-                            isUnlocked = true
-                        },
-                        onDestruction: {
-                            do {
-                                try FlareRepository.shared.wipeAndReinitialize()
-                            } catch {
-                                print("Wipe failed: \(error)")
-                            }
-                            isUnlocked = true
-                        }
-                    )
-                } else if !onboardingComplete {
-                    OnboardingView()
-                } else {
-                    MainTabView()
-                        .environmentObject(appState)
-                        .overlay(alignment: .bottom) {
-                            if let message = deepLinkMessage {
-                                DeepLinkToast(message: message)
-                                    .onAppear {
-                                        DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
-                                            deepLinkMessage = nil
-                                        }
-                                    }
-                            }
-                        }
-                }
-            }
-            .onOpenURL { url in
-                handleDeepLink(url)
+        WindowGroup { RootView().environmentObject(delegate.model) }
+    }
+}
+
+struct RootView: View {
+    @EnvironmentObject private var model: AppModel
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var cover = CoverWindow()
+
+    var body: some View {
+        ZStack {
+            Color.page.ignoresSafeArea()
+            content
+        }
+        .tint(.flareText)
+        .onOpenURL { model.store?.openInvite($0.absoluteString) }
+        .onChange(of: scenePhase) { phase in
+            // iOS takes a picture of the app for the app switcher. The cover
+            // keeps the messages out of that picture.
+            if phase == .active { cover.hide() } else if model.phase == .ready { cover.show() }
+            model.store?.setBackground(phase == .background)
+            switch phase {
+            case .background:
+                model.lockNow()
+            case .active:
+                if model.phase == .opening { model.open() }
+                Notifications.clear()
+            default:
+                break
             }
         }
     }
 
-    private func handleDeepLink(_ url: URL) {
-        guard appState.isInitialized else { return }
-
-        let contactsVM = ContactsViewModel()
-        let success = contactsVM.addContactFromLink(url)
-        deepLinkMessage = success
-            ? String(localized: "deep_link_contact_added")
-            : String(localized: "deep_link_invalid")
+    @ViewBuilder private var content: some View {
+        switch model.phase {
+        case .opening:
+            PrivacyCover()
+        case .oldData:
+            DataProblemView(problem: nil)
+        case let .broken(problem):
+            DataProblemView(problem: problem)
+        case .welcome:
+            OnboardingView()
+        case .ready:
+            if model.locked {
+                LockScreenView()
+            } else if let store = model.store {
+                MainTabView().environmentObject(store)
+            }
+        }
     }
 }
 
-/// Transient toast notification for deep link results.
-private struct DeepLinkToast: View {
-    let message: String
+/// A window over the whole app, also over open sheets.
+@MainActor
+final class CoverWindow {
+    private var window: UIWindow?
+
+    func show() {
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        guard window == nil, let scene = scenes.first else { return }
+        let window = UIWindow(windowScene: scene)
+        window.windowLevel = .alert + 1
+        window.rootViewController = UIHostingController(rootView: PrivacyCover())
+        window.isHidden = false
+        self.window = window
+    }
+
+    func hide() {
+        window = nil
+    }
+}
+
+struct PrivacyCover: View {
+    var body: some View {
+        LinearGradient(colors: [.night, .dusk], startPoint: .top, endPoint: .bottom)
+            .overlay(FlareMark())
+            .ignoresSafeArea()
+    }
+}
+
+/// The data cannot be opened. The user decides what happens; the app never
+/// deletes anything alone.
+struct DataProblemView: View {
+    /// Nil: the data is from a version before 2.0.
+    let problem: String?
+    @EnvironmentObject private var model: AppModel
+    @State private var asks = false
 
     var body: some View {
-        Text(message)
-            .font(.subheadline.weight(.medium))
-            .padding(.horizontal, 20)
-            .padding(.vertical, 12)
-            .background(.ultraThinMaterial, in: Capsule())
-            .padding(.bottom, 80)
-            .transition(.move(edge: .bottom).combined(with: .opacity))
-            .animation(.spring(response: 0.3), value: message)
-    }
-}
-
-@MainActor
-final class AppState: ObservableObject {
-    @Published var isInitialized = false
-
-    func initialize() async {
-        do {
-            try FlareRepository.shared.initialize()
-            isInitialized = true
-        } catch {
-            print("Failed to initialize Flare: \(error)")
+        VStack(alignment: .leading, spacing: 16) {
+            Spacer()
+            if let problem {
+                Text("Flare cannot open your data").display(.title)
+                Text("The key or the file is damaged, or the data comes from another phone.")
+                Text(problem).font(.footnote.monospaced()).foregroundStyle(.secondary)
+            } else {
+                Text("Flare is new inside").display(.title)
+                Text("Version 2 has new encryption. It cannot read messages and contacts of the old version, and it cannot talk to old versions.")
+                Text("To start, erase the old data. Then add your contacts again.")
+            }
+            Spacer()
+            if problem != nil {
+                Button("Try again") { model.open() }.buttonStyle(MainButtonStyle())
+            }
+            Button("Erase and start new", role: .destructive) { asks = true }
+                .buttonStyle(QuietButtonStyle())
+        }
+        .padding(24)
+        .alert("Erase all Flare data on this phone?", isPresented: $asks) {
+            Button("Erase everything", role: .destructive) { model.eraseEverything() }
+            Button("Cancel", role: .cancel) {}
+        } message: {
+            Text("Messages, contacts and your identity are deleted. You cannot undo this.")
         }
     }
 }

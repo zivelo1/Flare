@@ -1,389 +1,273 @@
 import SwiftUI
-import AVFoundation
+import UniformTypeIdentifiers
 
 struct ChatView: View {
     let conversationId: String
-    @ObservedObject var viewModel: ChatViewModel
-    @State private var messageText = ""
-    @State private var sendButtonScale: CGFloat = Constants.sendButtonScaleNormal
-    @State private var showImageCapture = false
-    @State private var capturedImage: UIImage?
-    @State private var showImagePreview = false
+    @EnvironmentObject private var store: FlareStore
+    @AppStorage(Constants.settingReadReceipts) private var readReceipts = false
+    @Environment(\.scenePhase) private var scenePhase
+    @State private var messages: [ChatMessage] = []
+    @State private var draft = ""
 
     var body: some View {
-        VStack(spacing: 0) {
-            ScrollViewReader { proxy in
-                ScrollView {
-                    LazyVStack(spacing: 8) {
-                        if viewModel.currentMessages.isEmpty {
-                            emptyState
-                        }
-
-                        ForEach(viewModel.currentMessages) { message in
-                            MessageBubble(message: message)
-                                .id(message.messageId)
-                                .transition(
-                                    .asymmetric(
-                                        insertion: .move(edge: .bottom).combined(with: .opacity),
-                                        removal: .opacity
-                                    )
-                                )
-                        }
-                    }
-                    .padding()
-                }
-                .onChange(of: viewModel.currentMessages.count) { _ in
-                    if let lastId = viewModel.currentMessages.last?.messageId {
-                        withAnimation(.spring(response: Constants.bubbleSpringResponse, dampingFraction: Constants.bubbleDampingFraction)) {
-                            proxy.scrollTo(lastId, anchor: .bottom)
-                        }
+        ScrollViewReader { scroll in
+            ScrollView {
+                LazyVStack(spacing: 6) {
+                    banner
+                    ForEach(messages, id: \.id) { message in
+                        MessageBubble(
+                            message: message, showSender: kind != .direct,
+                            explain: message.id == messages.last(where: \.outgoing)?.id,
+                            // A photo needs more space than its empty frame.
+                            photoLoaded: {
+                                if message.id == messages.last?.id { scroll.scrollTo(message.id, anchor: .bottom) }
+                            })
                     }
                 }
+                .padding(.horizontal, 12).padding(.vertical, 8)
             }
-
-            Divider()
-            messageInputBar
+            .scrollDismissesKeyboard(.interactively)
+            .onChange(of: messages.last?.id) { last in
+                if let last { withAnimation(.easeOut(duration: 0.2)) { scroll.scrollTo(last, anchor: .bottom) } }
+            }
         }
-        .navigationTitle(viewModel.currentContact?.displayName ?? String(conversationId.prefix(12)))
+        .background(Color.page.ignoresSafeArea())
+        .safeAreaInset(edge: .bottom, spacing: 0) {
+            if canWrite {
+                MessageBar(draft: $draft, allowsMedia: kind != .broadcast, sendText: sendText, sendMedia: sendMedia)
+            }
+        }
         .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItem(placement: .principal) {
-                VStack(spacing: 0) {
-                    Text(viewModel.currentContact?.displayName ?? String(conversationId.prefix(12)))
-                        .font(.headline)
-                    Text("via mesh")
-                        .font(.caption2)
-                        .foregroundStyle(.secondary)
-                }
+        .toolbar { ToolbarItem(placement: .principal) { title } }
+        .toolbar(.hidden, for: .tabBar)
+        .onAppear { store.visibleConversation = conversationId }
+        .onDisappear { store.visibleConversation = nil }
+        .task(id: Reload(revision: store.revision, active: scenePhase == .active)) { await load() }
+    }
+
+    private struct Reload: Equatable {
+        let revision: Int
+        let active: Bool
+    }
+
+    private var conversation: Conversation? {
+        store.conversations.first { $0.id == conversationId }
+    }
+
+    private var kind: ConversationKind {
+        conversationId == broadcastConversation() ? .broadcast : conversation?.kind ?? .direct
+    }
+
+    /// The page of a deleted chat closes. Until then it must not promise anything.
+    private var isDeleted: Bool { kind != .broadcast && conversation == nil }
+
+    private var canWrite: Bool {
+        !isDeleted && (kind != .group || conversation?.ready == true)
+    }
+
+    private func load() async {
+        guard let new = await store.messages(in: conversationId) else { return }
+        messages = new
+        // Read means: the user can see it now.
+        guard scenePhase == .active, new.contains(where: { !$0.outgoing && !$0.isRead }) else { return }
+        await store.act { [readReceipts] in
+            try $0.markRead(conversationId: conversationId, tellSenders: readReceipts)
+        }
+    }
+
+    private func sendText() {
+        let text = draft
+        draft = ""
+        Task {
+            // Give the text back if it could not be stored.
+            if await store.act({ try $0.sendText(conversationId: conversationId, text: text) }) == nil { draft = text }
+        }
+    }
+
+    private func sendMedia(_ data: Data, _ type: MediaType) {
+        Task { await store.act { try $0.sendMedia(conversationId: conversationId, kind: type, data: data) } }
+    }
+
+    // MARK: Parts
+
+    @ViewBuilder private var title: some View {
+        let label = NameLabel(
+            name: conversation?.shownTitle ?? (kind == .broadcast ? String(localized: "Everybody nearby") : ""),
+            verified: conversation?.verified ?? false
+        ).font(.headline)
+        switch kind {
+        case .direct: NavigationLink(value: Route.person(conversationId)) { label }.buttonStyle(.plain)
+        case .group: NavigationLink(value: Route.group(conversationId)) { label }.buttonStyle(.plain)
+        case .broadcast: label
+        }
+    }
+
+    @ViewBuilder private var banner: some View {
+        switch kind {
+        case .broadcast:
+            note("megaphone.fill", "Public and not encrypted. Phones carry it for 24 hours, so people far away can read it too. It shows your name and your Flare ID. Do not write anything private.", .port)
+        case .group where !canWrite:
+            note("person.3.fill", "You are not in this group any more.", .secondary)
+        case .direct where conversation?.ready == false:
+            note("key.fill", "Your phones do not know each other yet. Messages wait here until you come near each other, or until other phones help.", .secondary)
+        case .direct where conversation?.verified == false:
+            NavigationLink(value: Route.person(conversationId)) {
+                note("checkmark.shield", "Encrypted. Compare the safety number to be sure who this is.", .secondary)
             }
-        }
-        .onAppear {
-            viewModel.loadConversation(conversationId)
-        }
-        .fullScreenCover(isPresented: $showImageCapture) {
-            ImageCaptureView(capturedImage: $capturedImage)
-                .ignoresSafeArea()
-        }
-        .onChange(of: capturedImage) { _ in
-            if capturedImage != nil {
-                showImagePreview = true
-            }
-        }
-        .sheet(isPresented: $showImagePreview) {
-            if let image = capturedImage {
-                ImagePreviewSheet(
-                    image: image,
-                    onSend: {
-                        let imageToSend = image
-                        showImagePreview = false
-                        capturedImage = nil
-                        viewModel.sendImageMessage(conversationId: conversationId, image: imageToSend)
-                    },
-                    onCancel: {
-                        showImagePreview = false
-                        capturedImage = nil
-                    }
-                )
-                .presentationDetents([.medium, .large])
+            .buttonStyle(.plain)
+        default:
+            if messages.isEmpty, !isDeleted {
+                note("lock.fill", "Only you and the people in this chat can read the messages.", .secondary)
             }
         }
     }
 
-    private var emptyState: some View {
-        VStack(spacing: 8) {
-            Spacer(minLength: 60)
-            Image(systemName: "lock.shield")
-                .font(.system(size: 40))
-                .foregroundStyle(.secondary)
-            Text("End-to-end encrypted")
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
-            Text("Send a message to start the conversation.")
-                .font(.caption)
-                .foregroundStyle(.tertiary)
-            Spacer(minLength: 60)
-        }
+    private func note(_ icon: String, _ text: LocalizedStringKey, _ color: Color) -> some View {
+        Label(text, systemImage: icon)
+            .font(.footnote).foregroundStyle(color)
+            .padding(12).frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .padding(.bottom, 8)
     }
+}
 
-    private var messageInputBar: some View {
-        HStack(spacing: 8) {
-            Button {
-                HapticManager.buttonTap()
-                ImageCaptureView.checkCameraPermission { granted in
-                    if granted {
-                        showImageCapture = true
-                    }
-                }
-            } label: {
-                Image(systemName: "camera")
-                    .font(.system(size: 20))
-                    .foregroundStyle(Color(.secondaryLabel))
-                    .frame(width: 32, height: 32)
+private struct MessageBubble: View {
+    let message: ChatMessage
+    let showSender: Bool
+    /// Show the status in words too.
+    let explain: Bool
+    let photoLoaded: () -> Void
+
+    var body: some View {
+        VStack(alignment: message.outgoing ? .trailing : .leading, spacing: 3) {
+            if showSender, !message.outgoing {
+                Text(message.senderName).font(.caption.weight(.semibold)).foregroundStyle(Color.flareText)
+                    .padding(.leading, 6)
             }
-
-            TextField("Message", text: $messageText, axis: .vertical)
-                .textFieldStyle(.plain)
-                .lineLimit(1...4)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
-                .background(Color(.systemGray6), in: RoundedRectangle(cornerRadius: 20))
-
-            if messageText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                VoiceRecordButton { fileURL in
-                    viewModel.sendVoiceMessage(conversationId: conversationId, audioURL: fileURL)
-                }
-            } else {
-                Button {
-                    HapticManager.messageSent()
-                    withAnimation(.spring(response: 0.15, dampingFraction: 0.5)) {
-                        sendButtonScale = Constants.sendButtonScalePressed
-                    }
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                        withAnimation(.spring(response: 0.15, dampingFraction: 0.5)) {
-                            sendButtonScale = Constants.sendButtonScaleNormal
+            content
+                .foregroundStyle(message.outgoing ? .white : .primary)
+                .background(
+                    message.outgoing ? Color.dusk : Color.card,
+                    in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .contextMenu {
+                    if message.kind == .text {
+                        Button {
+                            // Only for this phone. iOS sends other copies to your Mac and iPad too.
+                            UIPasteboard.general.setItems(
+                                [[UTType.utf8PlainText.identifier: message.text]], options: [.localOnly: true])
+                        } label: {
+                            Label("Copy", systemImage: "doc.on.doc")
                         }
                     }
-                    sendMessage()
-                } label: {
-                    Image(systemName: "arrow.up.circle.fill")
-                        .font(.system(size: 32))
-                        .foregroundStyle(Color.accentColor)
-                        .scaleEffect(sendButtonScale)
                 }
-                .disabled(messageText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+            HStack(spacing: 5) {
+                Text(message.shortTime)
+                if let status = message.status {
+                    Trail(status: status)
+                    if explain || status == .failed { Text(status.title) }
+                }
             }
+            .font(.caption2).foregroundStyle(.secondary).padding(.horizontal, 6)
         }
-        .padding(.horizontal)
-        .padding(.vertical, 8)
+        .frame(maxWidth: .infinity, alignment: message.outgoing ? .trailing : .leading)
+        .padding(message.outgoing ? .leading : .trailing, 48)
+        .padding(.bottom, 4)
+        .id(message.id)
     }
 
-    private func sendMessage() {
-        let text = messageText.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty else { return }
-        messageText = ""
-        withAnimation(.spring(response: Constants.bubbleSpringResponse, dampingFraction: Constants.bubbleDampingFraction)) {
-            viewModel.sendMessage(conversationId: conversationId, text: text)
+    @ViewBuilder private var content: some View {
+        switch message.kind {
+        case .text:
+            Text(message.text).padding(.horizontal, 14).padding(.vertical, 9)
+        case .voice:
+            VoicePlayer(id: message.id).padding(.horizontal, 12).padding(.vertical, 8)
+        case .image:
+            PhotoView(id: message.id, loaded: photoLoaded)
         }
     }
 }
 
-// MARK: - Message Bubble with Media Support
-
-struct MessageBubble: View {
-    let message: ChatMessage
+/// Loads the photo when it comes on the screen, and drops it when it leaves:
+/// all photos of a long chat do not fit into the memory.
+private struct PhotoView: View {
+    let id: String
+    let loaded: () -> Void
+    @EnvironmentObject private var store: FlareStore
+    @State private var photo: UIImage?
+    @State private var damaged = false
+    /// Stays, so that the list does not jump when the photo comes back.
+    @State private var size: CGSize?
 
     var body: some View {
-        HStack {
-            if message.isOutgoing { Spacer(minLength: 60) }
-
-            VStack(alignment: message.isOutgoing ? .trailing : .leading, spacing: 2) {
-                bubbleContent
-                    .background(
-                        message.isOutgoing ? Color.accentColor : Color(.systemGray5),
-                        in: RoundedRectangle(cornerRadius: 16)
-                    )
-
-                HStack(spacing: 4) {
-                    Text(message.timestamp, style: .time)
-                        .font(.caption2)
-                        .foregroundStyle(.tertiary)
-
-                    if message.isOutgoing {
-                        deliveryIcon
-                    }
-                }
-            }
-
-            if !message.isOutgoing { Spacer(minLength: 60) }
-        }
-    }
-
-    @ViewBuilder
-    private var bubbleContent: some View {
-        if message.content.hasPrefix(Constants.mediaPrefixImage) {
-            imageBubble
-        } else if message.content.hasPrefix(Constants.mediaPrefixVoice) {
-            voiceBubble
+        if damaged {
+            Label("This photo is damaged", systemImage: "photo").padding(12)
         } else {
-            Text(message.content)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
-                .foregroundStyle(message.isOutgoing ? .white : .primary)
+            Color.card
+                .overlay { if let photo { Image(uiImage: photo).resizable() } }
+                .aspectRatio(size ?? CGSize(width: 4, height: 3), contentMode: .fit)
+                .frame(maxWidth: 260, maxHeight: 320)
+                .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                .accessibilityLabel("Photo")
+                .task { await load() }
+                .onDisappear { photo = nil }
         }
     }
 
-    @ViewBuilder
-    private var imageBubble: some View {
-        let base64String = String(message.content.dropFirst(Constants.mediaPrefixImage.count))
-        if let imageData = Data(base64Encoded: base64String),
-           let uiImage = UIImage(data: imageData) {
-            Image(uiImage: uiImage)
-                .resizable()
-                .scaledToFit()
-                .frame(maxWidth: 220)
-                .clipShape(RoundedRectangle(cornerRadius: 16))
-        } else {
-            // Sent image — only prefix stored locally, no Base64 data
-            HStack(spacing: 6) {
-                Image(systemName: "photo")
-                Text("Photo")
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .foregroundStyle(message.isOutgoing ? .white : .primary)
-        }
-    }
-
-    @ViewBuilder
-    private var voiceBubble: some View {
-        let base64String = String(message.content.dropFirst(Constants.mediaPrefixVoice.count))
-        if !base64String.isEmpty, let audioData = Data(base64Encoded: base64String) {
-            VoiceMessagePlayer(audioData: audioData, isOutgoing: message.isOutgoing)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
-        } else {
-            // Sent voice — only prefix stored locally
-            HStack(spacing: 6) {
-                Image(systemName: "waveform")
-                Text("Voice Message")
-            }
-            .padding(.horizontal, 12)
-            .padding(.vertical, 8)
-            .foregroundStyle(message.isOutgoing ? .white : .primary)
-        }
-    }
-
-    @ViewBuilder
-    private var deliveryIcon: some View {
-        switch message.deliveryStatus {
-        case .pending:
-            Image(systemName: "clock")
-                .font(.caption2)
-                .foregroundStyle(.tertiary)
-        case .sent:
-            Image(systemName: "checkmark")
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-        case .delivered:
-            Image(systemName: "checkmark.circle")
-                .font(.caption2)
-                .foregroundStyle(.secondary)
-        case .read:
-            Image(systemName: "checkmark.circle.fill")
-                .font(.caption2)
-                .foregroundStyle(Color(red: 0.31, green: 0.76, blue: 0.97))
-        case .failed:
-            Image(systemName: "exclamationmark.triangle")
-                .font(.caption2)
-                .foregroundStyle(.red)
+    private func load() async {
+        guard let data = await store.media(id) else { return }
+        photo = await Task.detached { Media.open(data) }.value
+        damaged = photo == nil
+        if let photo, size == nil {
+            size = photo.size
+            loaded()
         }
     }
 }
 
-// MARK: - Voice Message Playback
+private struct MessageBar: View {
+    @Binding var draft: String
+    let allowsMedia: Bool
+    let sendText: () -> Void
+    let sendMedia: (Data, MediaType) -> Void
+    @State private var takesPhoto = false
+    @State private var photo: Photo?
 
-struct VoiceMessagePlayer: View {
-    let audioData: Data
-    let isOutgoing: Bool
-
-    @StateObject private var player = AudioPlayerModel()
+    private struct Photo: Identifiable {
+        let id = UUID()
+        let image: UIImage
+    }
 
     var body: some View {
-        HStack(spacing: 8) {
-            Button {
-                if player.isPlaying {
-                    player.stop()
-                } else {
-                    player.play(data: audioData)
-                }
-            } label: {
-                Image(systemName: player.isPlaying ? "stop.fill" : "play.fill")
-                    .font(.system(size: 18))
-                    .foregroundStyle(isOutgoing ? .white : .primary)
-                    .frame(width: 28, height: 28)
+        HStack(alignment: .bottom, spacing: 8) {
+            if allowsMedia {
+                Button { takesPhoto = true } label: { Image(systemName: "camera.fill").frame(width: 40, height: 40) }
+                    .foregroundStyle(.secondary).accessibilityLabel("Take a photo")
             }
-
-            // Simple progress bar
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    RoundedRectangle(cornerRadius: 2)
-                        .fill(isOutgoing ? Color.white.opacity(0.3) : Color(.systemGray3))
-                        .frame(height: 4)
-
-                    RoundedRectangle(cornerRadius: 2)
-                        .fill(isOutgoing ? Color.white : Constants.flareOrange)
-                        .frame(width: geo.size.width * player.progress, height: 4)
+            TextField("Message", text: $draft, axis: .vertical)
+                .lineLimit(1...5)
+                .padding(.horizontal, 14).padding(.vertical, 9)
+                .background(Color.field, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            if allowsMedia, isEmpty {
+                VoiceRecordButton { sendMedia($0, .voice) }
+            } else {
+                Button(action: sendText) {
+                    Image(systemName: "arrow.up").font(.headline).foregroundStyle(Color.night)
+                        .frame(width: 40, height: 40).background(Color.flare, in: Circle())
                 }
-                .frame(maxHeight: .infinity, alignment: .center)
+                .disabled(isEmpty).opacity(isEmpty ? 0.4 : 1).accessibilityLabel("Send")
             }
-            .frame(maxWidth: 120, maxHeight: 20)
-
-            Text(player.durationString)
-                .font(.system(.caption2, design: .monospaced))
-                .foregroundStyle(isOutgoing ? .white.opacity(0.7) : .secondary)
         }
-    }
-}
-
-@MainActor
-final class AudioPlayerModel: ObservableObject {
-    @Published var isPlaying = false
-    @Published var progress: CGFloat = 0
-    @Published var durationString = "0:00"
-
-    private var audioPlayer: AVAudioPlayer?
-    private var progressTimer: Timer?
-
-    func play(data: Data) {
-        stop()
-
-        do {
-            let session = AVAudioSession.sharedInstance()
-            try session.setCategory(.playback, mode: .default)
-            try session.setActive(true)
-
-            audioPlayer = try AVAudioPlayer(data: data)
-            audioPlayer?.prepareToPlay()
-            audioPlayer?.play()
-            isPlaying = true
-
-            updateDuration()
-            progressTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in
-                Task { @MainActor in
-                    self?.updateProgress()
-                }
-            }
-        } catch {
-            isPlaying = false
+        .padding(.horizontal, 12).padding(.vertical, 8)
+        .background(.bar)
+        .fullScreenCover(isPresented: $takesPhoto) {
+            ImageCaptureView { image in photo = Photo(image: image) }.ignoresSafeArea()
+        }
+        .sheet(item: $photo) { photo in
+            ImagePreviewSheet(photo: photo.image) { sendMedia($0, .image) }
         }
     }
 
-    func stop() {
-        audioPlayer?.stop()
-        audioPlayer = nil
-        isPlaying = false
-        progress = 0
-        progressTimer?.invalidate()
-        progressTimer = nil
-    }
-
-    private func updateProgress() {
-        guard let player = audioPlayer else {
-            stop()
-            return
-        }
-        if !player.isPlaying {
-            stop()
-            return
-        }
-        let duration = player.duration
-        guard duration > 0 else { return }
-        progress = CGFloat(player.currentTime / duration)
-    }
-
-    private func updateDuration() {
-        guard let player = audioPlayer else { return }
-        let seconds = Int(player.duration)
-        durationString = "\(seconds / 60):\(String(format: "%02d", seconds % 60))"
+    private var isEmpty: Bool {
+        draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 }

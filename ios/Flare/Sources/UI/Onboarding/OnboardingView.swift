@@ -1,159 +1,73 @@
 import SwiftUI
 
+/// Three steps: what Flare does, what it cannot do, and your name.
 struct OnboardingView: View {
-    @AppStorage("onboarding_complete") private var onboardingComplete = false
-    @State private var currentPage = 0
+    @EnvironmentObject private var model: AppModel
+    @State private var step = 0
+    @State private var name = ""
+    @State private var saving = false
 
-    private let pages: [OnboardingPage] = [
-        OnboardingPage(
-            icon: "antenna.radiowaves.left.and.right",
-            title: "No Internet Needed",
-            description: "Flare uses Bluetooth to create a mesh network between nearby devices. Messages hop from phone to phone until they reach their destination."
-        ),
-        OnboardingPage(
-            icon: "lock.fill",
-            title: "End-to-End Encrypted",
-            description: "Every message is encrypted before it leaves your device. Only the intended recipient can read it. Not even relay devices can see your messages."
-        ),
-        OnboardingPage(
-            icon: "person.2.fill",
-            title: "Find Your Friends",
-            description: "Discover contacts nearby using QR codes, shared phrases, or phone numbers. No servers or accounts required."
-        ),
-        OnboardingPage(
-            icon: "shield.fill",
-            title: "Designed for Safety",
-            description: "Built for situations where privacy matters most. Duress protection, message expiration, and zero metadata collection keep you safe."
-        )
-    ]
-
-    private var isLastPage: Bool {
-        currentPage == pages.count - 1
-    }
-
-    private var isFirstPage: Bool {
-        currentPage == 0
-    }
+    private static let largestPicture: CGFloat = 260
+    /// Small enough that a small phone shows the field above the keyboard.
+    private static let pictureShare: CGFloat = 0.4
 
     var body: some View {
-        VStack(spacing: 0) {
-            TabView(selection: $currentPage) {
-                ForEach(Array(pages.enumerated()), id: \.offset) { index, page in
-                    pageContent(page: page)
-                        .tag(index)
-                }
-            }
-            .tabViewStyle(.page(indexDisplayMode: .never))
-            .animation(.easeInOut(duration: 0.3), value: currentPage)
-
-            bottomControls
-                .padding(.horizontal, 24)
-                .padding(.bottom, 48)
-        }
-        .background(Color(.systemBackground))
-    }
-
-    @ViewBuilder
-    private func pageContent(page: OnboardingPage) -> some View {
-        VStack(spacing: 32) {
-            Spacer()
-
-            ZStack {
-                Circle()
-                    .fill(Color.accentColor.opacity(0.12))
-                    .frame(width: 120, height: 120)
-
-                Image(systemName: page.icon)
-                    .font(.system(size: 48))
-                    .foregroundStyle(Color.accentColor)
-            }
-
-            VStack(spacing: 12) {
-                Text(page.title)
-                    .font(.title.weight(.bold))
-                    .multilineTextAlignment(.center)
-
-                Text(page.description)
-                    .font(.body)
-                    .foregroundStyle(.secondary)
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, 32)
-            }
-
-            Spacer()
-            Spacer()
-        }
-    }
-
-    private var bottomControls: some View {
         VStack(spacing: 20) {
-            pageIndicator
-
-            HStack {
-                if isLastPage {
-                    Button {
-                        onboardingComplete = true
-                    } label: {
-                        Text("Get Started")
-                            .font(.headline)
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 14)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .controlSize(.large)
-                } else {
-                    Button("Skip") {
-                        onboardingComplete = true
-                    }
-                    .foregroundStyle(.secondary)
-
-                    Spacer()
-
-                    HStack(spacing: 16) {
-                        if !isFirstPage {
-                            Button {
-                                withAnimation {
-                                    currentPage -= 1
-                                }
-                            } label: {
-                                Image(systemName: "chevron.left")
-                                    .font(.body.weight(.semibold))
-                                    .frame(width: 44, height: 44)
-                                    .background(Color(.tertiarySystemFill), in: Circle())
-                            }
-                        }
-
-                        Button {
-                            withAnimation {
-                                currentPage += 1
-                            }
-                        } label: {
-                            Image(systemName: "chevron.right")
-                                .font(.body.weight(.semibold))
-                                .frame(width: 44, height: 44)
-                                .background(Color.accentColor, in: Circle())
-                                .foregroundStyle(.white)
+            GeometryReader { space in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 20) {
+                        HorizonView(
+                            phones: step * 3, height: min(Self.largestPicture, space.size.height * Self.pictureShare),
+                            decoration: true)
+                            .animation(.easeInOut, value: step)
+                        switch step {
+                        case 0:
+                            page("Messages without internet",
+                                 "Flare sends your message from phone to phone with Bluetooth. No mobile network, no Wi-Fi, no account.")
+                        case 1:
+                            page("Know the limits",
+                                 "Others cannot read your messages. But a message arrives only if phones come near each other. And somebody close to you can see that your phone uses Flare.")
+                        default:
+                            page("What is your name?", "People you add see it. It can be any name.")
+                            TextField("Name", text: $name).font(.title3).padding(16)
+                                .background(Color.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                                .submitLabel(.done)
+                                .onSubmit(next)
                         }
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                 }
             }
+            Button(step < 2 ? "Next" : "Start", action: next)
+                .buttonStyle(MainButtonStyle())
+                .disabled(!canGoOn)
+        }
+        .padding(20)
+        .background(Color.page.ignoresSafeArea())
+    }
+
+    private var canGoOn: Bool {
+        !saving && (step < 2 || !name.trimmingCharacters(in: .whitespaces).isEmpty)
+    }
+
+    private func next() {
+        guard canGoOn else { return }
+        if step < 2 { step += 1 } else { finish() }
+    }
+
+    private func page(_ title: LocalizedStringKey, _ text: LocalizedStringKey) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(title).display(.title)
+            Text(text).font(.body).foregroundStyle(.secondary)
         }
     }
 
-    private var pageIndicator: some View {
-        HStack(spacing: 8) {
-            ForEach(0..<pages.count, id: \.self) { index in
-                Circle()
-                    .fill(index == currentPage ? Color.accentColor : Color.secondary.opacity(0.3))
-                    .frame(width: index == currentPage ? 10 : 8, height: index == currentPage ? 10 : 8)
-                    .animation(.easeInOut(duration: 0.2), value: currentPage)
-            }
+    private func finish() {
+        saving = true
+        Notifications.askOnce()
+        Task {
+            await model.finishWelcome(name: name)
+            saving = false
         }
     }
-}
-
-private struct OnboardingPage {
-    let icon: String
-    let title: String
-    let description: String
 }

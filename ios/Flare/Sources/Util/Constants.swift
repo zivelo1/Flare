@@ -1,166 +1,67 @@
-import Foundation
 import CoreBluetooth
-import SwiftUI
+import Foundation
 
+/// Every tunable value of the iOS app. Limits for messages, groups and searches
+/// come from the core.
 enum Constants {
-    static let protocolVersion: UInt8 = 1
+    // Bluetooth names. The Android app uses the same ones.
+    static let service = CBUUID(string: "7A8B0011-F5A0-4D6B-8C3E-1B2A3C4D5E6F")
+    static let writeCharacteristic = CBUUID(string: "7A8B0012-F5A0-4D6B-8C3E-1B2A3C4D5E6F")
+    static let notifyCharacteristic = CBUUID(string: "7A8B0013-F5A0-4D6B-8C3E-1B2A3C4D5E6F")
 
-    // BLE GATT UUIDs — must match Android
-    static let serviceUUID = CBUUID(string: "7A8B0001-F5A0-4D6B-8C3E-1B2A3C4D5E6F")
-    static let charMessageWriteUUID = CBUUID(string: "7A8B0002-F5A0-4D6B-8C3E-1B2A3C4D5E6F")
-    static let charMessageNotifyUUID = CBUUID(string: "7A8B0003-F5A0-4D6B-8C3E-1B2A3C4D5E6F")
-    static let charPeerInfoUUID = CBUUID(string: "7A8B0004-F5A0-4D6B-8C3E-1B2A3C4D5E6F")
+    /// Phones we connect to ourselves. Others can still connect to us.
+    static let maxOutgoingConnections = 5
+    /// iOS never stops trying to connect, and a phone changes its Bluetooth
+    /// address every few minutes. So old attempts must be cancelled.
+    static let connectTimeout: TimeInterval = 60
+    /// Bluetooth allows no larger value in one piece.
+    static let largestValue = 512
+    /// A phone that does not answer in this time is gone, or stopped Flare.
+    static let answerTimeout: TimeInterval = 10
+    /// Phones use a new Bluetooth address after about this time.
+    static let addressLifetime: TimeInterval = 900
+    /// Without power saving, the search restarts this often. Only then does iOS
+    /// report a phone that it has already reported.
+    static let scanRestart: TimeInterval = 30
+    static let tickInterval: TimeInterval = 60
 
-    // BLE scanning
-    static let bleScanIntervalSeconds: TimeInterval = 5.0
-    static let peerStaleTimeoutSeconds: TimeInterval = 300.0
+    /// Bonjour name for direct Wi-Fi. Must match NSBonjourServices in Info.plist.
+    static let wifiService = "flare-mesh"
+    static let wifiPieceBytes = 16 * 1024
+    static let wifiInviteTimeout: TimeInterval = 30
+    static let wifiRetryPause: TimeInterval = 10
+    /// More links would share the same radio time.
+    static let maxWifiLinks = 7
 
-    // Adaptive Power Management (mirrors Rust PowerConfig defaults)
-    // See flare-core/src/power/mod.rs for the full tier-based power manager.
-    static let powerHighBurstScanSeconds: TimeInterval = 4.096
-    static let powerBalancedBurstScanSeconds: TimeInterval = 1.024
-    static let powerLowBurstScanSeconds: TimeInterval = 5.0
-    static let powerLowBurstSleepSeconds: TimeInterval = 25.0
-    static let powerUltraLowBurstScanSeconds: TimeInterval = 3.0
-    static let powerUltraLowBurstSleepSeconds: TimeInterval = 57.0
-    static let powerHighInactivityThresholdSeconds: TimeInterval = 10.0
-    static let powerBalancedNoPeersThresholdSeconds: TimeInterval = 60.0
-    static let powerHighDurationLimitSeconds: TimeInterval = 30.0
-    static let powerCriticalBatteryPercent: Int = 15
-    static let powerLowBatteryPercent: Int = 30
+    // Files and settings
+    static let databaseFile = "messages.db"
+    /// The database of versions before 2.0. It cannot be used any more.
+    static let oldDatabaseFile = "flare.db"
+    static let oldKeychainAccount = "com.flare.mesh.device-passphrase"
+    static let keychainService = "com.flare.mesh"
+    static let databaseKeyAccount = "database-key"
+    static let databaseKeyBytes = 32
+    static let lockAccount = "app-lock"
+    static let settingWelcomeDone = "welcome_done"
+    static let settingReadReceipts = "read_receipts"
+    static let settingBatterySaver = "battery_saver"
 
-    // Messaging
-    static let defaultMaxHops: Int = 10
-    static let defaultTTLSeconds: Int = 86400
-    static let sprayCopies: Int = 8
-    static let requestedMTU: Int = 517
+    // App lock
+    static let minCodeLength = 6
+    static let freeAttempts = 5
+    static let firstWait: TimeInterval = 30
+    static let longestWait: TimeInterval = 3600
 
-    // BLE Chunking — must match Android BleChunker protocol
-    static let bleChunkHeaderSize: Int = 5
-    static let bleChunkMagic: UInt8 = 0xF1
-    static let bleChunkMaxCount: Int = 255
-    static let bleChunkReassemblyTimeoutSeconds: TimeInterval = 30.0
-    static let bleChunkWriteTimeoutSeconds: TimeInterval = 5.0
-
-    // BLE MTU
-    /// Minimum usable MTU when negotiation hasn't happened yet.
-    static let minMTU: Int = 20
-    /// iOS caps ATT characteristic values at 512 bytes (same as Android).
-    static let maxCharacteristicValueLength: Int = 512
-
-    // Content Types — must match Rust/Android
-    static let contentTypeText: UInt8 = 1
-    static let contentTypeVoiceMessage: UInt8 = 2
-    static let contentTypeImage: UInt8 = 3
-    static let contentTypeKeyExchange: UInt8 = 4
-    static let contentTypeAcknowledgment: UInt8 = 5
-
-    // Media Message Prefixes — must match Android
-    static let mediaPrefixVoice: String = "flare:voice:"
-    static let mediaPrefixImage: String = "flare:image:"
-
-    // Image Compression for mesh transfer
-    static let imageMaxDimension: CGFloat = 400
-    static let imageCompressQuality: CGFloat = 0.35
-
-    // QR Code
-    static let qrDataSeparator = "|"
-    static let qrMinFields = 3
-    static let hexPublicKeyLength = 64
-
-    // Deep Link (Identity Sharing)
-    // URI format: flare://add?id=<deviceId>&sk=<signingKey>&ak=<agreementKey>&name=<displayName>
-    // Used for sharing identity via SMS, WhatsApp, email, or any out-of-band channel.
-    static let deepLinkScheme = "flare"
-    static let deepLinkHostAdd = "add"
-    static let deepLinkParamId = "id"
-    static let deepLinkParamSigningKey = "sk"
-    static let deepLinkParamAgreementKey = "ak"
-    static let deepLinkParamName = "name"
-
-    // Crypto
-    static let deviceIdLength = 16
-    static let publicKeyLength = 32
-
-    // Brand Colors
-    static let flareOrange = Color(red: 1.0, green: 0.42, blue: 0.21)
-    static let flareOrangeLight = Color(red: 1.0, green: 0.56, blue: 0.38)
-
-    // Splash Screen
-    static let splashDurationSeconds: TimeInterval = 1.5
-
-    // Animations
-    static let bubbleSpringResponse: Double = 0.3
-    static let bubbleDampingFraction: Double = 0.7
-    static let sendButtonScalePressed: CGFloat = 0.85
-    static let sendButtonScaleNormal: CGFloat = 1.0
-
-    // Voice Recording
-    static let voiceWaveformPollInterval: TimeInterval = 0.06
-    static let voiceRecordingFormat: String = "m4a"
-    static let voiceWaveformBarCount: Int = 24
-
-    // Mesh Visualization
-    static let meshVisualizationCenterRadius: CGFloat = 28
-    static let meshVisualizationPeerRadius: CGFloat = 20
-    static let meshVisualizationOrbitRadius: CGFloat = 100
-
-    // Notifications
-    static let rendezvousBroadcastInterval: TimeInterval = 30.0
-    static let pruneInterval: TimeInterval = 150.0
-
-    // Wi-Fi Direct / MultipeerConnectivity
-    /// Service type for MultipeerConnectivity discovery.
-    /// Must be 1-15 characters, lowercase ASCII letters, numbers, and hyphens.
-    static let multipeerServiceType = "flare-mesh"
-    /// How long a Wi-Fi Direct transfer can wait before being dropped (seconds).
-    static let wifiDirectTransferTimeoutSeconds: TimeInterval = 300.0
-    /// Interval for checking Wi-Fi Direct transfer queue (seconds).
-    static let wifiDirectQueueCheckInterval: TimeInterval = 5.0
-
-    // Destruction Code (Lock Screen)
-    static let prefsKeyUnlockCodeHash = "unlock_code_hash"
-    static let prefsKeyDestructionCodeHash = "destruction_code_hash"
-    static let minCodeLength = 4
-
-    // Broadcast
-    static let broadcastDeviceId = "ffffffffffffffffffffffffffffffff"
-
-    // Message Size Tiers (mirrors Rust SizeTierConfig defaults)
-    /// Maximum payload size for BLE mesh relay (bytes).
-    static let meshRelayMaxBytes: Int = 15 * 1024
-    /// Maximum payload size for direct-preferred tier (bytes).
-    static let directPreferredMaxBytes: Int = 64 * 1024
-    /// Absolute maximum payload size (bytes).
-    static let absoluteMaxPayloadBytes: Int = 10 * 1024 * 1024
-
-    // ── Preferences ─────────────────────────────────────────────────
-    /// UserDefaults key for display name.
-    static let prefsKeyDisplayName = "user_display_name"
-    /// UserDefaults key for language preference.
-    static let prefsKeyLanguage = "app_language"
-    /// UserDefaults key for dark mode preference.
-    static let prefsKeyDarkMode = "dark_mode"
-    /// Language code for system default.
-    static let languageSystemDefault = "system"
-
-    // ── Supported Languages ─────────────────────────────────────────
-
-    struct LanguageOption: Identifiable {
-        let code: String
-        let name: String
-        let nativeName: String
-        var id: String { code }
-    }
-
-    static let supportedLanguages: [LanguageOption] = [
-        LanguageOption(code: languageSystemDefault, name: "System Default", nativeName: ""),
-        LanguageOption(code: "en", name: "English", nativeName: "English"),
-        LanguageOption(code: "fa", name: "Farsi", nativeName: "فارسی"),
-        LanguageOption(code: "ar", name: "Arabic", nativeName: "العربية"),
-        LanguageOption(code: "es", name: "Spanish", nativeName: "Español"),
-        LanguageOption(code: "ru", name: "Russian", nativeName: "Русский"),
-        LanguageOption(code: "zh-Hans", name: "Chinese", nativeName: "中文"),
-        LanguageOption(code: "ko", name: "Korean", nativeName: "한국어"),
-    ]
+    // Media
+    static let photoMaxSide: CGFloat = 1024
+    static let photoSmallestSide: CGFloat = 256
+    /// A received photo is opened at most this large.
+    static let photoOpenSide: CGFloat = 2048
+    static let photoQualities: [CGFloat] = [0.7, 0.5, 0.35, 0.2]
+    static let voiceBitRate = 16_000
+    static let voiceSampleRate = 16_000
+    /// 60 KB at 16 kbit/s is 30 seconds. This leaves room for the file header.
+    static let voiceMaxSeconds: TimeInterval = 25
+    static let voiceMinSeconds: TimeInterval = 0.7
+    static let waveformBars = 24
 }

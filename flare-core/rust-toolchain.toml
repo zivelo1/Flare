@@ -1,0 +1,8 @@
+# rustup reads this file and gets this version by itself.
+[toolchain]
+channel = "1.94.0"
+components = ["clippy", "rustfmt"]
+targets = [
+    "aarch64-linux-android", "armv7-linux-androideabi", "x86_64-linux-android",
+    "aarch64-apple-ios", "aarch64-apple-ios-sim",
+]

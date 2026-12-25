@@ -1,148 +1,92 @@
 package com.flare.mesh.ui.theme
 
-import android.content.Context
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.material3.*
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Shapes
+import androidx.compose.material3.Typography
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.flare.mesh.util.Constants
 
-// Flare brand colors
-private val FlareOrange = Color(0xFFFF6B35)
-private val FlareOrangeDark = Color(0xFFFF8A5C)
-private val FlareSurface = Color(0xFFFFFBFE)
-private val FlareSurfaceDark = Color(0xFF1C1B1F)
+// The look of Flare: a signal flare over the sea at night. The iOS app uses the
+// same colours (Util/Design.swift).
 
-private val LightColorScheme = lightColorScheme(
-    primary = FlareOrange,
-    onPrimary = Color.White,
-    primaryContainer = Color(0xFFFFDBCE),
-    onPrimaryContainer = Color(0xFF3A0B00),
-    secondary = Color(0xFF77574B),
-    onSecondary = Color.White,
-    secondaryContainer = Color(0xFFFFDBCE),
-    onSecondaryContainer = Color(0xFF2C160D),
-    tertiary = Color(0xFF6A5E2F),
-    onTertiary = Color.White,
-    background = FlareSurface,
-    onBackground = Color(0xFF1C1B1F),
-    surface = FlareSurface,
-    onSurface = Color(0xFF1C1B1F),
-    surfaceVariant = Color(0xFFF5DED6),
-    onSurfaceVariant = Color(0xFF53433E),
-    outline = Color(0xFF85736D),
+/** The sky and the sea of the horizon. The same in light and dark mode. */
+val Night = Color(0xFF10172B)
+val NightSea = Color(0xFF0A0F1E)
+val Dusk = Color(0xFF34305E)
+val Flare = Color(0xFFFF6B35)
+val Glow = Color(0xFFFFC857)
+val Sky = Brush.verticalGradient(listOf(Night, Dusk))
+
+private val LightPage = Color(0xFFEEF1F7)
+private val LightInk = Color(0xFF141A2A)
+private val LightQuiet = Color(0xFF566074)
+private val LightField = Color(0xFFE1E6F0)
+private val DarkPage = Color(0xFF0C1222)
+private val DarkInk = Color(0xFFEDF0F8)
+private val DarkQuiet = Color(0xFFA3ADC2)
+private val DarkField = Color(0xFF232E4A)
+private val DarkCard = Color(0xFF182138)
+
+// What the Material names mean here:
+//   primary: flare orange for text, dark enough to read
+//   tertiary: ship light green (connected, verified)
+//   error: ship light red
+//   background: the page, surface: a card, surfaceVariant: a field
+private val LightColors = lightColorScheme(
+    primary = Color(0xFFBF3F0E), onPrimary = Color.White,
+    tertiary = Color(0xFF0E7C6B), onTertiary = Color.White,
+    error = Color(0xFFC0303A), onError = Color.White,
+    background = LightPage, onBackground = LightInk,
+    surface = Color.White, onSurface = LightInk,
+    surfaceVariant = LightField, onSurfaceVariant = LightQuiet,
+    surfaceContainerLowest = Color.White, surfaceContainerLow = Color.White, surfaceContainer = Color.White,
+    surfaceContainerHigh = Color.White, surfaceContainerHighest = LightField,
+    secondaryContainer = LightField, onSecondaryContainer = LightInk,
+    outline = LightQuiet, outlineVariant = LightField,
 )
 
-private val FlareSurfaceContainerDark = Color(0xFF231F20)
-private val FlareSurfaceContainerHighDark = Color(0xFF2D2829)
-private val FlareSurfaceContainerHighestDark = Color(0xFF383234)
-
-private val DarkColorScheme = darkColorScheme(
-    primary = FlareOrangeDark,
-    onPrimary = Color(0xFF5E1700),
-    primaryContainer = Color(0xFF842400),
-    onPrimaryContainer = Color(0xFFFFDBCE),
-    secondary = Color(0xFFE7BEAE),
-    onSecondary = Color(0xFF442A20),
-    secondaryContainer = Color(0xFF5D4035),
-    onSecondaryContainer = Color(0xFFFFDBCE),
-    tertiary = Color(0xFFD4C871),
-    onTertiary = Color(0xFF383005),
-    background = FlareSurfaceDark,
-    onBackground = Color(0xFFE6E1E5),
-    surface = FlareSurfaceDark,
-    onSurface = Color(0xFFE6E1E5),
-    surfaceVariant = Color(0xFF53433E),
-    onSurfaceVariant = Color(0xFFD8C2BA),
-    outline = Color(0xFFA08D86),
-    surfaceContainer = FlareSurfaceContainerDark,
-    surfaceContainerHigh = FlareSurfaceContainerHighDark,
-    surfaceContainerHighest = FlareSurfaceContainerHighestDark,
-    surfaceBright = Color(0xFF3B3637),
-    surfaceDim = FlareSurfaceDark,
-    inverseSurface = Color(0xFFE6E1E5),
-    inverseOnSurface = Color(0xFF313033),
-    inversePrimary = FlareOrange,
-    errorContainer = Color(0xFF93000A),
-    onErrorContainer = Color(0xFFFFDAD6),
+private val DarkColors = darkColorScheme(
+    primary = Color(0xFFFF8F66), onPrimary = Night,
+    tertiary = Color(0xFF3FCFB4), onTertiary = Night,
+    error = Color(0xFFFF7A80), onError = Night,
+    background = DarkPage, onBackground = DarkInk,
+    surface = DarkCard, onSurface = DarkInk,
+    surfaceVariant = DarkField, onSurfaceVariant = DarkQuiet,
+    surfaceContainerLowest = DarkCard, surfaceContainerLow = DarkCard, surfaceContainer = DarkCard,
+    surfaceContainerHigh = DarkCard, surfaceContainerHighest = DarkField,
+    secondaryContainer = DarkField, onSecondaryContainer = DarkInk,
+    outline = DarkQuiet, outlineVariant = DarkField,
 )
 
-val FlareTypography = Typography(
-    headlineLarge = TextStyle(
-        fontWeight = FontWeight.Bold,
-        fontSize = 28.sp,
-        lineHeight = 36.sp,
-        letterSpacing = 0.sp,
-    ),
-    headlineMedium = TextStyle(
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 24.sp,
-        lineHeight = 32.sp,
-    ),
-    titleLarge = TextStyle(
-        fontWeight = FontWeight.SemiBold,
-        fontSize = 20.sp,
-        lineHeight = 28.sp,
-    ),
-    titleMedium = TextStyle(
-        fontWeight = FontWeight.Medium,
-        fontSize = 16.sp,
-        lineHeight = 24.sp,
-        letterSpacing = 0.15.sp,
-    ),
-    bodyLarge = TextStyle(
-        fontWeight = FontWeight.Normal,
-        fontSize = 16.sp,
-        lineHeight = 24.sp,
-        letterSpacing = 0.5.sp,
-    ),
-    bodyMedium = TextStyle(
-        fontWeight = FontWeight.Normal,
-        fontSize = 14.sp,
-        lineHeight = 20.sp,
-        letterSpacing = 0.25.sp,
-    ),
-    labelSmall = TextStyle(
-        fontWeight = FontWeight.Medium,
-        fontSize = 11.sp,
-        lineHeight = 16.sp,
-        letterSpacing = 0.5.sp,
-    ),
+private val Type = Typography().run {
+    /** Heavy letters for the few large titles. */
+    fun TextStyle.display() = copy(fontWeight = FontWeight.Black, letterSpacing = 0.sp)
+    copy(
+        headlineLarge = headlineLarge.display(),
+        headlineMedium = headlineMedium.display(),
+        titleLarge = titleLarge.copy(fontWeight = FontWeight.Bold),
+        titleMedium = titleMedium.copy(fontWeight = FontWeight.SemiBold),
+    )
+}
+
+private val Corners = Shapes(
+    small = RoundedCornerShape(12.dp),
+    medium = RoundedCornerShape(16.dp),
+    large = RoundedCornerShape(20.dp),
+    extraLarge = RoundedCornerShape(28.dp),
 )
 
 @Composable
-fun FlareTheme(
-    darkTheme: Boolean = run {
-        val context = LocalContext.current
-        val prefs = remember { context.getSharedPreferences(Constants.PREFS_NAME, Context.MODE_PRIVATE) }
-        when (prefs.getString(Constants.KEY_DARK_MODE, Constants.DARK_MODE_SYSTEM)) {
-            Constants.DARK_MODE_LIGHT -> false
-            Constants.DARK_MODE_DARK -> true
-            else -> isSystemInDarkTheme()
-        }
-    },
-    dynamicColor: Boolean = true,
-    content: @Composable () -> Unit,
-) {
-    val colorScheme = when {
-        // Use Material You dynamic colors on Android 12+
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
-    }
-
-    MaterialTheme(
-        colorScheme = colorScheme,
-        typography = FlareTypography,
-        content = content,
-    )
+fun FlareTheme(content: @Composable () -> Unit) {
+    val colors = if (isSystemInDarkTheme()) DarkColors else LightColors
+    MaterialTheme(colorScheme = colors, typography = Type, shapes = Corners, content = content)
 }

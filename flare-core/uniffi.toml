@@ -1,0 +1,5 @@
+# Settings of the code that UniFFI writes for the apps.
+
+[bindings.kotlin]
+# Android has its own cleaner class. The one of Java needs Android 13.
+android = true

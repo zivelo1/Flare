@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only what Android draws before the app does. The rest is in FlareTheme.kt. -->
+<resources>
+    <color name="night">#10172B</color>
+</resources>

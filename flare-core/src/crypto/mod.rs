@@ -1,14 +1,22 @@
-//! Cryptographic primitives for Flare.
-//!
-//! Provides identity key generation, Diffie-Hellman key agreement,
-//! authenticated encryption (AES-256-GCM), key derivation (HKDF),
-//! and digital signatures (Ed25519).
+//! Encryption: who you are, how messages are encrypted, how packets are sealed.
 
-pub mod encryption;
+pub mod codes;
 pub mod identity;
-pub mod keys;
-pub mod sender_keys;
+pub mod seal;
+pub mod store;
 
-pub use encryption::{decrypt_message, encrypt_message, EncryptedPayload};
-pub use identity::Identity;
-pub use keys::{derive_message_key, SharedSecret};
+use rand::rngs::OsRng;
+use rand::{CryptoRng, RngCore, TryRngCore};
+
+/// The operating system's random generator. If it fails, the core stops: there
+/// is no safe way to continue without randomness.
+pub fn rng() -> impl CryptoRng {
+    OsRng.unwrap_err()
+}
+
+/// `N` random bytes.
+pub fn random<const N: usize>() -> [u8; N] {
+    let mut bytes = [0u8; N];
+    rng().fill_bytes(&mut bytes);
+    bytes
+}
