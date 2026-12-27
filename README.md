@@ -6,7 +6,7 @@
 </p>
 
 <p align="center">
-  Android 8 or newer &nbsp;·&nbsp; iPhone with iOS 16 or newer &nbsp;·&nbsp; 8 languages &nbsp;·&nbsp; free and open source
+  Android 8 or newer &nbsp;·&nbsp; iPhone with iOS 16 or newer &nbsp;·&nbsp; 7 languages &nbsp;·&nbsp; free and open source
 </p>
 
 <p align="center">
@@ -34,7 +34,7 @@ Flare is for the moments when the network is gone: a storm, a power cut, a crowd
 - **App lock** with a code, fingerprint or face. If you want, add an **erase code** that deletes everything at once.
 - **Post-quantum encryption**: a recording made today stays secret, also if quantum computers come.
 - **Give Flare to a friend**: the app sends its own install file to the next phone, by Wi-Fi, Bluetooth or AirDrop.
-- **8 languages** on Android and iPhone: English, Hebrew, Arabic, Farsi, Spanish, Russian, Chinese and Korean.
+- **7 languages** on Android and iPhone: English, Hebrew, Arabic, Spanish, Russian, Chinese and Korean.
 
 ## Screenshots
 
@@ -91,7 +91,7 @@ The full list is in [SECURITY.md](SECURITY.md).
 
 ### Android 8 or newer
 
-There is no signed release of version 2 yet. When there is one, it will be on the [releases page](https://github.com/zivelo1/Flare/releases) as a ZIP: the **install kit**. Unpack it on a USB stick and open `START-HERE.html`. The guide has pictures and works without internet, in all 8 languages.
+There is no signed release of version 2 yet. When there is one, it will be on the [releases page](https://github.com/zivelo1/Flare/releases) as a ZIP: the **install kit**. Unpack it on a USB stick and open `START-HERE.html`. The guide has pictures and works without internet, in all 7 languages.
 
 You do not need Google Play or internet to install Flare.
 

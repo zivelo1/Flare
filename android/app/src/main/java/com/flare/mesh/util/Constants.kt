@@ -111,7 +111,7 @@ object Constants {
 
     /** Languages with a translation. An empty code follows the phone. */
     val LANGUAGES = listOf(
-        "" to "", "en" to "English", "he" to "עברית", "ar" to "العربية", "fa" to "فارسی", "es" to "Español",
+        "" to "", "en" to "English", "he" to "עברית", "ar" to "العربية", "es" to "Español",
         "ru" to "Русский", "zh-CN" to "中文", "ko" to "한국어",
     )
 }

@@ -87,24 +87,6 @@
             }
           }
         },
-        "fa" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld نفر می‌خواهد شما را اضافه کند"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld نفر می‌خواهند شما را اضافه کنند"
-                }
-              }
-            }
-          }
-        },
         "es" : {
           "variations" : {
             "plural" : {
@@ -271,24 +253,6 @@
             }
           }
         },
-        "fa" : {
-          "variations" : {
-            "plural" : {
-              "one" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld گوشی در دسترس"
-                }
-              },
-              "other" : {
-                "stringUnit" : {
-                  "state" : "translated",
-                  "value" : "%lld گوشی در دسترس"
-                }
-              }
-            }
-          }
-        },
         "es" : {
           "variations" : {
             "plural" : {
@@ -383,12 +347,6 @@
             "value" : "1. أرسل ملف التطبيق عبر AirDrop إلى جهاز Mac أو إلى iPhone صديقك."
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "۱. فایل برنامه را با AirDrop به یک مک یا به آیفون دوستتان بفرستید."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -427,12 +385,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "2. على الكمبيوتر، يفتح صديقك الملف باستخدام Sideloadly أو AltStore، ويسجّل الدخول بحساب Apple الخاص به."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "۲. دوست شما روی کامپیوتر فایل را با Sideloadly یا AltStore باز می‌کند و با حساب Apple خودش وارد می‌شود."
           }
         },
         "es" : {
@@ -475,12 +427,6 @@
             "value" : "3. امسحا رمز بعضكما، ثم اكتبا."
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "۳. کد یکدیگر را اسکن کنید و پیام بنویسید."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -519,12 +465,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "انتهى بحث بلا نتيجة."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "یک جستجو بدون نتیجه تمام شد."
           }
         },
         "es" : {
@@ -567,12 +507,6 @@
             "value" : "حول Flare"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "دربارهٔ Flare"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -611,12 +545,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "قبول"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "پذیرفتن"
           }
         },
         "es" : {
@@ -659,12 +587,6 @@
             "value" : "إضافة"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "افزودن"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -703,12 +625,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "إضافة شخص"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "افزودن یک نفر"
           }
         },
         "es" : {
@@ -751,12 +667,6 @@
             "value" : "إضافة رمز للمسح"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "افزودن کد پاک‌سازی"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -795,12 +705,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "أضف أشخاصًا أولًا."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "اول چند نفر اضافه کنید."
           }
         },
         "es" : {
@@ -843,12 +747,6 @@
             "value" : "أضف أول شخص"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "اولین نفر را اضافه کنید"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -887,12 +785,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "اتفقا على عبارة لا يستطيع أحد تخمينها، من %u أحرف على الأقل. مثلًا، شيء فعلتماه أنتما الاثنان فقط. يكتب كلاكما العبارة نفسها."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "روی عبارتی توافق کنید که هیچ‌کس دیگری نتواند حدس بزند، دست‌کم %u نویسه. مثلاً کاری که فقط شما دو نفر با هم انجام داده‌اید. هر دو همان عبارت را بنویسید."
           }
         },
         "es" : {
@@ -935,12 +827,6 @@
             "value" : "يحتاج هاتف أندرويد إلى ملف آخر. يستطيع شخص لديه Flare على أندرويد إرساله: الإعدادات، ثم «إعطاء Flare لصديق»."
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "گوشی اندروید فایل دیگری می‌خواهد. کسی که Flare را روی اندروید دارد می‌تواند آن را بفرستد: تنظیمات، سپس «دادن Flare به یک دوست»."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -979,12 +865,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "يستطيع أي شخص اختيار أي اسم. اقبل فقط من تتوقعهم. لن يعرفوا أنك رفضت."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "هر کسی می‌تواند هر نامی انتخاب کند. فقط کسانی را بپذیرید که منتظرشان هستید. اگر رد کنید، آن‌ها نمی‌فهمند."
           }
         },
         "es" : {
@@ -1027,12 +907,6 @@
             "value" : "قفل التطبيق"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "قفل برنامه"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1071,12 +945,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "لا تسمح Apple لجهاز iPhone بتثبيت هذا الملف وحده. مع حساب Apple مجاني يعمل Flare مدة 7 أيام. بعدها يثبّته صديقك مرة أخرى."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "شرکت Apple اجازه نمی‌دهد آیفون این فایل را به تنهایی نصب کند. با حساب رایگان Apple، برنامه ۷ روز کار می‌کند. سپس دوست شما دوباره آن را نصب می‌کند."
           }
         },
         "es" : {
@@ -1119,12 +987,6 @@
             "value" : "وصلت"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "رسید"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1163,12 +1025,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "البلوتوث متوقف"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "بلوتوث خاموش است"
           }
         },
         "es" : {
@@ -1211,12 +1067,6 @@
             "value" : "يفعل كلاكما هذا، كل واحد بالرقمين معًا. يقارن Flare آخر 7 أرقام، لذلك لا يهم رمز البلد."
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "هر دو این کار را انجام دهید، هر کدام با هر دو شماره. Flare هفت رقم آخر را مقایسه می‌کند، پس کد کشور مهم نیست."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1255,12 +1105,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "عبر أي تطبيق آخر. تعمل لمدة 7 أيام."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "با هر برنامهٔ دیگر. ۷ روز اعتبار دارد."
           }
         },
         "es" : {
@@ -1303,12 +1147,6 @@
             "value" : "الاسم الذي اختاره: %@"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "نامی که خودش انتخاب کرده: %@"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1347,12 +1185,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "إلغاء"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لغو"
           }
         },
         "es" : {
@@ -1395,12 +1227,6 @@
             "value" : "إلغاء كل الدعوات التي أرسلتها"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "لغو همهٔ دعوت‌نامه‌هایی که فرستاده‌ام"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1439,12 +1265,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "تغيير الاسم"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تغییر نام"
           }
         },
         "es" : {
@@ -1487,12 +1307,6 @@
             "value" : "المحادثات"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "گفتگوها"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1531,12 +1345,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "تحقق من التاريخ والوقت"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تاریخ و ساعت را بررسی کنید"
           }
         },
         "es" : {
@@ -1579,12 +1387,6 @@
             "value" : "جارٍ التحقق…"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "در حال بررسی…"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1623,12 +1425,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "الاختيار من جهات الاتصال"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "انتخاب از مخاطبان"
           }
         },
         "es" : {
@@ -1671,12 +1467,6 @@
             "value" : "الرمز"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "کد"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1715,12 +1505,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "اقتربا من بعضكما مرة واحدة للبدء"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "برای شروع، یک بار نزدیک هم بیایید"
           }
         },
         "es" : {
@@ -1763,12 +1547,6 @@
             "value" : "قارن هذا الرقم بالرقم على هاتفه، وجهًا لوجه أو في مكالمة تعرف فيها صوته. إذا تطابقا فلا أحد بينكما."
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "این شماره را با شمارهٔ روی گوشی او مقایسه کنید؛ رو در رو یا در تماسی که صدایش را می‌شناسید. اگر یکسان باشد، کسی میان شما نیست."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1807,12 +1585,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "نسخ"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "کپی"
           }
         },
         "es" : {
@@ -1855,12 +1627,6 @@
             "value" : "انسخ الدعوة في التطبيق الآخر أولًا."
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "اول دعوت‌نامه را در برنامهٔ دیگر کپی کنید."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1899,12 +1665,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "إنشاء"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ساختن"
           }
         },
         "es" : {
@@ -1947,12 +1707,6 @@
             "value" : "رفض"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "رد کردن"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1988,12 +1742,6 @@
           }
         },
         "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "حذف"
-          }
-        },
-        "fa" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "حذف"
@@ -2039,12 +1787,6 @@
             "value" : "حذف المحادثة"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "حذف گفتگو"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2083,12 +1825,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "حذف هذا الشخص"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "حذف این فرد"
           }
         },
         "es" : {
@@ -2131,12 +1867,6 @@
             "value" : "حذف هذا الشخص ومحادثتكما؟"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "این فرد و گفتگویتان حذف شود؟"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2175,12 +1905,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "لم تصل خلال 7 أيام"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "در ۷ روز نرسید"
           }
         },
         "es" : {
@@ -2223,12 +1947,6 @@
             "value" : "يحتاج كل رمز إلى %lld أحرف على الأقل."
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "هر کد دست‌کم %lld نویسه لازم دارد."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2267,12 +1985,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "أسهل، لكن قد يجبرك أحد على استخدام إصبعك أو وجهك."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "آسان‌تر است، اما کسی می‌تواند شما را مجبور کند از انگشت یا چهره‌تان استفاده کنید."
           }
         },
         "es" : {
@@ -2315,12 +2027,6 @@
             "value" : "مشفّر. قارن رقم الأمان لتتأكد من هوية هذا الشخص."
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "رمزنگاری‌شده. شمارهٔ امنیتی را مقایسه کنید تا مطمئن شوید این فرد کیست."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2359,12 +2065,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "إنهاء المجموعة"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "پایان دادن به گروه"
           }
         },
         "es" : {
@@ -2407,12 +2107,6 @@
             "value" : "إنهاء المجموعة للجميع؟"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "گروه برای همه تمام شود؟"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2451,12 +2145,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ينتهي %@"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "پایان: %@"
           }
         },
         "es" : {
@@ -2499,12 +2187,6 @@
             "value" : "مسح كل بيانات Flare على هذا الهاتف؟"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "همهٔ داده‌های Flare در این گوشی پاک شود؟"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2543,12 +2225,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "مسح كل البيانات"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "پاک کردن همهٔ داده‌ها"
           }
         },
         "es" : {
@@ -2591,12 +2267,6 @@
             "value" : "المسح والبدء من جديد"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "پاک کردن و شروع تازه"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2635,12 +2305,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "رمز المسح"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "کد پاک‌سازی"
           }
         },
         "es" : {
@@ -2683,12 +2347,6 @@
             "value" : "رمز المسح مرة أخرى"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تکرار کد پاک‌سازی"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2727,12 +2385,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "مسح كل شيء"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "پاک کردن همه چیز"
           }
         },
         "es" : {
@@ -2775,12 +2427,6 @@
             "value" : "كل من بالقرب"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "همهٔ افراد اطراف"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2819,12 +2465,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "لا يستطيع Flare فتح بياناتك"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Flare نمی‌تواند داده‌های شما را باز کند"
           }
         },
         "es" : {
@@ -2867,12 +2507,6 @@
             "value" : "لا يستطيع Flare استخدام الكاميرا. اسمح بها في إعدادات الهاتف."
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Flare نمی‌تواند از دوربین استفاده کند. در تنظیمات گوشی به آن اجازه دهید."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2911,12 +2545,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "لا يستطيع Flare استخدام الميكروفون. اسمح به في إعدادات الهاتف."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Flare نمی‌تواند از میکروفون استفاده کند. در تنظیمات گوشی به آن اجازه دهید."
           }
         },
         "es" : {
@@ -2959,12 +2587,6 @@
             "value" : "يجد Flare الهواتف الأخرى عبر البلوتوث. اسمح به في إعدادات الهاتف."
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "برنامه گوشی‌های دیگر را با بلوتوث پیدا می‌کند. آن را در تنظیمات گوشی اجازه دهید."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3003,12 +2625,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "برنامج Flare حر. لم يفحص أمانه أي خبير مستقل بعد. لا تأتمنه على حياتك."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Flare نرم‌افزار آزاد است. هنوز هیچ کارشناس مستقلی امنیت آن را بررسی نکرده است. جان خود را به آن نسپارید."
           }
         },
         "es" : {
@@ -3051,12 +2667,6 @@
             "value" : "Flare جديد من الداخل"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Flare از درون نو شده است"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3095,12 +2705,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "يُقفل Flare كلما خرجت منه. إذا أضفت رمزًا للمسح، فإنه يحذف كل شيء ويفتح Flare فارغًا."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "هر بار که از Flare خارج شوید قفل می‌شود. اگر کد پاک‌سازی گذاشته باشید، آن کد همه چیز را حذف می‌کند و یک Flare خالی باز می‌کند."
           }
         },
         "es" : {
@@ -3143,12 +2747,6 @@
             "value" : "يصغّر Flare الصور ويزيل المكان الذي التُقطت فيه."
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Flare عکس‌ها را کوچک می‌کند و محل گرفتن آن‌ها را پاک می‌کند."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3187,12 +2785,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "يحتاج Flare إلى إذنك"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Flare به اجازهٔ شما نیاز دارد"
           }
         },
         "es" : {
@@ -3235,12 +2827,6 @@
             "value" : "يبحث Flare عن الهواتف بمعدل أقل. قد تتأخر الرسائل."
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Flare کمتر دنبال گوشی‌ها می‌گردد. پیام‌ها ممکن است دیرتر برسند."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3279,12 +2865,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "يرسل Flare الرسائل عبر البلوتوث. شغّله للوصول إلى الهواتف الأخرى."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Flare پیام‌ها را با بلوتوث می‌فرستد. برای رسیدن به گوشی‌های دیگر آن را روشن کنید."
           }
         },
         "es" : {
@@ -3327,12 +2907,6 @@
             "value" : "يرسل Flare رسالتك من هاتف إلى هاتف عبر البلوتوث. بلا شبكة هاتف، بلا واي فاي، بلا حساب."
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Flare پیام شما را با بلوتوث از گوشی به گوشی می‌فرستد. بدون شبکهٔ موبایل، بدون وای‌فای، بدون حساب کاربری."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3371,12 +2945,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "لهاتف أندرويد"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "برای گوشی اندروید"
           }
         },
         "es" : {
@@ -3419,12 +2987,6 @@
             "value" : "لجهاز iPhone"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "برای آیفون"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3463,12 +3025,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "لشخص في النطاق، عندما لا يمكنكما المسح."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "برای کسی که نزدیک است، وقتی نمی‌توانید اسکن کنید."
           }
         },
         "es" : {
@@ -3511,12 +3067,6 @@
             "value" : "تم العثور على %@"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ پیدا شد"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3555,12 +3105,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "إعطاء Flare لصديق"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "دادن Flare به یک دوست"
           }
         },
         "es" : {
@@ -3603,12 +3147,6 @@
             "value" : "اسم المجموعة"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "نام گروه"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3647,12 +3185,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "كيف يعمل"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "چطور کار می‌کند"
           }
         },
         "es" : {
@@ -3695,12 +3227,6 @@
             "value" : "إذا أجبرك أحد على فتح Flare، فأدخل هذا الرمز. يحذف الرسائل وجهات الاتصال وهويتك فورًا. لا يمكن التراجع عن ذلك."
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "اگر کسی شما را مجبور کرد Flare را باز کنید، این کد را وارد کنید. پیام‌ها، مخاطبان و هویت شما فوراً حذف می‌شوند. این کار برگشت‌پذیر نیست."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3739,12 +3265,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "إذا كان كل منكما يعرف رقم الآخر."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "اگر هر دو شمارهٔ یکدیگر را می‌دانید."
           }
         },
         "es" : {
@@ -3787,12 +3307,6 @@
             "value" : "أبقِ Flare مفتوحًا. في الخلفية يجد iPhone هواتف أقل."
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "برنامه را باز نگه دارید. در پس‌زمینه، آیفون گوشی‌های کمتری پیدا می‌کند."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3831,12 +3345,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "اعرف الحدود"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "محدودیت‌ها را بدانید"
           }
         },
         "es" : {
@@ -3879,12 +3387,6 @@
             "value" : "اللغة"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "زبان"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3923,12 +3425,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "مغادرة المجموعة"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ترک گروه"
           }
         },
         "es" : {
@@ -3971,12 +3467,6 @@
             "value" : "مغادرة هذه المجموعة؟"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "این گروه را ترک می‌کنید؟"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4015,12 +3505,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "التراخيص"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "مجوزها"
           }
         },
         "es" : {
@@ -4063,12 +3547,6 @@
             "value" : "القفل الآن"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "همین حالا قفل کن"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4107,12 +3585,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "التقيا وامسح الرمز على الهاتف الآخر. بعدها يمكنكما الكتابة بلا إنترنت."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "همدیگر را ببینید و کد روی گوشی دیگر را اسکن کنید. بعد هر دو می‌توانید بدون اینترنت پیام بنویسید."
           }
         },
         "es" : {
@@ -4155,12 +3627,6 @@
             "value" : "الذاكرة المستخدمة لذلك"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "حافظهٔ مصرف‌شده برای آن"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4199,12 +3665,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "رسالة"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "پیام"
           }
         },
         "es" : {
@@ -4247,12 +3707,6 @@
             "value" : "تنتظر الرسائل هنا وتُرسل عندما يقترب هاتف آخر."
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "پیام‌ها اینجا می‌مانند و وقتی گوشی دیگری نزدیک شود فرستاده می‌شوند."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4291,12 +3745,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "رسائل بلا إنترنت"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "پیام بدون اینترنت"
           }
         },
         "es" : {
@@ -4339,12 +3787,6 @@
             "value" : "رسائل تحملها للآخرين"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "پیام‌هایی که برای دیگران می‌برید"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4383,12 +3825,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "سيتم حذف الرسائل وجهات الاتصال وهويتك. لا يمكن التراجع عن هذا."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "پیام‌ها، مخاطبان و هویت شما حذف می‌شوند. این کار برگشت‌پذیر نیست."
           }
         },
         "es" : {
@@ -4431,12 +3867,6 @@
             "value" : "الاسم"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "نام"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4475,12 +3905,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "بالقرب"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "اطراف"
           }
         },
         "es" : {
@@ -4523,12 +3947,6 @@
             "value" : "جديد"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "جدید"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4567,12 +3985,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "مجموعة جديدة"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "گروه جدید"
           }
         },
         "es" : {
@@ -4615,12 +4027,6 @@
             "value" : "رسالة جديدة"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "پیام جدید"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4659,12 +4065,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "التالي"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "بعدی"
           }
         },
         "es" : {
@@ -4707,12 +4107,6 @@
             "value" : "لا يوجد بلوتوث"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "بدون بلوتوث"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4751,12 +4145,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "لا توجد رسائل بعد"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "هنوز پیامی نیست"
           }
         },
         "es" : {
@@ -4799,12 +4187,6 @@
             "value" : "بلا اسم"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "بدون نام"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4843,12 +4225,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "لا يوجد هاتف في النطاق"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "هیچ گوشی‌ای در دسترس نیست"
           }
         },
         "es" : {
@@ -4891,12 +4267,6 @@
             "value" : "لا توجد طلبات."
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "درخواستی نیست."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4935,12 +4305,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "لا أحد هنا بعد. أضف أول شخص."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "هنوز کسی اینجا نیست. اولین نفر را اضافه کنید."
           }
         },
         "es" : {
@@ -4983,12 +4347,6 @@
             "value" : "غير جاهز بعد. اقتربا من بعضكما مرة واحدة."
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "هنوز آماده نیست. یک بار نزدیک هم بیایید."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5027,12 +4385,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "متوقف"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "خاموش"
           }
         },
         "es" : {
@@ -5075,12 +4427,6 @@
             "value" : "لم تعد الدعوات القديمة تعمل."
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "دعوت‌نامه‌های قدیمی دیگر کار نمی‌کنند."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5119,12 +4465,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "مفعّل"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "روشن"
           }
         },
         "es" : {
@@ -5167,12 +4507,6 @@
             "value" : "في الطريق"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "در راه"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5211,12 +4545,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "أنت والأشخاص في هذه المحادثة فقط تستطيعون قراءة الرسائل."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "فقط شما و افراد این گفتگو می‌توانید پیام‌ها را بخوانید."
           }
         },
         "es" : {
@@ -5259,12 +4587,6 @@
             "value" : "أنت فقط ترى هذا الاسم. اتركه فارغًا لاستخدام الاسم الذي اختاره."
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "این نام را فقط شما می‌بینید. برای استفاده از نامی که خودش انتخاب کرده، خالی بگذارید."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5303,12 +4625,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "فتح"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "باز کردن"
           }
         },
         "es" : {
@@ -5351,12 +4667,6 @@
             "value" : "فتح Flare"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "باز کردن Flare"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5395,12 +4705,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "فتح الإعدادات"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "باز کردن تنظیمات"
           }
         },
         "es" : {
@@ -5443,12 +4747,6 @@
             "value" : "الفتح بالبصمة أو الوجه"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "باز کردن با اثر انگشت یا چهره"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5487,12 +4785,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "يفتح Flare. من %lld أحرف على الأقل. إذا نسيته فلن يستطيع أحد مساعدتك."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Flare را باز می‌کند. دست‌کم %lld نویسه. اگر فراموشش کنید، کسی نمی‌تواند کمک کند."
           }
         },
         "es" : {
@@ -5535,12 +4827,6 @@
             "value" : "لا يستطيع الآخرون قراءة رسائلك. لكن الرسالة تصل فقط إذا اقتربت الهواتف من بعضها. ويستطيع شخص قريب منك أن يرى أن هاتفك يستخدم Flare."
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "دیگران نمی‌توانند پیام‌های شما را بخوانند. اما پیام فقط وقتی می‌رسد که گوشی‌ها به هم نزدیک شوند. و کسی که نزدیک شماست می‌تواند ببیند که گوشی شما از Flare استفاده می‌کند."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5579,12 +4865,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "لصق دعوة"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "چسباندن دعوت‌نامه"
           }
         },
         "es" : {
@@ -5627,12 +4907,6 @@
             "value" : "الأشخاص"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "افراد"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5671,12 +4945,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "أشخاص يريدون إضافتك"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "کسانی که می‌خواهند شما را اضافه کنند"
           }
         },
         "es" : {
@@ -5719,12 +4987,6 @@
             "value" : "يراه الأشخاص الذين تضيفهم. يمكن أن يكون أي اسم."
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "کسانی که اضافه می‌کنید آن را می‌بینند. می‌تواند هر نامی باشد."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5763,12 +5025,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "يرى هذا الاسم الأشخاص الذين تضيفهم."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "کسانی که اضافه می‌کنید این نام را می‌بینند."
           }
         },
         "es" : {
@@ -5811,12 +5067,6 @@
             "value" : "أرقام الهواتف"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "شماره‌های تلفن"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5855,12 +5105,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "صورة"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "عکس"
           }
         },
         "es" : {
@@ -5903,12 +5147,6 @@
             "value" : "تشغيل الرسالة الصوتية"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "پخش پیام صوتی"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5947,12 +5185,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "وجّه الكاميرا إلى الرمز على شاشته"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "دوربین را روی کد صفحهٔ او بگیرید"
           }
         },
         "es" : {
@@ -5995,12 +5227,6 @@
             "value" : "الخصوصية"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "حریم خصوصی"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6039,12 +5265,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "عام وغير مشفّر. تحمله الهواتف مدة 24 ساعة، لذلك يستطيع أشخاص بعيدون قراءته أيضًا. يظهر فيه اسمك ومعرّف Flare الخاص بك. لا تكتب أي شيء خاص."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "عمومی و بدون رمزنگاری. گوشی‌ها آن را تا ۲۴ ساعت حمل می‌کنند، پس افراد دور هم می‌توانند آن را بخوانند. نام و شناسهٔ Flare شما را نشان می‌دهد. چیز خصوصی ننویسید."
           }
         },
         "es" : {
@@ -6087,12 +5307,6 @@
             "value" : "عام: يستطيع الجميع قراءة هذا"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "عمومی: همه می‌توانند این را بخوانند"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6131,12 +5345,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "المدى: نحو 10 إلى 50 مترًا من هاتف إلى هاتف."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "برد: حدود ۱۰ تا ۵۰ متر از گوشی به گوشی."
           }
         },
         "es" : {
@@ -6179,12 +5387,6 @@
             "value" : "قُرئت"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "خوانده شد"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6223,12 +5425,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "تسجيل رسالة صوتية"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ضبط پیام صوتی"
           }
         },
         "es" : {
@@ -6271,12 +5467,6 @@
             "value" : "إزالة"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "برداشتن"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6315,12 +5505,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "الطلبات"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "درخواست‌ها"
           }
         },
         "es" : {
@@ -6363,12 +5547,6 @@
             "value" : "رقم الأمان"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "شمارهٔ امنیتی"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6407,12 +5585,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "حفظ"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ذخیره"
           }
         },
         "es" : {
@@ -6455,12 +5627,6 @@
             "value" : "توفير البطارية"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "صرفه‌جویی در باتری"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6499,12 +5665,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "جارٍ الحفظ…"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "در حال ذخیره…"
           }
         },
         "es" : {
@@ -6547,12 +5707,6 @@
             "value" : "مسح رمزه"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "اسکن کد او"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6591,12 +5745,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "البحث لمدة 24 ساعة"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "جستجو برای ۲۴ ساعت"
           }
         },
         "es" : {
@@ -6639,12 +5787,6 @@
             "value" : "جارٍ البحث"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "در حال جستجو"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6683,12 +5825,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "العبارة السرية"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "عبارت مخفی"
           }
         },
         "es" : {
@@ -6731,12 +5867,6 @@
             "value" : "إرسال"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ارسال"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6775,12 +5905,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "إرسال دعوتي"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ارسال دعوت‌نامهٔ من"
           }
         },
         "es" : {
@@ -6823,12 +5947,6 @@
             "value" : "إرسال الصورة"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ارسال عکس"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6867,12 +5985,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "إرسال ملف التطبيق"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ارسال فایل برنامه"
           }
         },
         "es" : {
@@ -6915,12 +6027,6 @@
             "value" : "الإعدادات"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تنظیمات"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6959,12 +6065,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "شخص ما يريد إضافتك"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "کسی می‌خواهد شما را اضافه کند"
           }
         },
         "es" : {
@@ -7007,12 +6107,6 @@
             "value" : "الشيفرة المصدرية"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "کد منبع"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7051,12 +6145,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ابدأ"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "شروع"
           }
         },
         "es" : {
@@ -7099,12 +6187,6 @@
             "value" : "إيقاف"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "توقف"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7143,12 +6225,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "إيقاف القفل"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "خاموش کردن قفل"
           }
         },
         "es" : {
@@ -7191,12 +6267,6 @@
             "value" : "تفعيل القفل"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "روشن کردن قفل"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7235,12 +6305,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "التقاط صورة"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "گرفتن عکس"
           }
         },
         "es" : {
@@ -7283,12 +6347,6 @@
             "value" : "إخبار الآخرين عندما أقرأ رسالة"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "وقتی پیامی را می‌خوانم به دیگران خبر بده"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7327,12 +6385,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "لم ينجح ذلك. حاول مرة أخرى."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "انجام نشد. دوباره تلاش کنید."
           }
         },
         "es" : {
@@ -7375,12 +6427,6 @@
             "value" : "لا يحتوي الملف على اسمك ولا رسائلك ولا حساب Apple الخاص بك."
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "این فایل نام شما، پیام‌های شما یا حساب Apple شما را در خود ندارد."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7419,12 +6465,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "المجموعة كبيرة جدًا."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "گروه خیلی بزرگ است."
           }
         },
         "es" : {
@@ -7467,12 +6507,6 @@
             "value" : "المفتاح أو الملف تالف، أو أن البيانات من هاتف آخر."
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "کلید یا فایل خراب است، یا داده‌ها از گوشی دیگری آمده‌اند."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7511,12 +6545,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "القفل مفعّل"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "قفل روشن است"
           }
         },
         "es" : {
@@ -7559,12 +6587,6 @@
             "value" : "الرسالة طويلة جدًا. أرسلها على جزأين."
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "پیام خیلی طولانی است. آن را در دو بخش بفرستید."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7603,12 +6625,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "الرقمان متطابقان"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "شماره‌ها یکسان هستند"
           }
         },
         "es" : {
@@ -7651,12 +6667,6 @@
             "value" : "يمسح الشخص الآخر هذا الرمز باستخدام Flare. أظهره فقط لمن تريد التحدث معهم."
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "فرد دیگر این کد را با Flare اسکن می‌کند. این را فقط به کسانی نشان دهید که می‌خواهید با آن‌ها حرف بزنید."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7695,12 +6705,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "لم يستطع الهاتف حفظ هذا. تأكد من وجود مساحة فارغة."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "گوشی نتوانست این را ذخیره کند. ببینید فضای خالی دارد یا نه."
           }
         },
         "es" : {
@@ -7743,12 +6747,6 @@
             "value" : "رقم الهاتف قصير جدًا."
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "شمارهٔ تلفن خیلی کوتاه است."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7787,12 +6785,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "لا تُرسل العبارة نفسها أبدًا. التطابق يعني أن شخصًا ما يعرف العبارة. قارن رقم الأمان لتتأكد من هويته."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "خود عبارت هرگز فرستاده نمی‌شود. پیدا شدن یعنی کسی عبارت را می‌داند. شمارهٔ امنیتی را مقایسه کنید تا مطمئن شوید او کیست."
           }
         },
         "es" : {
@@ -7835,12 +6827,6 @@
             "value" : "رمزا المسح مختلفان."
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "دو کد پاک‌سازی یکسان نیستند."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7879,12 +6865,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "رقما الهاتف متطابقان."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "دو شمارهٔ تلفن یکسان هستند."
           }
         },
         "es" : {
@@ -7927,12 +6907,6 @@
             "value" : "رمزا الفتح مختلفان."
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "دو کد باز کردن یکسان نیستند."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7971,12 +6945,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "يجب أن يختلف رمز الفتح عن رمز المسح."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "کد باز کردن و کد پاک‌سازی باید متفاوت باشند."
           }
         },
         "es" : {
@@ -8019,12 +6987,6 @@
             "value" : "رقمه"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "شمارهٔ او"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8063,12 +7025,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "تم حذف هذه المجموعة."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "این گروه حذف شده است."
           }
         },
         "es" : {
@@ -8111,12 +7067,6 @@
             "value" : "جاءت هذه الدعوة عبر تطبيق آخر. ربما غيّرها أحد في الطريق. قارن رقم الأمان قبل أن تثق بها."
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "این دعوت‌نامه از راه برنامهٔ دیگری رسیده است. ممکن است کسی در راه آن را تغییر داده باشد. پیش از اعتماد، شمارهٔ امنیتی را مقایسه کنید."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8155,12 +7105,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "هذه ليست دعوة Flare، أو تم تغييرها. اطلب دعوة جديدة."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "این دعوت‌نامهٔ Flare نیست، یا تغییر کرده است. یک دعوت‌نامهٔ تازه بخواهید."
           }
         },
         "es" : {
@@ -8203,12 +7147,6 @@
             "value" : "هذا أضعف من المسح. يستطيع أي شخص يعرف الرقمين أن يجيب بدلًا منه. قارن رقم الأمان."
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "این روش از اسکن ضعیف‌تر است. هر کس هر دو شماره را بداند می‌تواند به جای او پاسخ دهد. شمارهٔ امنیتی را مقایسه کنید."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8247,12 +7185,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "هذه دعوتك أنت."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "این دعوت‌نامهٔ خود شماست."
           }
         },
         "es" : {
@@ -8295,12 +7227,6 @@
             "value" : "هذا الشخص موجود في قائمتك."
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "این فرد از قبل در فهرست شماست."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8339,12 +7265,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "وقت هذا الهاتف يختلف عن وقت هاتف قريب منك. إذا كان الوقت خاطئًا فلن تصل الرسائل."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ساعت این گوشی با ساعت یک گوشی نزدیک شما فرق دارد. اگر ساعت اشتباه باشد، پیام‌ها نمی‌رسند."
           }
         },
         "es" : {
@@ -8387,12 +7307,6 @@
             "value" : "هذا الهاتف بلا بلوتوث. لا يستطيع Flare إرسال الرسائل به."
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "این گوشی بلوتوث ندارد. Flare نمی‌تواند با آن پیام بفرستد."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8431,12 +7345,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "لا يمكن تصغير هذه الصورة بما يكفي."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "این عکس را نمی‌توان به اندازهٔ کافی کوچک کرد."
           }
         },
         "es" : {
@@ -8479,12 +7387,6 @@
             "value" : "هذه الصورة تالفة"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "این عکس خراب است"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8523,12 +7425,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "هذه الرسالة الصوتية تالفة."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "این پیام صوتی خراب است."
           }
         },
         "es" : {
@@ -8571,12 +7467,6 @@
             "value" : "للبدء، امسح البيانات القديمة. ثم أضف جهات اتصالك من جديد."
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "برای شروع، داده‌های قدیمی را پاک کنید. بعد مخاطبانتان را دوباره اضافه کنید."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8615,12 +7505,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "هناك عمليات بحث كثيرة جارية. أوقف واحدة أولًا."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "جستجوهای زیادی در حال انجام است. اول یکی را متوقف کنید."
           }
         },
         "es" : {
@@ -8663,12 +7547,6 @@
             "value" : "رموز خاطئة كثيرة. انتظر %lld ثانية."
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "کدهای اشتباه زیادی وارد شد. %lld ثانیه صبر کنید."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8707,12 +7585,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "حاول مرة أخرى"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تلاش دوباره"
           }
         },
         "es" : {
@@ -8755,12 +7627,6 @@
             "value" : "رمز الفتح"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "کد باز کردن"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8799,12 +7665,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "رمز الفتح مرة أخرى"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تکرار کد باز کردن"
           }
         },
         "es" : {
@@ -8847,12 +7707,6 @@
             "value" : "حتى %lld ثانية"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تا %lld ثانیه"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8891,12 +7745,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "حتى %u شخصًا. أنت فقط تستطيع إضافة الأشخاص أو إزالتهم لاحقًا."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تا %u نفر. بعداً فقط شما می‌توانید افراد را اضافه یا حذف کنید."
           }
         },
         "es" : {
@@ -8939,12 +7787,6 @@
             "value" : "استخدام عبارة سرية"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "استفاده از عبارت مخفی"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8983,12 +7825,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "استخدام البصمة أو الوجه"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "استفاده از اثر انگشت یا چهره"
           }
         },
         "es" : {
@@ -9031,12 +7867,6 @@
             "value" : "استخدام أرقام الهواتف"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "استفاده از شماره‌های تلفن"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9075,12 +7905,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "تم التحقق"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "تأییدشده"
           }
         },
         "es" : {
@@ -9123,12 +7947,6 @@
             "value" : "الإصدار"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "نسخه"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9167,12 +7985,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "في الإصدار 2 تشفير جديد. لا يستطيع قراءة رسائل الإصدار القديم وجهات اتصاله، ولا يستطيع التواصل مع الإصدارات القديمة."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "نسخهٔ ۲ رمزنگاری تازه‌ای دارد. نمی‌تواند پیام‌ها و مخاطبان نسخهٔ قدیمی را بخواند و نمی‌تواند با نسخه‌های قدیمی ارتباط بگیرد."
           }
         },
         "es" : {
@@ -9215,12 +8027,6 @@
             "value" : "رسالة صوتية"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "پیام صوتی"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9259,12 +8065,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "تنتظر هاتفًا في النطاق"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "منتظر یک گوشی در نزدیکی"
           }
         },
         "es" : {
@@ -9307,12 +8107,6 @@
             "value" : "ما اسمك؟"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "نام شما چیست؟"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9351,12 +8145,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "كتابة رسالة"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "نوشتن پیام"
           }
         },
         "es" : {
@@ -9399,12 +8187,6 @@
             "value" : "رمز خاطئ."
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "کد اشتباه است."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9443,12 +8225,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "لم تعد في هذه المجموعة."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "شما دیگر در این گروه نیستید."
           }
         },
         "es" : {
@@ -9491,12 +8267,6 @@
             "value" : "يمكنك الآن الكتابة إلى %@."
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "حالا می‌توانید به %@ پیام بنویسید."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9535,12 +8305,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "لقد مسحت هذا من شاشته، لذلك يضع Flare علامة التحقق على هذا الشخص."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "شما این را از صفحهٔ او اسکن کردید، پس Flare این فرد را تأییدشده علامت می‌زند."
           }
         },
         "es" : {
@@ -9583,12 +8347,6 @@
             "value" : "رمزك"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "کد شما"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9627,12 +8385,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "تنتقل رسالتك من هاتف إلى هاتف حتى تجد الهاتف الصحيح. يحملها كل هاتف لمدة تصل إلى 24 ساعة. الهاتف الصحيح وحده يستطيع فتحها. لا يرى الآخرون من كتبها ولا لمن هي."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "پیام شما از گوشی به گوشی می‌رود تا گوشی درست را پیدا کند. هر گوشی آن را تا ۲۴ ساعت نگه می‌دارد. فقط گوشی درست می‌تواند آن را باز کند. بقیه نمی‌بینند چه کسی آن را نوشته یا برای چه کسی است."
           }
         },
         "es" : {
@@ -9675,12 +8427,6 @@
             "value" : "رسائلك التي في الطريق"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "پیام‌های شما که در راه هستند"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9719,12 +8465,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "اسمك"
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "نام شما"
           }
         },
         "es" : {
@@ -9767,12 +8507,6 @@
             "value" : "رقمك"
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "شمارهٔ شما"
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9811,12 +8545,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "هاتفاكما لا يعرفان بعضهما بعد. تنتظر الرسائل هنا حتى تقتربا من بعضكما، أو حتى تساعد هواتف أخرى."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "گوشی‌های شما هنوز همدیگر را نمی‌شناسند. پیام‌ها اینجا می‌مانند تا نزدیک هم بیایید، یا تا گوشی‌های دیگر کمک کنند."
           }
         },
         "es" : {

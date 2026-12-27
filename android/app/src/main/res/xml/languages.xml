@@ -3,7 +3,6 @@
     <locale android:name="en" />
     <!-- Hebrew. Android uses its old code. -->
     <locale android:name="iw" />
-    <locale android:name="fa" />
     <locale android:name="ar" />
     <locale android:name="es" />
     <locale android:name="ru" />

@@ -100,7 +100,6 @@
 				Base,
 				he,
 				ar,
-				fa,
 				es,
 				ru,
 				"zh-Hans",

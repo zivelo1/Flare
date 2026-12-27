@@ -14,7 +14,7 @@ Version 2 is a new start. The core, the encryption, both apps and the format on 
 | Android install kit | Complete. The kit was installed from its folder on a virtual phone. It still needs the real signing key. |
 | iPhone install kit | Script and guide ready. An installation with a signing program was not tried. |
 | Live calls | Not possible: a call cannot wait for the next phone. Voice messages work. |
-| Languages | 8 in both apps and both kits. Not checked by native speakers. |
+| Languages | 7 in both apps and both kits. Not checked by native speakers. |
 | Outside security audit | **Not done. Strongly recommended before people depend on Flare.** |
 
 ## What the tests prove
@@ -57,7 +57,7 @@ In December 2026 the new code had a review whose only task was to find defects. 
 - App lock: wrong codes, the waiting time (also after a restart of the app), and the erase code, also during the wait.
 - 20,000 random taps on two phones: no crash, no hang, no lost data.
 - All pages on a small phone (360 × 640) with large text.
-- Hebrew, Farsi, Russian and Chinese on the screen, light and dark colours.
+- Hebrew, Russian and Chinese on the screen, light and dark colours.
 - Two phones connected in 3 to 4 seconds in 9 of 10 starts. One start took 33 seconds. This test is older than the correction below.
 - Three phones that start in the same moment. This test found a defect: Flare called two phones together, and Android lost one of the answers. Now Flare calls one phone at a time.
 
@@ -89,9 +89,9 @@ In December 2026 the new code had a review whose only task was to find defects. 
 ## Next steps
 
 1. Test on real phones: two Android phones, two iPhones, one of each.
-2. Make the signing key, build the signed kit, install it from a USB stick.
+2. Install the signed kit from a USB stick.
 3. Outside security audit.
-4. First release of version 2, and withdraw the old 0.x files.
+4. First release of version 2. The old 0.x files are withdrawn.
 5. Native speakers check the translations.
 
 Ideas for later: a small calculation for each new packet, so that flooding becomes expensive for attackers; a "hold and speak" button for people in range.

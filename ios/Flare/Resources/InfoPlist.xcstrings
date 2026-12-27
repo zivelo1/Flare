@@ -22,12 +22,6 @@
             "value" : "يستخدم Flare البلوتوث لإرسال الرسائل إلى الهواتف القريبة منك، بلا إنترنت."
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "‏Flare از بلوتوث استفاده می‌کند تا بدون اینترنت به گوشی‌های نزدیک پیام بفرستد."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -73,12 +67,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "يستخدم Flare الكاميرا لمسح رمز QR ولالتقاط صورة ترسلها."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "‏Flare از دوربین برای اسکن کد QR و گرفتن عکسی که می‌فرستید استفاده می‌کند."
           }
         },
         "es" : {
@@ -128,12 +116,6 @@
             "value" : "يستخدم Flare ‏Face ID لفتح التطبيق، إذا فعّلت ذلك."
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "‏Flare از Face ID برای باز کردن برنامه استفاده می‌کند، اگر آن را روشن کنید."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -181,12 +163,6 @@
             "value" : "يستخدم Flare الواي فاي المباشر لإرسال الصور أسرع إلى أجهزة iPhone القريبة منك."
           }
         },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "‏Flare از وای‌فای مستقیم برای ارسال سریع‌تر عکس به آیفون‌های نزدیک استفاده می‌کند."
-          }
-        },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
@@ -232,12 +208,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "يستخدم Flare الميكروفون عندما تسجّل رسالة صوتية."
-          }
-        },
-        "fa" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "‏Flare وقتی پیام صوتی ضبط می‌کنید از میکروفون استفاده می‌کند."
           }
         },
         "es" : {

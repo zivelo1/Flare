@@ -101,15 +101,15 @@ fn test_compression_ratio_for_chat() {
 }
 
 #[test]
-fn test_persian_text_compression() {
-    // Farsi text (multi-byte UTF-8, common for the target user base)
-    let persian = "سلام! آیا فردا به تظاهرات می‌آیید؟ ما در میدان اصلی ساعت ۳ بعد از ظهر هستیم. آب و ماسک بیاورید. مراقب باشید.";
-    let input = persian.as_bytes();
+fn test_arabic_text_compression() {
+    // Arabic text (multi-byte UTF-8)
+    let arabic = "مرحبا! هل ستأتون غدا إلى المظاهرة؟ نحن في الساحة الرئيسية الساعة الثالثة بعد الظهر. أحضروا الماء والكمامات. انتبهوا لأنفسكم.";
+    let input = arabic.as_bytes();
 
     if input.len() >= MIN_COMPRESS_SIZE {
         let compressed = compress_payload(input);
         let decompressed = decompress_payload(&compressed).unwrap();
         assert_eq!(decompressed, input);
-        assert_eq!(std::str::from_utf8(&decompressed).unwrap(), persian);
+        assert_eq!(std::str::from_utf8(&decompressed).unwrap(), arabic);
     }
 }

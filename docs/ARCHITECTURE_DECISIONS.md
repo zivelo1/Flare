@@ -159,7 +159,7 @@
 ## ADR-017: DEFLATE Compression Before Encryption
 **Date:** 2026-03-10
 **Decision:** Message payloads are compressed with DEFLATE before encryption. A 1-byte header indicates compression method (0x00=none, 0x01=DEFLATE).
-**Rationale:** Encrypted data has maximum entropy and cannot be compressed. Compressing plaintext before AES-256-GCM encryption reduces BLE transmission size by 50-70% for text messages (including multi-byte UTF-8 like Farsi). This directly reduces BLE transmission time and power consumption.
+**Rationale:** Encrypted data has maximum entropy and cannot be compressed. Compressing plaintext before AES-256-GCM encryption reduces BLE transmission size by 50-70% for text messages (including multi-byte UTF-8 like Arabic). This directly reduces BLE transmission time and power consumption.
 
 **Properties:**
 - Pure Rust implementation (flate2/miniz_oxide) — no C dependencies, critical for mobile cross-compilation

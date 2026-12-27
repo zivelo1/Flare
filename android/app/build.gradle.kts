@@ -30,7 +30,7 @@ android {
         // more, and then Flare could be installed on a phone where it cannot run.
         ndk.abiFilters += setOf("arm64-v8a", "armeabi-v7a", "x86_64")
         // The languages of Flare, as in res/xml/languages.xml ("iw" is Hebrew).
-        resourceConfigurations += setOf("en", "iw", "ar", "fa", "es", "ru", "zh-rCN", "ko")
+        resourceConfigurations += setOf("en", "iw", "ar", "es", "ru", "zh-rCN", "ko")
     }
 
     signingConfigs {
