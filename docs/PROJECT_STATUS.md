@@ -1,6 +1,6 @@
 # Project status
 
-Last update: 25 December 2026, version 2.0.0, **not released**.
+Last update: 27 December 2026. Version 2.0.0 is published as a **test version**. It is not tested on real phones yet.
 
 ## In short
 
@@ -11,7 +11,7 @@ Version 2 is a new start. The core, the encryption, both apps and the format on 
 | Rust core | Complete. 128 tests pass, and 4 long simulations of crowds. |
 | iPhone app | Complete. Tried on two virtual iPhones that talk by Wi-Fi. The simulator has no Bluetooth. |
 | Android app | Complete. Tried on three virtual phones with virtual Bluetooth. |
-| Android install kit | Complete. The kit was installed from its folder on a virtual phone. It still needs the real signing key. |
+| Android install kit | Complete, with the real signature. The signed app was installed on two virtual phones: they found each other, added a person, and messages arrived in both directions. |
 | iPhone install kit | Script and guide ready. An installation with a signing program was not tried. |
 | Live calls | Not possible: a call cannot wait for the next phone. Voice messages work. |
 | Languages | 7 in both apps and both kits. Not checked by native speakers. |
@@ -91,7 +91,7 @@ In December 2026 the new code had a review whose only task was to find defects. 
 1. Test on real phones: two Android phones, two iPhones, one of each.
 2. Install the signed kit from a USB stick.
 3. Outside security audit.
-4. First release of version 2. The old 0.x files are withdrawn.
+4. First release without the words "test version". The old 0.x files are withdrawn.
 5. Native speakers check the translations.
 
 Ideas for later: a small calculation for each new packet, so that flooding becomes expensive for attackers; a "hold and speak" button for people in range.

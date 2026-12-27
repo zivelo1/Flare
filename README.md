@@ -24,7 +24,7 @@ Flare is for the moments when the network is gone: a storm, a power cut, a crowd
 > **Do not use any version before 2.0.** Versions 0.x have serious security defects. An attacker can read messages without a key, write in the name of another person, and forge "delivered" marks. Delete the old app. Version 2 cannot read the old data and cannot talk to old versions. Details: [SECURITY.md](SECURITY.md).
 
 > [!IMPORTANT]
-> **No independent expert has checked version 2 yet.** The design uses proven parts and has many tests, but only an outside audit can confirm it. Do not trust Flare with your life.
+> **Version 2.0.0 is a test version. It is not tested on real phones yet**, only on virtual ones. No independent expert has checked it. The design uses proven parts and has many tests, but only an outside audit can confirm it. Do not trust Flare with your life.
 
 ## What it does
 
@@ -91,7 +91,7 @@ The full list is in [SECURITY.md](SECURITY.md).
 
 ### Android 8 or newer
 
-There is no signed release of version 2 yet. When there is one, it will be on the [releases page](https://github.com/zivelo1/Flare/releases) as a ZIP: the **install kit**. Unpack it on a USB stick and open `START-HERE.html`. The guide has pictures and works without internet, in all 7 languages.
+Get `Flare-2.0.0-Android.zip` from the [releases page](https://github.com/zivelo1/Flare/releases). It is the **install kit** of the test version. Unpack it on a USB stick and open `START-HERE.html`. The guide has pictures and works without internet, in all 7 languages.
 
 You do not need Google Play or internet to install Flare.
 
@@ -99,7 +99,7 @@ You do not need Google Play or internet to install Flare.
 
 ### iPhone, iOS 16 or newer
 
-Apple does not let an iPhone install an app from a USB stick. The iPhone kit needs a computer, an Apple account and internet. With a free Apple account the app stops after 7 days. To start it again, you need the computer and internet again. So a free account is not enough for a long time without internet.
+Get `Flare-2.0.0-iPhone.zip` from the [releases page](https://github.com/zivelo1/Flare/releases). Apple does not let an iPhone install an app from a USB stick. The iPhone kit needs a computer, an Apple account and internet. With a free Apple account the app stops after 7 days. To start it again, you need the computer and internet again. So a free account is not enough for a long time without internet.
 
 If you can choose, use an Android phone.
 
