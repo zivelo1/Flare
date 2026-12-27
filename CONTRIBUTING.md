@@ -33,7 +33,7 @@ Thank you. Flare helps people to talk when the network is down.
 
 ## Translate
 
-Both apps have 7 languages. The texts of the Android app are in `android/app/src/main/res/values*/strings.xml`. The texts of the iPhone app are in `ios/Flare/Resources/*.xcstrings`; Xcode shows them as a table. Hebrew, Arabic, Farsi, Spanish, Russian, Chinese and Korean **are not yet checked by native speakers**. Corrections are very welcome.
+Both apps have 7 languages. The texts of the Android app are in `android/app/src/main/res/values*/strings.xml`. The texts of the iPhone app are in `ios/Flare/Resources/*.xcstrings`; Xcode shows them as a table. Hebrew, Arabic, Spanish, Russian, Chinese and Korean **are not yet checked by native speakers**. Corrections are very welcome.
 
 For a new language:
 
